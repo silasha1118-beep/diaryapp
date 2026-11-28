@@ -141,6 +141,7 @@ final class DiaryStore: ObservableObject {
 
     /// Soft-delete: mark `deleted` + `deletedAt` locally and sync the same to Firestore.
     /// Never removes the row from local JSON or calls Firestore `delete()`.
+    /// Vault hides the row; Settings「最近刪除」lists it for 30 days (see ``recentlyDeleted``).
     func delete(id: UUID) {
         guard let index = entries.firstIndex(where: { $0.id == id }), !entries[index].deleted else { return }
         let now = Date()
@@ -152,6 +153,34 @@ final class DiaryStore: ObservableObject {
         enqueue(.upsert(id))
         scheduleSynchronize()
     }
+
+    /// Soft-deleted entries from the last ``restoreWindow`` (default 30 days), newest deleted first.
+    /// Vault stays hidden; Settings restore UI reads this. Matches Android `DiaryStore.recentlyDeleted`.
+    func recentlyDeleted(within restoreWindow: TimeInterval = Self.restoreWindow) -> [DiaryEntry] {
+        let cutoff = Date().addingTimeInterval(-restoreWindow)
+        return entries
+            .filter { entry in
+                entry.deleted && (entry.deletedAt ?? entry.updatedAt) >= cutoff
+            }
+            .sorted { lhs, rhs in
+                (lhs.deletedAt ?? lhs.updatedAt) > (rhs.deletedAt ?? rhs.updatedAt)
+            }
+    }
+
+    /// Clear soft-delete flags and upsert so Vault + Firestore show the entry again.
+    func restore(id: UUID) {
+        guard let index = entries.firstIndex(where: { $0.id == id }), entries[index].deleted else { return }
+        let now = Date()
+        entries[index].deleted = false
+        entries[index].deletedAt = nil
+        entries[index].updatedAt = now
+        save()
+        enqueue(.upsert(id))
+        scheduleSynchronize()
+    }
+
+    /// Same 30-day window as Android `DiaryStore.RESTORE_WINDOW_MS`.
+    static let restoreWindow: TimeInterval = 30 * 24 * 60 * 60
 
     /// Wipe every local entry. Optionally soft-delete all Firestore entries for the signed-in
     /// user (account-deletion path — must run while Auth session is still live). Cloud docs

@@ -31,6 +31,7 @@
 		A10000000000000000000010 /* DiaryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* DiaryDetailView.swift */; };
 		A10000000000000000000011 /* MirrorChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* MirrorChatView.swift */; };
 		A10000000000000000000012 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SettingsView.swift */; };
+		A10000000000000000000044 /* RecentlyDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000044 /* RecentlyDeletedView.swift */; };
 		A10000000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* Assets.xcassets */; };
 		A10000000000000000000014 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Localizable.strings */; };
 		A1000000000000000000001C /* BillingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* BillingConfig.swift */; };
@@ -88,6 +89,7 @@
 		B10000000000000000000010 /* DiaryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryDetailView.swift; sourceTree = "<group>"; };
 		B10000000000000000000011 /* MirrorChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorChatView.swift; sourceTree = "<group>"; };
 		B10000000000000000000012 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10000000000000000000044 /* RecentlyDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyDeletedView.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000000000000000000015 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B10000000000000000000016 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -310,6 +312,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000000000000000000012 /* SettingsView.swift */,
+				B10000000000000000000044 /* RecentlyDeletedView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -472,6 +475,7 @@
 				A10000000000000000000034 /* UpgradeCheckoutSheet.swift in Sources */,
 				A10000000000000000000041 /* SubscriptionDisclosureFooter.swift in Sources */,
 				A10000000000000000000012 /* SettingsView.swift in Sources */,
+				A10000000000000000000044 /* RecentlyDeletedView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

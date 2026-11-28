@@ -48,10 +48,8 @@ struct SettingsView: View {
                     dataSection
                     languageSection
                     adviceSection
-                    // Keep memorial / vault block (display name + legacy stub).
-                    if !appState.displayName.isEmpty {
-                        vaultSection
-                    }
+                    // Vault: display name / memorial stub when set, plus 30-day recently deleted (Android parity).
+                    vaultSection
                     // Legal last so Privacy / EULA clear the tab bar with bottom inset below.
                     legalSection
                     #if DEBUG
@@ -368,6 +366,10 @@ struct SettingsView: View {
         }
     }
 
+    private var recentlyDeletedCount: Int {
+        diaryStore.recentlyDeleted().count
+    }
+
     private var vaultSection: some View {
         Section {
             if !appState.displayName.isEmpty {
@@ -378,6 +380,19 @@ struct SettingsView: View {
             Text(localization.text("settings.legacy.stub"))
                 .font(.system(size: 13))
                 .foregroundStyle(VaultTheme.inkMuted)
+            NavigationLink {
+                RecentlyDeletedView()
+            } label: {
+                HStack {
+                    Text(localization.text("settings.vault.recentlyDeleted"))
+                        .foregroundStyle(VaultTheme.ink)
+                    Spacer()
+                    if recentlyDeletedCount > 0 {
+                        Text("\(recentlyDeletedCount)")
+                            .foregroundStyle(VaultTheme.inkMuted)
+                    }
+                }
+            }
         } header: {
             Text(localization.text("settings.section.vault"))
         }

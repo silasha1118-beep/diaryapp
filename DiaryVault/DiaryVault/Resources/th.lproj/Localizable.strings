@@ -322,6 +322,10 @@
 "settings.section.legacy" = "มรดก";
 "settings.legacy.stub" = "ตัวเลือกอนุสรณ์และมรดกจะมาในเวอร์ชันถัดไป";
 "settings.section.vault" = "ห้องเก็บ";
+"settings.vault.recentlyDeleted" = "ลบล่าสุด";
+"settings.vault.restore" = "กู้คืน";
+"settings.vault.restore.empty" = "ไม่มีรายการที่ลบใน 30 วันที่ผ่านมา";
+"settings.vault.restore.footer" = "รายการที่ลบจะถูกซ่อนจากห้องเก็บ กู้คืนได้จากรายการนี้ภายใน 30 วัน";
 "settings.name" = "ชื่อที่แสดง";
 "settings.resetOnboarding" = "แสดงการเริ่มต้นอีกครั้ง";
 "settings.section.data" = "ความเป็นส่วนตัวและข้อมูล";
