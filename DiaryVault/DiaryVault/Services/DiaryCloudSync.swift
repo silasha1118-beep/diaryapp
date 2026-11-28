@@ -357,6 +357,9 @@ enum DiaryCloudSync {
             data["deletedAt"] = Timestamp(date: deletedAt)
         } else if entry.deleted {
             data["deletedAt"] = Timestamp(date: entry.updatedAt)
+        } else {
+            // Clear stale deletedAt on restore (merge would otherwise leave the old field).
+            data["deletedAt"] = FieldValue.delete()
         }
         // Origin platform — preserve if known; stamp iOS for legacy locals missing the field.
         let platform = entry.sourcePlatform?

@@ -333,7 +333,7 @@ Cost / billing notes: see project docs `ai-cost-and-billing.md` and `account-and
 | Onboarding (brand, privacy, optional name, language strip) | Works (local) |
 | **Account gate (phone SMS OTP)** | Firebase Phone Auth when plist present; else stub SMS; **Sign in with Apple** optional backup (paid team); DEBUG local session; Settings has the same |
 | **StoreKit 2 Author Plus purchase / restore** | Works against local `.storekit` (Personal Team OK) or Sandbox when Connect products exist |
-| Vault list / create / detail / edit / delete | Works — JSON on device; Firestore sync when Firebase Auth signed in; delete is soft-delete (`deleted` + `deletedAt`), Vault hides deleted rows |
+| Vault list / create / detail / edit / delete | Works — JSON on device; Firestore sync when Firebase Auth signed in; delete is soft-delete (`deleted` + `deletedAt`), Vault hides deleted rows; Settings → Recently deleted restores within 30 days (Android parity) |
 | Mirror chat | **Android**: live **xAI Grok** when `XAI_API_KEY` / `DIARY_AI_API_KEY` is in `local.properties` (clear error if missing). **iOS**: live Grok when key is in scheme env (Debug) or `Secrets.xcconfig` → Info.plist (Archive/TestFlight); clear error if missing — no silent mock |
 | Diary → Mirror context | Recent entries passed as prompt excerpts (RAG-lite) |
 | Usage safeguards | Max context entries, max tokens, Free lifetime / Plus–Pro daily Mirror + vault upload quotas |

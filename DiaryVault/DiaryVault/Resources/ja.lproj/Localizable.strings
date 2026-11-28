@@ -322,6 +322,10 @@
 "settings.section.legacy" = "レガシー";
 "settings.legacy.stub" = "追悼・遺産関連の設定は今後のリリースで提供予定です。";
 "settings.section.vault" = "ボールト";
+"settings.vault.recentlyDeleted" = "最近削除した項目";
+"settings.vault.restore" = "復元";
+"settings.vault.restore.empty" = "過去30日に削除した日記はありません。";
+"settings.vault.restore.footer" = "削除した日記はボールトから隠れます。30日以内ならこの一覧から復元できます。";
 "settings.name" = "表示名";
 "settings.resetOnboarding" = "オンボーディングを再表示";
 "settings.section.data" = "プライバシーとデータ";

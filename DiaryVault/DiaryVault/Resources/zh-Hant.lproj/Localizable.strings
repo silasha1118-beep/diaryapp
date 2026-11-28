@@ -322,6 +322,10 @@
 "settings.section.legacy" = "遺產／紀念";
 "settings.legacy.stub" = "紀念與遺產相關設定將於之後版本提供。";
 "settings.section.vault" = "金庫";
+"settings.vault.recentlyDeleted" = "最近刪除";
+"settings.vault.restore" = "還原";
+"settings.vault.restore.empty" = "過去 30 天沒有已刪除的日記。";
+"settings.vault.restore.footer" = "軟刪除的日記會從金庫隱藏，30 天內可在此列表還原。";
 "settings.name" = "顯示名稱";
 "settings.resetOnboarding" = "重新顯示導覽";
 "settings.section.data" = "隱私與資料";

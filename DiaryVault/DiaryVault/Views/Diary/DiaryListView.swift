@@ -81,7 +81,7 @@ struct DiaryListView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparatorTint(VaultTheme.line.opacity(0.6))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        // Soft-delete immediately — no confirm dialog; entry stays archived forever.
+                        // Soft-delete immediately — no confirm dialog; Settings「最近刪除」for 30 days.
                         Button(role: .destructive) {
                             diaryStore.delete(id: entry.id)
                         } label: {

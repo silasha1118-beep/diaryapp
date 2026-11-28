@@ -323,6 +323,10 @@
 "settings.section.legacy" = "Legacy";
 "settings.legacy.stub" = "Memorial and legacy options will arrive in a later release.";
 "settings.section.vault" = "Vault";
+"settings.vault.recentlyDeleted" = "Recently deleted";
+"settings.vault.restore" = "Restore";
+"settings.vault.restore.empty" = "No deleted entries in the last 30 days.";
+"settings.vault.restore.footer" = "Soft-deleted entries stay hidden from the vault. Restore within 30 days from this list.";
 "settings.name" = "Display name";
 "settings.resetOnboarding" = "Show onboarding again";
 "settings.section.data" = "Privacy & data";
