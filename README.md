@@ -43,7 +43,7 @@ This is **Google Play closed testing**, not a public production release on the P
 
 Flow: **Onboarding → Auth gate (phone + OTP) → main tabs**.
 
-- **Primary**: mobile number + SMS one-time code for **CN / HK / TW** (and any phone that can receive SMS). **Sign in with Apple** is an optional backup (paid Apple Developer). WeChat / Google are **not** used.
+- **Primary**: mobile number + SMS one-time code for **CN / HK / TW** (and any phone that can receive SMS). **Dial routing (Android + iOS):** `+86` → Aliyun via Cloud Functions → Firebase custom token when secrets are set (see [`firebase/ALIYUN_SMS.md`](firebase/ALIYUN_SMS.md)); missing secrets → Firebase Phone Auth fallback; other dials → Firebase Phone Auth. **Sign in with Apple** is an optional backup (paid Apple Developer). WeChat / Google are **not** used.
 - With Firebase: session UID comes from Firebase Auth; **text diary entries sync to Firestore** when signed in (local JSON remains offline source of truth). Signed-out / DEBUG local sessions stay on-device only.
 - Settings shows signed-in identity / provider and **Sign out** (also signs out of Firebase Auth).
 - **DEBUG** builds also offer “Dev: continue with local session”.
@@ -56,7 +56,7 @@ Flow: **Onboarding → Auth gate (phone + OTP) → main tabs**.
 | Item | Value |
 |------|--------|
 | Package URL | `https://github.com/firebase/firebase-ios-sdk.git` |
-| Products | **FirebaseAuth**, **FirebaseCore**, **FirebaseFirestore** |
+| Products | **FirebaseAuth**, **FirebaseCore**, **FirebaseFirestore**, **FirebaseStorage**, **FirebaseFunctions** |
 | Version rule | Up to next major from `11.0.0` |
 
 If Xcode does not resolve packages after pull: **File → Packages → Resolve Package Versions**. You should see Firebase under Package Dependencies. (`-ObjC` is already set on the target.)
@@ -331,7 +331,7 @@ Cost / billing notes: see project docs `ai-cost-and-billing.md` and `account-and
 | Area | Status |
 |------|--------|
 | Onboarding (brand, privacy, optional name, language strip) | Works (local) |
-| **Account gate (phone SMS OTP)** | Firebase Phone Auth when plist present; else stub SMS; **Sign in with Apple** optional backup (paid team); DEBUG local session; Settings has the same |
+| **Account gate (phone SMS OTP)** | `+86` → Aliyun CF when secrets set (else Firebase fallback); other dials → Firebase Phone Auth when plist present; else stub SMS; **Sign in with Apple** optional backup (paid team); DEBUG local session; Settings has the same |
 | **StoreKit 2 Author Plus purchase / restore** | Works against local `.storekit` (Personal Team OK) or Sandbox when Connect products exist |
 | Vault list / create / detail / edit / delete | Works — JSON on device; Firestore sync when Firebase Auth signed in; delete is soft-delete (`deleted` + `deletedAt`), Vault hides deleted rows; Settings → Recently deleted restores within 30 days (Android parity) |
 | Mirror chat | **Android**: live **xAI Grok** when `XAI_API_KEY` / `DIARY_AI_API_KEY` is in `local.properties` (clear error if missing). **iOS**: live Grok when key is in scheme env (Debug) or `Secrets.xcconfig` → Info.plist (Archive/TestFlight); clear error if missing — no silent mock |
@@ -345,8 +345,8 @@ Cost / billing notes: see project docs `ai-cost-and-billing.md` and `account-and
 ## What is stubbed / omitted
 
 - **App Store Connect live products / prices** — need paid Apple Developer; IDs are configurable here; local `.storekit` covers Personal Team testing
-- **Auth / receipt backend** — Firebase Phone Auth + Firestore text sync on iOS; Twilio / server receipt verify later
-- **Android SMS OTP / Play Billing** — stubs only
+- **Auth / receipt backend** — Firebase Phone Auth (+ Aliyun CF for `+86`) + Firestore text sync; Twilio / server receipt verify later
+- **Android Play Billing** — stub / wiring in progress; SMS OTP shares Aliyun/`+86` routing with iOS
 - **Voice / video diary UI / Storage** — duration polish deferred (DA-15); Free/Plus/Pro vault **counts** already include multimedia in one bucket
 - **Text Firestore sync** is phase 1 (media Storage paths later)
 - **Taiwan residency** — product narrative + prefer Firestore `asia-east1` when creating the database

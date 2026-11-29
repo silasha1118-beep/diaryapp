@@ -1,14 +1,19 @@
 # +86 SMS via Alibaba Cloud (Aliyun) — Silas setup
 
-**Routing (Android):**
+**Routing (Android + iOS — same Cloud Functions):**
 - Dial **`+86`** → Aliyun SMS OTP (Cloud Functions `asia-east1`) → Firebase Auth **custom token** when secrets are set
-- Aliyun keys / Functions missing (or CF stub mode) → **Firebase Phone Auth** fallback (Console *Phone numbers for testing* + DEBUG fixed-code path still work)
+- Aliyun keys / Functions missing (or CF stub mode) → **Firebase Phone Auth** fallback (Console *Phone numbers for testing*; Android DEBUG fixed-code path still works)
 - All other dial codes keep **Firebase Phone Auth**
 
-Secrets never go in the Android APK. The app only calls Firebase Callable Functions
-`sendAliyunSmsOtp` / `verifyAliyunSmsOtp`.
+Secrets never go in the Android APK or the iOS IPA. Both clients only call Firebase Callable Functions
+`sendAliyunSmsOtp` / `verifyAliyunSmsOtp` (region **`asia-east1`**).
 
-**DA-159:** Prefer Aliyun for +86 (ops: Tencent KYC blocked). Open Tencent PR #119 is not the +86 path to ship.
+**DA-159:** Prefer Aliyun for +86 on **both** platforms (ops: Tencent KYC blocked; mainland Firebase reCAPTCHA / Play Integrity timeouts). Open Tencent PR #119 is not the +86 path to ship.
+
+**Stub / missing-secrets behavior (DEBUG / test only):**
+- When the four `ALIYUN_SMS_*` secrets are **unset**, Gen2 Functions refuse a normal send unless `ALIYUN_SMS_ALLOW_STUB=true` (emulator / local only).
+- Clients treat CF **stub mode** and **NOT_FOUND** / not-configured as a signal to fall back to **Firebase Phone Auth** — they do **not** accept a server stub OTP as a real login.
+- **Never** set `ALIYUN_SMS_ALLOW_STUB=true` in production. Do **not** invent or commit Aliyun credentials; Silas sets secrets after merge.
 
 ---
 
@@ -33,22 +38,34 @@ Steps:
    `您的验证码为：${code}，10分钟内有效。`  
    Note **模板 CODE** (`SMS_…`). Param name must be `code` (or set `ALIYUN_SMS_TEMPLATE_PARAM_KEY`).
 5. **RAM AccessKey** — create a RAM user with Dysmsapi SendSms; create AccessKey ID + Secret.  
-   **Do not** put these in git, `BuildConfig`, or the APK.
+   **Do not** put these in git, `BuildConfig`, `Secrets.xcconfig`, the APK, or the IPA.
 
 ---
 
-## 2. Firebase secrets (Windows PowerShell · Huawei PC)
+## 2. Firebase secrets + deploy (once — covers Android and iOS)
 
-Project: **`diaryappsilas`**. Region: **`asia-east1`**. Blaze required.
+Project: **`diaryappsilas`**. Region: **`asia-east1`**. Blaze required.  
+One Functions deploy serves **both** clients. No per-platform secret names.
 
 ### Prerequisites (once)
 
+**Windows PowerShell (Huawei PC):**
+
 ```powershell
-# Node 22+ and Firebase CLI
 node -v
 npm install -g firebase-tools
 firebase login
-cd path\to\diaryapp\firebase
+cd C:\dev\diaryapp\firebase
+firebase use diaryappsilas
+```
+
+**Mac (Terminal):**
+
+```bash
+node -v
+npm install -g firebase-tools
+firebase login
+cd /Users/silasleung/dev/diaryapp/firebase
 firebase use diaryappsilas
 ```
 
@@ -57,13 +74,15 @@ firebase use diaryappsilas
 `secrets:set` prompts for the value (hidden). Paste from Aliyun, Enter, confirm. **Run all four before deploy** — Gen2 deploy fails if a bound secret does not exist yet.
 
 ```powershell
-cd path\to\diaryapp\firebase
+cd C:\dev\diaryapp\firebase
 
 firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_ID
 firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_SECRET
 firebase functions:secrets:set ALIYUN_SMS_SIGN_NAME
 firebase functions:secrets:set ALIYUN_SMS_TEMPLATE_CODE
 ```
+
+(Mac: same `firebase` commands from `/Users/silasleung/dev/diaryapp/firebase`.)
 
 Optional template param key (only if your template uses a name other than `code`) — set as a **runtime env var** in Cloud Console, or for emulator put in `functions/.env`:
 
@@ -76,7 +95,7 @@ ALIYUN_SMS_TEMPLATE_PARAM_KEY=code
 ### Build + deploy Functions
 
 ```powershell
-cd path\to\diaryapp\firebase\functions
+cd C:\dev\diaryapp\firebase\functions
 npm install
 npm run build
 cd ..
@@ -100,7 +119,7 @@ firebase deploy --only functions
 
 1. Keep `android/app/google-services.json` (same project).
 2. Leave `DIARY_SMS_PROVIDER` empty → dial routing applies.
-3. Rebuild / install (debug is fine for company Aliyun once secrets are deployed).
+3. Rebuild / install (debug or release AAB after secrets are deployed).
 
 | Dial / secrets | Expected path |
 |----------------|---------------|
@@ -110,34 +129,82 @@ firebase deploy --only functions
 
 ---
 
-## 4. Android Studio smoke test
+## 4. iOS app
+
+Same callables + `Auth.auth().signIn(withCustomToken:)`. No new backend.
+
+1. Keep `DiaryVault/GoogleService-Info.plist` (gitignored; same Firebase project).
+2. Leave `DIARY_SMS_PROVIDER` empty → dial routing applies (`RoutingSMSAuthProvider`).
+3. SPM product **FirebaseFunctions** is linked (region `asia-east1`).
+4. Rebuild in Xcode (prefer Run on device for +86 SMS checks).
+
+| Dial / secrets | Expected path |
+|----------------|---------------|
+| `+86` + secrets set | Aliyun CF → SMS → custom token (no reCAPTCHA / APNs for this path) |
+| `+86` + secrets missing | Firebase Phone Auth fallback (needs URL scheme / APNs like other dials) |
+| `+852` / `+886` / others | Firebase Phone Auth |
+
+**Settings → link phone:** Aliyun custom-token verify would swap UID, so linking an existing account to a mainland `+86` via Aliyun is **not** supported. Sign in with +86, or link a non-+86 number with Firebase Phone Auth.
+
+---
+
+## 5. Smoke tests
 
 ### A. Console / DEBUG test number (no real SMS · Aliyun not required)
 
-1. Firebase Console → Authentication → Phone → **Phone numbers for testing** — add `+8613xxxxxxxx` + fixed code (e.g. `123456`). Built-in DEBUG pair: `+8615014531587` → `123456`.
+1. Firebase Console → Authentication → Phone → **Phone numbers for testing** — add `+8613xxxxxxxx` + fixed code (e.g. `123456`). Android built-in DEBUG pair: `+8615014531587` → `123456`.
 2. Leave Aliyun secrets **unset** (or Functions not redeployed with secrets) so +86 falls back to Firebase.
-3. Run **debug** app → dial **+86** → that number → Send → enter the **Console** fixed code (or auto-login via DEBUG `setAutoRetrievedSmsCodeForPhoneNumber`).
-4. Expect Firebase path (possible Play Integrity / reCAPTCHA). Login succeeds → Vault sync.
+3. Run **debug** Android or iOS → dial **+86** → that number → Send → enter the **Console** fixed code.
+4. Expect Firebase path (possible reCAPTCHA / Play Integrity / APNs). Login succeeds → Vault sync.
 
 > If company Aliyun secrets **are** already set and Functions redeployed, `+86` hits Aliyun first and will **not** accept the Console test code. Use a non-`+86` dial for Firebase tests, or a real `+86` for Aliyun (§B).
 
-### B. Real company Aliyun +86 (carrier SMS)
+### B. Real company Aliyun +86 (carrier SMS) — both platforms
 
 1. Secrets set + Functions redeployed (§2).
 2. Use a real mainland mobile **not** on Firebase “Phone numbers for testing”.
-3. Run app → **+86** → national number → Send.
+3. Run Android **and/or** iOS → **+86** → national number → Send.
 4. Expect **no** Google reCAPTCHA browser; SMS from Aliyun 签名 arrives; enter code → signed in.
 5. Confirm Firestore `users/{uid}/entries` writable after login.
 
 ### C. Non-+86 still Firebase
 
-1. Dial **+886** or **+852** → Send → Firebase Phone Auth (Play Integrity preferred).
+1. Dial **+886** or **+852** → Send → Firebase Phone Auth.
 
 ---
 
-## 5. iOS later
+## 6. Post-merge checklist (exact order for Silas)
 
-Same callables + `signIn(withCustomToken:)`. No new backend when matching Android routing.
+Do **not** invent credentials. Complete Aliyun Console first, then:
+
+1. **Secrets + deploy** (Windows or Mac — once):
+   ```powershell
+   cd C:\dev\diaryapp\firebase
+   git pull
+   firebase use diaryappsilas
+   firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_ID
+   firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_SECRET
+   firebase functions:secrets:set ALIYUN_SMS_SIGN_NAME
+   firebase functions:secrets:set ALIYUN_SMS_TEMPLATE_CODE
+   cd functions
+   npm install
+   npm run build
+   cd ..
+   firebase deploy --only functions
+   ```
+2. **Rebuild Android** (Windows · `C:\dev\diaryapp`):
+   ```powershell
+   cd C:\dev\diaryapp
+   git pull
+   ```
+   Open `android\` in Android Studio → Build → Generate App Bundle / APK (or Run debug) → install on Redmi / closed-test.
+3. **Rebuild iOS** (Mac · `/Users/silasleung/dev/diaryapp`):
+   ```bash
+   cd /Users/silasleung/dev/diaryapp
+   git pull
+   ```
+   Open `DiaryVault/DiaryVault.xcodeproj` → Xcode Run on physical iPhone (prefer over TestFlight for this check).
+4. Smoke §5B on both platforms with a real `+86`.
 
 ## Security notes
 

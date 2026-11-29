@@ -5,6 +5,9 @@ import Foundation
 /// - `DIARY_SMS_PROVIDER` — `stub` | `firebase` | `twilio`
 ///   Empty / unset: **firebase** when `GoogleService-Info.plist` is in the app bundle, else **stub**.
 ///   Stub is used only when explicitly set to `stub`, or when the plist is missing from the bundle.
+/// - When provider resolves to **firebase**, dial routing applies (same as Android):
+///   `+86` → Aliyun Cloud Functions → custom token; other dials → Firebase Phone Auth.
+///   No separate env kind for Aliyun — secrets stay on the server (`firebase/ALIYUN_SMS.md`).
 /// - Firebase uses the local plist (gitignored). Optional `DIARY_FIREBASE_PROJECT_ID` is a label only.
 /// - Twilio keys are read only when that provider is selected.
 enum AuthConfig {

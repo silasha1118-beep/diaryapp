@@ -1,8 +1,8 @@
 /**
  * DiaryVault Cloud Functions — mainland +86 SMS via Alibaba Cloud Dysmsapi,
- * then Firebase Auth custom token so clients keep `users/{uid}` Firestore sync.
+ * then Firebase Auth custom token so Android + iOS keep `users/{uid}` Firestore sync.
  *
- * Secrets (never ship to the Android APK) — set before deploy:
+ * Secrets (never ship to the Android APK or iOS IPA) — set before deploy:
  *   firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_ID
  *   firebase functions:secrets:set ALIYUN_SMS_ACCESS_KEY_SECRET
  *   firebase functions:secrets:set ALIYUN_SMS_SIGN_NAME
@@ -12,9 +12,9 @@
  *   ALIYUN_SMS_TEMPLATE_PARAM_KEY   (default `code`)
  *   ALIYUN_SMS_ALLOW_STUB           (`true` — local OTP when keys missing; never in prod)
  *
- * See ../ALIYUN_SMS.md for Silas Console + PowerShell setup.
+ * See ../ALIYUN_SMS.md for Silas Console + Windows/Mac setup (both platforms).
  *
- * DA-159: prefer Aliyun for +86 (supersedes open Tencent PR #119 path for ops).
+ * DA-159: prefer Aliyun for +86 on Android and iOS (supersedes open Tencent PR #119).
  */
 
 import "./globalOptions";
