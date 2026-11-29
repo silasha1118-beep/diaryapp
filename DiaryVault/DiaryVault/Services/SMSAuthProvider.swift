@@ -2,12 +2,34 @@ import Foundation
 import FirebaseCore
 import FirebaseAuth
 
-/// Result of requesting an SMS OTP. `verificationID` is opaque (Firebase session / Twilio SID / stub id).
+/// Which backend produced an [SMSCodeSession]. Verify must follow this path —
+/// never cross an Aliyun `sessionId` with a Firebase Phone Auth `verificationId`.
+enum SmsAuthPath: String, Equatable, Sendable {
+    case firebase
+    case aliyun
+    case stub
+}
+
+/// Result of requesting an SMS OTP. `verificationID` is opaque (Firebase session / Aliyun session / Twilio SID / stub id).
 struct SMSCodeSession: Equatable, Sendable {
     let verificationID: String
     let phoneE164: String
     /// Stub-only hint for DEBUG UI; always nil for real providers.
     let stubDebugHint: String?
+    /// Backend that issued this session. Defaults to `.firebase` for legacy callers.
+    let path: SmsAuthPath
+
+    init(
+        verificationID: String,
+        phoneE164: String,
+        stubDebugHint: String?,
+        path: SmsAuthPath = .firebase
+    ) {
+        self.verificationID = verificationID
+        self.phoneE164 = phoneE164
+        self.stubDebugHint = stubDebugHint
+        self.path = path
+    }
 }
 
 /// Signed-in identity after a successful OTP verify.
@@ -68,10 +90,21 @@ enum SMSAuthProviderFactory {
         case .stub:
             return StubSMSAuthProvider()
         case .firebase:
-            return FirebasePhoneSMSAuthProvider()
+            // Dial routing: +86 → Aliyun CF (fallback Firebase); other dials → Firebase Phone Auth.
+            return routedFirebase()
         case .twilio:
             return TwilioReadySMSAuthProvider()
         }
+    }
+
+    /// Same shape as Android `SMSAuthProviderFactory.routedFirebase`.
+    @MainActor
+    private static func routedFirebase() -> any SMSAuthProviding {
+        let firebase = FirebasePhoneSMSAuthProvider()
+        return RoutingSMSAuthProvider(
+            chinaMainland: AliyunSmsAuthProvider(firebaseFallback: firebase),
+            other: firebase
+        )
     }
 }
 
@@ -104,7 +137,12 @@ final class StubSMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
             return nil
             #endif
         }()
-        return SMSCodeSession(verificationID: verificationID, phoneE164: normalized, stubDebugHint: hint)
+        return SMSCodeSession(
+            verificationID: verificationID,
+            phoneE164: normalized,
+            stubDebugHint: hint,
+            path: .stub
+        )
     }
 
     func verify(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
@@ -280,7 +318,8 @@ final class FirebasePhoneSMSAuthProvider: SMSAuthProviding, @unchecked Sendable 
             return SMSCodeSession(
                 verificationID: verificationID,
                 phoneE164: normalized,
-                stubDebugHint: nil
+                stubDebugHint: nil,
+                path: .firebase
             )
         } catch let error as SMSAuthError {
             throw error
@@ -601,6 +640,11 @@ enum PhoneNumberNormalizer {
         let digits = e164.dropFirst().filter(\.isNumber)
         // E.164 max 15 digits; require at least country + short local.
         return digits.count >= 8 && digits.count <= 15
+    }
+
+    /// Mainland China only — same rule as Android / `RoutingSMSAuthProvider.isChinaMainland`.
+    static func isChinaMainland(_ e164: String) -> Bool {
+        RoutingSMSAuthProvider.isChinaMainland(e164)
     }
 
     static func maskedDisplay(_ e164: String) -> String {

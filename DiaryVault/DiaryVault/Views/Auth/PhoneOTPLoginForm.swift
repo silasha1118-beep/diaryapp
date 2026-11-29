@@ -126,7 +126,9 @@ struct PhoneOTPLoginForm: View {
                     .foregroundStyle(VaultTheme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             } else if AuthConfig.smsProvider == .firebase,
+                      dial != .cn,
                       !FirebasePhoneAuthURLScheme.readinessCheck().canInstantiatePhoneAuthProvider {
+                // +86 uses Aliyun CF (no reCAPTCHA URL scheme). Non-+86 still needs Phone Auth schemes.
                 Text(localization.text("auth.sms.appVerification"))
                     .font(.system(size: 12))
                     .foregroundStyle(VaultTheme.seal)
@@ -255,6 +257,10 @@ struct PhoneOTPLoginForm: View {
     private var canSend: Bool {
         guard PhoneNumberNormalizer.isPlausibleNationalNumber(dial: dial, nationalNumber: nationalNumber) else {
             return false
+        }
+        // +86 → Aliyun CF (no PhoneAuthProvider / reCAPTCHA). Only need Firebase configured.
+        if AuthConfig.smsProvider == .firebase, dial == .cn {
+            return FirebaseBootstrap.hasGoogleServiceInfoPlist
         }
         // Block Send when Firebase Phone Auth would fatal inside PhoneAuthProvider.init.
         if AuthConfig.smsProvider == .firebase {
@@ -435,8 +441,9 @@ struct PhoneOTPLoginForm: View {
     }
 
     /// Surface missing URL scheme before the user taps Send — never instantiate PhoneAuthProvider here.
+    /// Skip for dial +86 (Aliyun path has no reCAPTCHA / URL-scheme requirement).
     private func surfacePhoneAuthURLSchemeIfNeeded() {
-        guard AuthConfig.smsProvider == .firebase else { return }
+        guard AuthConfig.smsProvider == .firebase, dial != .cn else { return }
         let readiness = FirebasePhoneAuthURLScheme.readinessCheck()
         guard !readiness.canInstantiatePhoneAuthProvider else { return }
         if errorMessage == nil {
