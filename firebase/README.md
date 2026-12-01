@@ -66,12 +66,28 @@ users/{uid}/entries/{entryId}   // entryId = DiaryEntry UUID string (stable — 
 
 ```js
 // After mintAdminVaultSession + signInWithCustomToken in firebase/admin (or Functions shell):
-const merge = firebase.functions().httpsCallable('mergePhoneAccountData');
+const merge = firebase.app().functions('asia-east1').httpsCallable('mergePhoneAccountData');
 await merge({ fromUid: 'DONOR_UID', toUid: 'KEEPER_UID', phoneE164: '+8615014531587', dryRun: true });
-// Review movedEntries, then dryRun: false (disables donor by default).
+// Review movedEntries / fromWasOrphan, then dryRun: false.
 ```
 
-Prefer the UID that already has the correct E.164 phone as `toUid`. Donor Auth user is **disabled** (not deleted); entry docs under donor remain for audit. Re-publish [`firestore.rules`](firestore.rules) after pull (comments only for `phoneIndex`).
+Prefer the **live Auth** UID that should keep signing in as `toUid` (must exist in Auth). Donor may be:
+
+- **Auth donor** — disabled by default (`disableFrom: true`); entry docs under donor remain for audit.
+- **Firestore-only orphan** — `users/{fromUid}` (and/or its `entries`) exist but Auth has no user. The callable skips Auth `getUser` for the donor, copies entries/quotas onto `toUid`, and leaves Auth alone. Optional cleanup: `orphanDisposition: 'tombstone'` (marks `orphanMergedInto` / `disabled` on the donor user doc) or `'deleteDoc'` (deletes the donor **user doc only**; entry subcollection stays for audit). Default `'keep'`.
+
+```js
+// Orphan donor → live Auth keeper
+await merge({
+  fromUid: 'ORPHAN_FIRESTORE_UID',
+  toUid: 'LIVE_AUTH_UID',
+  phoneE164: '+8529xxxxxxx',
+  orphanDisposition: 'tombstone', // or 'deleteDoc' / omit for 'keep'
+  dryRun: true,
+});
+```
+
+Response includes `fromWasOrphan`, `orphanDisposition`, `movedEntries`, `skippedEntries`. Re-publish [`firestore.rules`](firestore.rules) after pull (comments only for `phoneIndex`).
 
 **Entry order / Console browsing:** Document IDs stay entry UUIDs (required for local sync, privacy, and phone number changes — do **not** rename to phone+datetime). Console’s default list is UUID order. Open `users/{uid}/entries`, sort by `createdAt`, and scan **`label`**, **`status`**, **`hasMedia`**, **`sourcePlatform`**. Phone lives on the parent `users/{uid}.phoneNumber`, not in the entry path. The app Vault list always sorts newest-`createdAt`-first.
 
