@@ -150,7 +150,6 @@
     <string name="auth_otp_error_debug_missing_google_services">此 Debug APK 未接入 Firebase（project_id 为空）。请在 Windows 打开 C:\\dev\\diaryapp\\android\\app\\google-services.json，确认 \"project_id\": \"diaryappsilas\"。若文件不存在：Firebase Console → diaryappsilas → 项目设置 → Android com.silasha.diaryvault → 下载 google-services.json → 保存到该路径 → Sync → 卸载 App → 重新 Run Debug。Logcat：DiaryVaultFirebase|VaultAuth。</string>
     <string name="auth_otp_session_expired_debug">验证阶段已过期（%1$s）。请重发验证码——Debug 测试号重发后应自动登录。</string>
     <string name="auth_otp_session_expired">验证已过期。请点重新发送，再输入新验证码。</string>
-    <string name="auth_sms_sent_hint_debug">Debug 测试号（+85284028001／+8615014531587）发送后应自动登录。若仍出现验证码栏，请输入 123456。google-services.json 必须是项目 diaryappsilas。</string>
     <string name="auth_phone_change_number">改用其他号码</string>
     <string name="auth_phone_resend">重新发送验证码</string>
     <string name="auth_phone_resend_in">%1$d 秒后可重发</string>
@@ -161,7 +160,6 @@
     <string name="auth_sms_recaptcha_unavailable">安全验证需要 Google Play 或浏览器。模拟器请到 Firebase Console → Authentication → Phone → Phone numbers for testing 加入此号码并输入测试码，或改用实体手机。</string>
     <string name="auth_sms_recaptcha_browser_failed">浏览器安全页失败（或 Chrome 无响应）。请关闭该页面回到本应用后重试。建议使用带 Google Play 的实体手机——模拟器上的 Chrome 不稳定。</string>
     <string name="auth_sms_timed_out">请求超时。若安全验证浏览器页仍开着请先关闭，然后重试；或改用带 Google Play 的实体手机。</string>
-    <string name="auth_sms_sent_hint">请查看短信收件箱。若没有短信，多半是该号码仍在 Firebase「测试电话号码」列表（只认控制台固定码），或尚未开通 Blaze／短信地区；确认后可点重新发送。</string>
     <string name="auth_sms_empty_verification">验证尚未完成，请再发送一次验证码。</string>
     <string name="auth_sms_generic_failure">发送验证码时出现问题，请稍后再试。</string>
     <string name="auth_sms_sending_security">正在验证此设备…</string>
