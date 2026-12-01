@@ -30,10 +30,15 @@ import {
 } from "./aliyunSms";
 import { createOtpSession, generateOtpCode, verifyOtpSession } from "./otpStore";
 import { FUNCTIONS_REGION } from "./globalOptions";
+import { canonicalizeE164, resolveAuthUserForPhone } from "./phoneIdentity";
 
 // Operator Vault admin (password → custom token). Re-exported for deploy.
 // globalOptions is imported first above AND inside adminVault so region sticks.
-export { mintAdminVaultSession, listAdminVaultAccounts } from "./adminVault";
+export {
+  mintAdminVaultSession,
+  listAdminVaultAccounts,
+  mergePhoneAccountData,
+} from "./adminVault";
 
 admin.initializeApp();
 
@@ -43,15 +48,8 @@ function assertChinaMobile(phoneRaw: unknown): { e164: string; national: string 
   if (typeof phoneRaw !== "string" || !phoneRaw.trim()) {
     throw new HttpsError("invalid-argument", "phoneE164 is required");
   }
-  const digits = phoneRaw.trim().replace(/[^\d]/g, "");
-  // Require country code 86 in the digit string (E.164 from the app always includes it).
-  if (!digits.startsWith("86")) {
-    throw new HttpsError(
-      "invalid-argument",
-      "Aliyun SMS path only accepts mainland China +86 mobile numbers",
-    );
-  }
-  const e164 = `+${digits}`;
+  // Same ASCII canonicalization as resolveAuthUserForPhone (full-width / noise → one key).
+  const e164 = canonicalizeE164(phoneRaw);
   const match = CHINA_E164.exec(e164);
   if (!match) {
     throw new HttpsError(
@@ -144,28 +142,10 @@ export const verifyAliyunSmsOtp = onCall(
       }
     }
 
-    const phoneE164 = outcome.phoneE164;
-    const auth = admin.auth();
-    let uid: string;
-    try {
-      const existing = await auth.getUserByPhoneNumber(phoneE164);
-      uid = existing.uid;
-    } catch (err: unknown) {
-      const codeName =
-        err && typeof err === "object" && "code" in err
-          ? String((err as { code: unknown }).code)
-          : "";
-      if (codeName !== "auth/user-not-found") {
-        console.error("getUserByPhoneNumber failed", err);
-        throw new HttpsError("internal", "Failed to resolve Auth user");
-      }
-      const created = await auth.createUser({
-        phoneNumber: phoneE164,
-      });
-      uid = created.uid;
-    }
-
-    const customToken = await auth.createCustomToken(uid, {
+    // Reuse the Auth user that already owns this E.164 (Phone Auth or prior Aliyun).
+    // Never mint a custom token for a random UID — that would split users/{uid} per platform.
+    const { uid, phoneE164 } = await resolveAuthUserForPhone(outcome.phoneE164);
+    const customToken = await admin.auth().createCustomToken(uid, {
       phoneAuthVia: "aliyun",
       phoneE164,
     });

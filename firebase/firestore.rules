@@ -10,6 +10,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // aliyunOtpSessions/{id} — Admin SDK only (Cloud Functions). No client match → deny.
+    // phoneIndex/{digits} — Admin SDK only (E.164 → uid map for Aliyun / merge). No client match → deny.
 
     function signedIn() {
       return request.auth != null;

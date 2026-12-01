@@ -166,6 +166,7 @@ Same callables + `Auth.auth().signIn(withCustomToken:)`. No new backend.
 3. Run Android **and/or** iOS → **+86** → national number → Send.
 4. Expect **no** Google reCAPTCHA browser; SMS from Aliyun 签名 arrives; enter code → signed in.
 5. Confirm Firestore `users/{uid}/entries` writable after login.
+6. Cross-check Android + iOS Settings → Cloud sync **UID** for the same E.164 — they must match. Aliyun verify reuses `getUserByPhoneNumber` + `phoneIndex` so both platforms share one `users/{uid}` root.
 
 ### C. Non-+86 still Firebase
 

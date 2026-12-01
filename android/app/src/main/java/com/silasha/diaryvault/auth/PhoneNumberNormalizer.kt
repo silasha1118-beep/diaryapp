@@ -58,7 +58,13 @@ object PhoneNumberNormalizer {
     }
 
     fun composeE164(dial: RegionDial, nationalNumber: String): String {
-        val digits = asciiDigitsOnly(nationalNumber)
+        var digits = asciiDigitsOnly(nationalNumber)
+        // Pasting full international into the national field would double the dial
+        // (`+86` + `86150…` → `+8686150…`) and split Auth / Firestore from the real E.164.
+        val cc = dial.code.removePrefix("+")
+        if (digits.startsWith(cc) && digits.length > cc.length) {
+            digits = digits.drop(cc.length)
+        }
         val national = if (digits.startsWith("0")) digits.drop(1) else digits
         return dial.code + national
     }
@@ -68,8 +74,18 @@ object PhoneNumberNormalizer {
         return if (digits.startsWith("0")) digits.drop(1) else digits
     }
 
+    /** Same cleanup as [composeE164]: drop accidental country code, then trunk `0`. */
+    fun nationalDigits(dial: RegionDial, nationalNumber: String): String {
+        var digits = asciiDigitsOnly(nationalNumber)
+        val cc = dial.code.removePrefix("+")
+        if (digits.startsWith(cc) && digits.length > cc.length) {
+            digits = digits.drop(cc.length)
+        }
+        return if (digits.startsWith("0")) digits.drop(1) else digits
+    }
+
     fun isPlausibleNationalNumber(dial: RegionDial, nationalNumber: String): Boolean {
-        val national = nationalDigits(nationalNumber)
+        val national = nationalDigits(dial, nationalNumber)
         return when (dial) {
             RegionDial.TW -> national.length == 9
             RegionDial.HK, RegionDial.SG -> national.length == 8

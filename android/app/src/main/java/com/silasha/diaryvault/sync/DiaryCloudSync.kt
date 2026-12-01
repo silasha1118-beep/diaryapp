@@ -280,6 +280,11 @@ object DiaryCloudSync {
             !authName.isNullOrEmpty() -> data["displayName"] = authName
         }
         val providers = mutableListOf<String>()
+        // Admin-created Aliyun users have phoneNumber but often no `phone` in providerData
+        // (custom-token sign-in). Still mark phone so Console / admin match Phone Auth users.
+        if (!authUser.phoneNumber.isNullOrBlank()) {
+            providers.add("phone")
+        }
         for (info in authUser.providerData) {
             when (info.providerId) {
                 "phone" -> if ("phone" !in providers) providers.add("phone")

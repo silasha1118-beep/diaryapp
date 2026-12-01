@@ -81,6 +81,17 @@ Open `https://diaryappsilas.web.app` (or the Hosting URL Console shows).
 
 Expand **Alternate: customer phone OTP** on the signed-out panel. Same as before — only that user’s `users/{uid}/entries`.
 
+### 6. Merge duplicate phone accounts (operator)
+
+If Android and iOS show **different Auth UIDs** for the same / nearly-same E.164 (or Apple + phone), after operator sign-in open the browser console:
+
+```js
+const merge = firebase.app().functions('asia-east1').httpsCallable('mergePhoneAccountData');
+await merge({ fromUid: 'DONOR_UID', toUid: 'KEEPER_UID', phoneE164: '+8615xxxxxxxxx', dryRun: true });
+```
+
+Use the UID that should keep the diary tree as `toUid`. Run again with `dryRun: false` to copy entries / quotas, attach the canonical phone to the keeper, and **disable** the donor. See [`../README.md`](../README.md) §One phone → one Auth UID.
+
 ## Media
 
 Attachments use paths already on the entry (`attachments[].remotePath`, typically `users/{uid}/entries/{entryId}/{fileName}`). The viewer calls `getDownloadURL` (not path text alone):

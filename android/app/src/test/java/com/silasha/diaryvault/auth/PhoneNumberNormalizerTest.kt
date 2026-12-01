@@ -47,4 +47,24 @@ class PhoneNumberNormalizerTest {
             ),
         )
     }
+
+    @Test
+    fun composeE164_stripsAccidentalCountryCodeAndTrunkZero() {
+        val cn = PhoneNumberNormalizer.RegionDial.CN
+        assertEquals("+8615014531587", PhoneNumberNormalizer.composeE164(cn, "8615014531587"))
+        assertEquals("+8615014531587", PhoneNumberNormalizer.composeE164(cn, "015014531587"))
+        assertTrue(PhoneNumberNormalizer.isPlausibleNationalNumber(cn, "8615014531587"))
+        assertEquals(
+            "+85284028001",
+            PhoneNumberNormalizer.composeE164(
+                PhoneNumberNormalizer.RegionDial.HK,
+                "85284028001",
+            ),
+        )
+    }
+
+    @Test
+    fun normalizeToE164_mapsFullWidthDigits() {
+        assertEquals("+8615014531587", PhoneNumberNormalizer.normalizeToE164("+８６１５０１４５３１５８７"))
+    }
 }
