@@ -60,6 +60,19 @@ users/{uid}/entries/{entryId}   // entryId = DiaryEntry UUID string (stable — 
 
 **Console tip:** Data → `users` → open a doc, or filter by `phoneNumber`. Document ID remains the Auth UID. Identity fields are written on sign-in and each cloud sync (user doc only — not mirrored onto entries).
 
+**One phone → one Auth UID:** Cloud diary roots are always `users/{Firebase Auth UID}`. Aliyun `verifyAliyunSmsOtp` resolves the Auth user with `getUserByPhoneNumber` (create-with-phone on miss, retry on create race) and writes `phoneIndex/{digits}` → `{ uid, phoneE164 }` (Admin SDK only). Android + iOS both ASCII-canonicalize E.164 so full-width digits / dial paste cannot mint a second UID. Firebase Auth already rejects two users with the same phoneNumber.
+
+**Existing duplicate UIDs (operator merge):** If Settings shows two different UIDs for nearly-the-same numbers (or Apple + phone), use Vault admin session then callable `mergePhoneAccountData` in `asia-east1`:
+
+```js
+// After mintAdminVaultSession + signInWithCustomToken in firebase/admin (or Functions shell):
+const merge = firebase.functions().httpsCallable('mergePhoneAccountData');
+await merge({ fromUid: 'DONOR_UID', toUid: 'KEEPER_UID', phoneE164: '+8615014531587', dryRun: true });
+// Review movedEntries, then dryRun: false (disables donor by default).
+```
+
+Prefer the UID that already has the correct E.164 phone as `toUid`. Donor Auth user is **disabled** (not deleted); entry docs under donor remain for audit. Re-publish [`firestore.rules`](firestore.rules) after pull (comments only for `phoneIndex`).
+
 **Entry order / Console browsing:** Document IDs stay entry UUIDs (required for local sync, privacy, and phone number changes — do **not** rename to phone+datetime). Console’s default list is UUID order. Open `users/{uid}/entries`, sort by `createdAt`, and scan **`label`**, **`status`**, **`hasMedia`**, **`sourcePlatform`**. Phone lives on the parent `users/{uid}.phoneNumber`, not in the entry path. The app Vault list always sorts newest-`createdAt`-first.
 
 **Vault-like admin viewer (preferred over raw UUID lists):** see [`admin/README.md`](admin/README.md). Sign in with the same phone as the app to list Active + soft-deleted posts together with media badges.

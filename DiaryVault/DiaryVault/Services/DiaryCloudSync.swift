@@ -231,6 +231,11 @@ enum DiaryCloudSync {
         }
 
         var providers: [String] = []
+        // Admin-created Aliyun users have phoneNumber but often no `phone` in providerData
+        // (custom-token sign-in). Still mark phone so Console / admin match Phone Auth users.
+        if authUser.phoneNumber?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+            providers.append("phone")
+        }
         for info in authUser.providerData {
             switch info.providerID {
             case "phone":

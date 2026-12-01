@@ -580,6 +580,9 @@ enum PhoneNumberNormalizer {
 
         var id: String { rawValue }
 
+        /// ASCII digits of the country calling code (no `+`), longest-first for strip logic.
+        var asciiCountryDigits: String { String(rawValue.dropFirst()) }
+
         var labelKey: String {
             switch self {
             case .tw: return "auth.dial.tw"
@@ -593,32 +596,62 @@ enum PhoneNumberNormalizer {
         }
     }
 
-    static func normalizeToE164(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.hasPrefix("+") {
-            let digits = trimmed.dropFirst().filter(\.isNumber)
-            return "+" + digits
+    /// Map ASCII + full-width digits to ASCII `0-9` (parity with Android / Cloud Functions).
+    /// Firebase Auth and Aliyun OTP keys must not keep Unicode digit forms.
+    static func asciiDigitsOnly(_ raw: String) -> String {
+        var out = ""
+        out.reserveCapacity(raw.count)
+        for ch in raw {
+            if let ascii = ch.asciiDigitsValue {
+                out.append(ascii)
+            }
         }
-        return "+" + trimmed.filter(\.isNumber)
+        return out
+    }
+
+    static func normalizeToE164(_ raw: String) -> String {
+        let digits = asciiDigitsOnly(raw.trimmingCharacters(in: .whitespacesAndNewlines))
+        return "+" + digits
     }
 
     static func composeE164(dial: RegionDial, nationalNumber: String) -> String {
-        let digits = nationalNumber.filter(\.isNumber)
+        var digits = asciiDigitsOnly(nationalNumber)
+        // Pasting a full international number into the national field would double the dial
+        // (`+86` + `86150…` → `+8686150…`) and split the Auth account from the real E.164.
+        let cc = dial.asciiCountryDigits
+        if digits.hasPrefix(cc), digits.count > cc.count {
+            digits = String(digits.dropFirst(cc.count))
+        }
         // Drop a single leading 0 common in national formats.
-        let national = digits.hasPrefix("0") ? String(digits.dropFirst()) : digits
-        return dial.rawValue + national
+        if digits.hasPrefix("0") {
+            digits = String(digits.dropFirst())
+        }
+        return dial.rawValue + digits
     }
 
-    /// National significant number after stripping a leading trunk `0`.
+    /// National significant number after stripping dial / trunk `0` (ASCII-only).
     static func nationalDigits(from nationalNumber: String) -> String {
-        let digits = nationalNumber.filter(\.isNumber)
+        let digits = asciiDigitsOnly(nationalNumber)
         return digits.hasPrefix("0") ? String(digits.dropFirst()) : digits
     }
 
-    /// First-market mobile lengths after dropping a leading trunk `0`.
+    /// Same as composeE164 national cleanup: drop accidental country code, then trunk `0`.
+    static func nationalDigits(dial: RegionDial, nationalNumber: String) -> String {
+        var digits = asciiDigitsOnly(nationalNumber)
+        let cc = dial.asciiCountryDigits
+        if digits.hasPrefix(cc), digits.count > cc.count {
+            digits = String(digits.dropFirst(cc.count))
+        }
+        if digits.hasPrefix("0") {
+            digits = String(digits.dropFirst())
+        }
+        return digits
+    }
+
+    /// First-market mobile lengths after dropping dial prefix / trunk `0`.
     /// TW 9 · HK 8 · CN 11 · MY 9–10 · SG 8 · TH 9 · JP 10.
     static func isPlausibleNationalNumber(dial: RegionDial, nationalNumber: String) -> Bool {
-        let national = nationalDigits(from: nationalNumber)
+        let national = nationalDigits(dial: dial, nationalNumber: nationalNumber)
         switch dial {
         case .tw:
             return national.count == 9
@@ -637,7 +670,7 @@ enum PhoneNumberNormalizer {
 
     static func isPlausibleE164(_ e164: String) -> Bool {
         guard e164.hasPrefix("+") else { return false }
-        let digits = e164.dropFirst().filter(\.isNumber)
+        let digits = asciiDigitsOnly(e164)
         // E.164 max 15 digits; require at least country + short local.
         return digits.count >= 8 && digits.count <= 15
     }
@@ -653,5 +686,19 @@ enum PhoneNumberNormalizer {
         let prefix = String(digits.prefix(4))
         let suffix = String(digits.suffix(2))
         return prefix + String(repeating: "•", count: max(0, digits.count - 6)) + suffix
+    }
+}
+
+private extension Character {
+    /// ASCII `0-9` or full-width `０-９` → ASCII digit Character; else nil.
+    var asciiDigitsValue: Character? {
+        if self >= "0", self <= "9" { return self }
+        // Full-width digits U+FF10...U+FF19 (common on CN / JP IMEs).
+        guard let scalar = unicodeScalars.first else { return nil }
+        let v = scalar.value
+        if v >= 0xFF10, v <= 0xFF19 {
+            return Character(UnicodeScalar(0x30 + (v - 0xFF10))!)
+        }
+        return nil
     }
 }
