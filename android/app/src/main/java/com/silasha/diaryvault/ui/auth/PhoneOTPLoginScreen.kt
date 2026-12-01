@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.silasha.diaryvault.BuildConfig
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
 import com.silasha.diaryvault.auth.PhoneNumberNormalizer
@@ -181,20 +180,6 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                     placeholder = localizedString(R.string.auth_otp_placeholder),
                     keyboardType = KeyboardType.Number,
                 )
-                if (session?.path == SmsAuthPath.FIREBASE || session?.path == SmsAuthPath.ALIYUN) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        localizedString(
-                            when {
-                                BuildConfig.DEBUG && session?.path == SmsAuthPath.FIREBASE ->
-                                    R.string.auth_sms_sent_hint_debug
-                                else -> R.string.auth_sms_sent_hint
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VaultColors.inkMuted,
-                    )
-                }
             }
 
             error?.let {

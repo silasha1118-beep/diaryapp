@@ -150,7 +150,6 @@
     <string name="auth_otp_error_debug_missing_google_services">Firebase is not wired in this Debug APK (project_id blank). On the Windows PC open C:\\dev\\diaryapp\\android\\app\\google-services.json and confirm \"project_id\": \"diaryappsilas\". If the file is missing: Firebase Console → diaryappsilas → Project settings → Android com.silasha.diaryvault → download google-services.json → save to that path → Sync → uninstall app → Run Debug. Logcat: DiaryVaultFirebase|VaultAuth.</string>
     <string name="auth_otp_session_expired">Verification expired. Tap resend, then enter the new code.</string>
     <string name="auth_otp_session_expired_debug">Verification session expired (%1$s). Tap resend — Debug should then auto-sign-in for Console test numbers.</string>
-    <string name="auth_sms_sent_hint_debug">Debug test numbers (+85284028001 / +8615014531587) should auto-sign-in after send. If you still see a code field, enter 123456. google-services.json must be project diaryappsilas.</string>
     <string name="auth_phone_change_number">Use a different number</string>
     <string name="auth_phone_resend">Resend code</string>
     <string name="auth_phone_resend_in">Resend in %1$d s</string>
@@ -161,7 +160,6 @@
     <string name="auth_sms_recaptcha_unavailable">Security check needs Google Play or a browser. On emulator: add this number under Firebase Console → Authentication → Phone → Phone numbers for testing and enter the fixed test code, or use a real phone.</string>
     <string name="auth_sms_recaptcha_browser_failed">The browser security page failed (or Chrome stopped responding). Close that page, return here, and try again. Prefer a real phone with Google Play — emulator Chrome is unreliable.</string>
     <string name="auth_sms_timed_out">Request timed out. Close any security browser page if it’s still open, then try again — or use a real phone with Google Play.</string>
-    <string name="auth_sms_sent_hint">Check Messages for the SMS. No text usually means this number is still on Firebase “Phone numbers for testing” (fixed Console code only), or Blaze / SMS region is not ready — then tap Resend.</string>
     <string name="auth_sms_empty_verification">Verification didn’t finish. Please try sending the code again.</string>
     <string name="auth_sms_generic_failure">Something went wrong sending the code. Please try again later.</string>
     <string name="auth_sms_sending_security">Verifying this device…</string>
