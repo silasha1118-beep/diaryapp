@@ -83,14 +83,14 @@ Expand **Alternate: customer phone OTP** on the signed-out panel. Same as before
 
 ### 6. Merge duplicate phone accounts (operator)
 
-If Android and iOS show **different Auth UIDs** for the same / nearly-same E.164 (or Apple + phone), after operator sign-in open the browser console:
+If Android and iOS show **different Auth UIDs** for the same / nearly-same E.164 (or Apple + phone), or Console shows a **Firestore-only orphan** `users/{uid}` with entries but no matching Auth user, after operator sign-in open the browser console:
 
 ```js
 const merge = firebase.app().functions('asia-east1').httpsCallable('mergePhoneAccountData');
 await merge({ fromUid: 'DONOR_UID', toUid: 'KEEPER_UID', phoneE164: '+8615xxxxxxxxx', dryRun: true });
 ```
 
-Use the UID that should keep the diary tree as `toUid`. Run again with `dryRun: false` to copy entries / quotas, attach the canonical phone to the keeper, and **disable** the donor. See [`../README.md`](../README.md) §One phone → one Auth UID.
+`toUid` must be the **live Auth** keeper. Auth donors are **disabled** by default on `dryRun: false`. Firestore-only orphan donors skip Auth entirely; pass `orphanDisposition: 'tombstone'` or `'deleteDoc'` to mark/remove the donor user doc after copy (entries under the orphan stay for audit). See [`../README.md`](../README.md) §One phone → one Auth UID / orphan merge.
 
 ## Media
 

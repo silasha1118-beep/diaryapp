@@ -176,18 +176,41 @@ export const listAdminVaultAccounts = onCall(
   },
 );
 
+function isAuthUserNotFound(err: unknown): boolean {
+  return (
+    !!err &&
+    typeof err === "object" &&
+    "code" in err &&
+    String((err as { code: unknown }).code) === "auth/user-not-found"
+  );
+}
+
+type OrphanDisposition = "keep" | "tombstone" | "deleteDoc";
+
+function parseOrphanDisposition(raw: unknown): OrphanDisposition {
+  if (raw === "tombstone" || raw === "deleteDoc" || raw === "keep") return raw;
+  return "keep";
+}
+
 /**
- * One-off operator merge when two Auth UIDs already hold diary data for the "same" phone
- * (normalization drift, Apple + phone, or pre-fix Aliyun). Copies Firestore entries +
- * profile counters from `fromUid` → `toUid`, optionally moves the canonical phone onto
- * `toUid`, disables `fromUid`, and updates `phoneIndex`.
+ * One-off operator merge when two UIDs already hold diary data for the "same" phone
+ * (normalization drift, Apple + phone, pre-fix Aliyun, or Firestore-only orphans).
+ * Copies Firestore entries + profile counters from `fromUid` → `toUid`, optionally moves
+ * the canonical phone onto `toUid`, and updates `phoneIndex`.
  *
- * Request: `{ fromUid, toUid, phoneE164?, disableFrom?: true, dryRun?: false }`
- * Response: `{ dryRun, movedEntries, skippedEntries, phoneUpdated, fromDisabled, toUid, fromUid }`
+ * `toUid` must exist in Auth. `fromUid` may be:
+ * - a live Auth user (default path): optionally disable donor Auth (`disableFrom`, default true)
+ * - a Firestore-only orphan (`users/{fromUid}` and/or its `entries` exist, no Auth user):
+ *   Auth getUser is skipped for the donor; optionally tombstone or delete the donor user doc
+ *   via `orphanDisposition` (`keep` | `tombstone` | `deleteDoc`, default `keep`)
+ *
+ * Request: `{ fromUid, toUid, phoneE164?, disableFrom?: true, orphanDisposition?: 'keep', dryRun?: false }`
+ * Response: `{ dryRun, movedEntries, skippedEntries, phoneUpdated, fromDisabled, fromWasOrphan,
+ *   orphanDisposition, toUid, fromUid, phoneE164 }`
  *
  * Auth cannot attach the same phoneNumber to two users — clear it from `fromUid` first when
- * moving the number. Soft-delete retention: entry docs are copied (merge); originals stay
- * under `fromUid` unless you delete that Auth user later in Console.
+ * moving the number (Auth donors only). Soft-delete retention: entry docs are copied (merge);
+ * originals stay under `fromUid` unless you delete that Auth user / orphan tree later.
  */
 export const mergePhoneAccountData = onCall(
   {
@@ -202,6 +225,7 @@ export const mergePhoneAccountData = onCall(
     const toUid = typeof request.data?.toUid === "string" ? request.data.toUid.trim() : "";
     const dryRun = request.data?.dryRun === true;
     const disableFrom = request.data?.disableFrom !== false;
+    const orphanDisposition = parseOrphanDisposition(request.data?.orphanDisposition);
     const phoneRaw =
       typeof request.data?.phoneE164 === "string" ? request.data.phoneE164.trim() : "";
 
@@ -215,21 +239,42 @@ export const mergePhoneAccountData = onCall(
     const auth = admin.auth();
     const db = admin.firestore();
 
-    let fromUser: admin.auth.UserRecord;
     let toUser: admin.auth.UserRecord;
     try {
-      fromUser = await auth.getUser(fromUid);
       toUser = await auth.getUser(toUid);
     } catch (err: unknown) {
-      console.error("mergePhoneAccountData getUser failed", err);
-      throw new HttpsError("not-found", "fromUid or toUid not found in Auth");
+      console.error("mergePhoneAccountData getUser(toUid) failed", err);
+      throw new HttpsError("not-found", "toUid not found in Auth");
+    }
+
+    let fromUser: admin.auth.UserRecord | null = null;
+    let fromWasOrphan = false;
+    try {
+      fromUser = await auth.getUser(fromUid);
+    } catch (err: unknown) {
+      if (!isAuthUserNotFound(err)) {
+        console.error("mergePhoneAccountData getUser(fromUid) failed", err);
+        throw new HttpsError("internal", "Failed to resolve fromUid in Auth");
+      }
+      fromWasOrphan = true;
+    }
+
+    const fromProfile = await db.collection("users").doc(fromUid).get();
+    const fromEntries = await db.collection("users").doc(fromUid).collection("entries").get();
+
+    if (fromWasOrphan) {
+      if (!fromProfile.exists && fromEntries.empty) {
+        throw new HttpsError(
+          "not-found",
+          "fromUid has no Auth user and no Firestore users/{uid} (doc or entries)",
+        );
+      }
     }
 
     const phoneE164 = phoneRaw
       ? canonicalizeE164(phoneRaw)
-      : toUser.phoneNumber || fromUser.phoneNumber || null;
+      : toUser.phoneNumber || fromUser?.phoneNumber || null;
 
-    const fromEntries = await db.collection("users").doc(fromUid).collection("entries").get();
     const toEntriesSnap = await db.collection("users").doc(toUid).collection("entries").get();
     const toEntryIds = new Set(toEntriesSnap.docs.map((d) => d.id));
 
@@ -258,7 +303,6 @@ export const mergePhoneAccountData = onCall(
         );
     }
 
-    const fromProfile = await db.collection("users").doc(fromUid).get();
     const toProfile = await db.collection("users").doc(toUid).get();
     const fromData = fromProfile.data() ?? {};
     const toData = toProfile.data() ?? {};
@@ -292,8 +336,11 @@ export const mergePhoneAccountData = onCall(
 
     let phoneUpdated = false;
     if (phoneE164 && !dryRun) {
-      // Auth uniqueness: clear phone on donor before assigning to keeper when needed.
-      if (fromUser.phoneNumber && asciiDigitsOnly(fromUser.phoneNumber) === asciiDigitsOnly(phoneE164)) {
+      // Auth uniqueness: clear phone on Auth donor before assigning to keeper when needed.
+      if (
+        fromUser?.phoneNumber &&
+        asciiDigitsOnly(fromUser.phoneNumber) === asciiDigitsOnly(phoneE164)
+      ) {
         await auth.updateUser(fromUid, { phoneNumber: null });
       }
       if (!toUser.phoneNumber || asciiDigitsOnly(toUser.phoneNumber) !== asciiDigitsOnly(phoneE164)) {
@@ -318,9 +365,35 @@ export const mergePhoneAccountData = onCall(
     }
 
     let fromDisabled = false;
-    if (disableFrom && !dryRun) {
+    if (!fromWasOrphan && disableFrom && !dryRun) {
       await auth.updateUser(fromUid, { disabled: true });
       fromDisabled = true;
+    }
+
+    let appliedOrphanDisposition: OrphanDisposition | null = null;
+    if (fromWasOrphan && !dryRun && orphanDisposition !== "keep") {
+      const donorRef = db.collection("users").doc(fromUid);
+      if (orphanDisposition === "tombstone") {
+        await donorRef.set(
+          {
+            orphanMergedInto: toUid,
+            orphanMergedAt: admin.firestore.FieldValue.serverTimestamp(),
+            disabled: true,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+        appliedOrphanDisposition = "tombstone";
+      } else if (orphanDisposition === "deleteDoc") {
+        // Remove the donor user profile doc only; entry subcollection stays for audit
+        // (same retention idea as Auth donors whose entry docs remain after disable).
+        if (fromProfile.exists) {
+          await donorRef.delete();
+        }
+        appliedOrphanDisposition = "deleteDoc";
+      }
+    } else if (fromWasOrphan) {
+      appliedOrphanDisposition = orphanDisposition;
     }
 
     return {
@@ -329,6 +402,8 @@ export const mergePhoneAccountData = onCall(
       skippedEntries,
       phoneUpdated,
       fromDisabled,
+      fromWasOrphan,
+      orphanDisposition: appliedOrphanDisposition,
       toUid,
       fromUid,
       phoneE164,
