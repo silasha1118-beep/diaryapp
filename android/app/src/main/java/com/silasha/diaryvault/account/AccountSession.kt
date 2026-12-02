@@ -1,13 +1,17 @@
 package com.silasha.diaryvault.account
 
 import android.content.Context
+import android.util.Log
 import com.silasha.diaryvault.auth.PhoneNumberNormalizer
 import com.silasha.diaryvault.config.FirebaseBootstrap
+import com.silasha.diaryvault.sync.DiaryCloudSync
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.tasks.await
 
 /**
  * Account session for phone SMS OTP (primary). When Firebase Auth succeeds, `userId` is the
@@ -159,6 +163,34 @@ class AccountSession(context: Context) {
         clearLocalSession()
     }
 
+    /**
+     * Persists display name to local session, Firebase Auth profile, and
+     * `users/{uid}.displayName` — same contract as iOS `AccountSession.updateDisplayName`.
+     */
+    suspend fun updateDisplayName(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        displayName = trimmed
+        val user = if (FirebaseBootstrap.isConfigured) {
+            FirebaseAuth.getInstance().currentUser
+        } else {
+            null
+        } ?: return
+        try {
+            val change = UserProfileChangeRequest.Builder()
+                .setDisplayName(trimmed)
+                .build()
+            user.updateProfile(change).await()
+        } catch (e: Exception) {
+            Log.w(TAG, "Auth displayName update failed: ${e.message}")
+        }
+        try {
+            DiaryCloudSync.upsertUserProfile(user.uid, displayName = trimmed)
+        } catch (e: Exception) {
+            Log.w(TAG, "User profile displayName upsert failed: ${e.message}")
+        }
+    }
+
     private fun clearLocalSession() {
         userId = null
         displayName = null
@@ -185,6 +217,7 @@ class AccountSession(context: Context) {
     }
 
     companion object {
+        private const val TAG = "AccountSession"
         private const val PREFS = "diary_vault_account"
         private const val KEY_USER_ID = "userId"
         private const val KEY_DISPLAY_NAME = "displayName"

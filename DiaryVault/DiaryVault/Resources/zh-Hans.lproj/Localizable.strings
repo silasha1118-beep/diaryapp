@@ -237,7 +237,7 @@
 "settings.account.status" = "状态";
 "settings.account.signedIn" = "已登录";
 "settings.account.signedOut" = "尚未登录。";
-"settings.account.identity" = "身份";
+"settings.account.identity" = "名称";
 "settings.account.provider" = "登录方式";
 "settings.account.provider.phone" = "手机（SMS 验证码）";
 "settings.account.provider.apple" = "通过 Apple 登录";

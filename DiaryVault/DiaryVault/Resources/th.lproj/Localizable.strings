@@ -237,7 +237,7 @@
 "settings.account.status" = "สถานะ";
 "settings.account.signedIn" = "เข้าสู่ระบบแล้ว";
 "settings.account.signedOut" = "ยังไม่ได้เข้าสู่ระบบ";
-"settings.account.identity" = "ตัวตน";
+"settings.account.identity" = "ชื่อ";
 "settings.account.provider" = "ผู้ให้บริการ";
 "settings.account.provider.phone" = "โทรศัพท์ (SMS OTP)";
 "settings.account.provider.apple" = "เข้าสู่ระบบด้วย Apple";

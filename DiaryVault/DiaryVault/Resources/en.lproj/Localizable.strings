@@ -238,7 +238,7 @@
 "settings.account.status" = "Status";
 "settings.account.signedIn" = "Signed in";
 "settings.account.signedOut" = "Not signed in yet.";
-"settings.account.identity" = "Identity";
+"settings.account.identity" = "Name";
 "settings.account.provider" = "Provider";
 "settings.account.provider.phone" = "Phone (SMS OTP)";
 "settings.account.provider.apple" = "Sign in with Apple";

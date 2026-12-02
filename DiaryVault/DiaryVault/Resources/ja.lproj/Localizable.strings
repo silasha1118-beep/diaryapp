@@ -237,7 +237,7 @@
 "settings.account.status" = "状態";
 "settings.account.signedIn" = "サインイン済み";
 "settings.account.signedOut" = "まだサインインしていません。";
-"settings.account.identity" = "識別子";
+"settings.account.identity" = "名前";
 "settings.account.provider" = "プロバイダ";
 "settings.account.provider.phone" = "電話（SMS OTP）";
 "settings.account.provider.apple" = "Apple でサインイン";

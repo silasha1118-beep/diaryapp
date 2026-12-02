@@ -391,6 +391,12 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         prefs.didCompleteOnboarding = true
         _displayName.value = trimmed
         _didCompleteOnboarding.value = true
+        if (trimmed.isNotEmpty()) {
+            viewModelScope.launch {
+                accountSession.updateDisplayName(trimmed)
+                refreshAccountState()
+            }
+        }
     }
 
     fun resetOnboarding() {
@@ -403,9 +409,19 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         _gentleReminders.value = enabled
     }
 
+    /**
+     * Customer display name — local prefs + account session + Auth + Firestore
+     * `users/{uid}.displayName` (iOS `updateDisplayName` parity). Empty input is ignored.
+     */
     fun setDisplayName(name: String) {
-        prefs.displayName = name.trim()
-        _displayName.value = name.trim()
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        prefs.displayName = trimmed
+        _displayName.value = trimmed
+        viewModelScope.launch {
+            accountSession.updateDisplayName(trimmed)
+            refreshAccountState()
+        }
     }
 
     fun entry(id: String): DiaryEntry? = store.entry(id)
