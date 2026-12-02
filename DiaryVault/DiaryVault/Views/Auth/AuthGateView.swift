@@ -2,8 +2,6 @@ import SwiftUI
 
 struct AuthGateView: View {
     @EnvironmentObject private var localization: LocalizationManager
-    @EnvironmentObject private var account: AccountSession
-    @EnvironmentObject private var appState: AppState
 
     @State private var appeared = false
 
@@ -12,8 +10,8 @@ struct AuthGateView: View {
             VaultBackground()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Spacer().frame(height: 24)
+                VStack(alignment: .leading, spacing: 28) {
+                    Spacer().frame(height: 36)
 
                     Text(localization.text("brand.name"))
                         .font(.system(size: 36, weight: .semibold, design: .serif))
@@ -25,9 +23,11 @@ struct AuthGateView: View {
                         .font(.system(size: 22, weight: .regular, design: .serif))
                         .foregroundStyle(VaultTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
 
-                    // Brand → headline → phone fields (no SMS-backend debug marker between).
+                    // Brand → headline → phone fields (no SMS-backend / local-session debug chrome).
                     PhoneOTPLoginForm(chrome: .gate)
+                        .padding(.top, 8)
 
                     HStack(spacing: 12) {
                         Rectangle()
@@ -40,26 +40,14 @@ struct AuthGateView: View {
                             .fill(VaultTheme.line)
                             .frame(height: 1)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(localization.text("auth.apple.or"))
 
                     AppleSignInBackupView(chrome: .gate)
 
-                    #if DEBUG
-                    Button {
-                        account.signInLocally(displayName: appState.displayName.isEmpty ? nil : appState.displayName)
-                    } label: {
-                        Text(localization.text("auth.devLocal"))
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(VaultTheme.inkMuted)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                    }
-                    .buttonStyle(.plain)
-                    #endif
-
-                    Spacer().frame(height: 40)
+                    Spacer().frame(height: 48)
                 }
                 .padding(.horizontal, 28)
                 .frame(maxWidth: .infinity, alignment: .leading)

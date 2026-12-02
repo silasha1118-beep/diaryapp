@@ -35,7 +35,7 @@
 "auth.error" = "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง";
 "auth.phone.label" = "เบอร์โทรศัพท์";
 "auth.phone.region" = "ภูมิภาค";
-"auth.phone.placeholder" = "เบอร์มือถือ (ไม่ใส่รหัสประเทศ)";
+"auth.phone.placeholder" = "เบอร์มือถือ";
 "auth.phone.send" = "ส่งรหัสยืนยัน";
 "auth.phone.resend" = "ส่งรหัสอีกครั้ง";
 "auth.phone.resend.cooldown" = "ส่งอีกครั้ง (%dวินาที)";

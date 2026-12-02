@@ -48,7 +48,7 @@ struct PhoneOTPLoginForm: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: chrome == .gate ? 12 : 10) {
+        VStack(alignment: .leading, spacing: chrome == .gate ? 20 : 10) {
             // Settings link section already shows title/banner — avoid duplicating login-looking chrome.
             if mode == .link && chrome != .settings {
                 Text(localization.text("settings.account.link.phone.title"))
@@ -68,6 +68,7 @@ struct PhoneOTPLoginForm: View {
 
             if session != nil {
                 otpStep
+                    .padding(.top, chrome == .gate ? 4 : 0)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
 
@@ -115,7 +116,7 @@ struct PhoneOTPLoginForm: View {
     // MARK: - Phone
 
     private var phoneStep: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: chrome == .gate ? 14 : 10) {
             Text(localization.text("auth.phone.label"))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(VaultTheme.inkMuted)
@@ -150,15 +151,15 @@ struct PhoneOTPLoginForm: View {
                 HStack {
                     if isSending {
                         ProgressView()
-                            .tint(.white)
+                            .tint(sendButtonLabelColor)
                     }
                     Text(sendOrResendLabel)
                         .font(.system(size: 16, weight: .semibold))
                 }
-                .foregroundStyle(Color.white)
+                .foregroundStyle(sendButtonLabelColor)
                 .frame(maxWidth: .infinity)
                 .frame(height: chrome == .gate ? 48 : 44)
-                .background(VaultTheme.seal.opacity(sendButtonEnabled ? 1 : 0.4))
+                .background(sendButtonBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             .disabled(!sendButtonEnabled || isSending)
@@ -168,7 +169,7 @@ struct PhoneOTPLoginForm: View {
     }
 
     private var otpStep: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: chrome == .gate ? 14 : 10) {
             Text(localization.text("auth.otp.label"))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(VaultTheme.inkMuted)
@@ -227,6 +228,21 @@ struct PhoneOTPLoginForm: View {
 
     private var sendButtonEnabled: Bool {
         canSend && !isResendCoolingDown
+    }
+
+    /// Cooldown keeps high-contrast countdown text; only invalid/idle Send fades hard.
+    private var sendButtonBackground: Color {
+        if isResendCoolingDown {
+            return VaultTheme.seal.opacity(0.22)
+        }
+        return VaultTheme.seal.opacity(sendButtonEnabled || isSending ? 1 : 0.4)
+    }
+
+    private var sendButtonLabelColor: Color {
+        if isResendCoolingDown {
+            return VaultTheme.seal
+        }
+        return Color.white
     }
 
     private var sendOrResendLabel: String {

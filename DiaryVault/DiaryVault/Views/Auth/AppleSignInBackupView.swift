@@ -16,7 +16,7 @@ struct AppleSignInBackupView: View {
     @State private var isWorking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: chrome == .gate ? 12 : 10) {
+        VStack(alignment: .leading, spacing: chrome == .gate ? 16 : 10) {
             // Settings link section owns the 「連結 Apple」header — keep in-form title for gate only.
             if !(mode == .link && chrome == .settings) {
                 Text(
