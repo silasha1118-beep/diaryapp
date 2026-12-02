@@ -59,4 +59,8 @@
     <string name="settings_feedback_done">送信しました。ありがとうございます。</string>
     <string name="settings_feedback_error">送信できませんでした。後でもう一度お試しください。</string>
     <string name="settings_feedback_empty">先にご意見を入力してください。</string>
+    <string name="settings_feedback_add_photos">写真を追加</string>
+    <string name="settings_feedback_photos_hint">写真 %1$d / %2$d</string>
+    <string name="settings_feedback_photos_max">写真は最大 5 枚まで添付できます。</string>
+    <string name="settings_feedback_photos_failed">写真を準備できませんでした。もう一度お試しください。</string>
 </resources>

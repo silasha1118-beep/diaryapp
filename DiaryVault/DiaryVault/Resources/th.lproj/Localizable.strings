@@ -357,3 +357,7 @@
 "settings.feedback.done" = "ส่งแล้ว ขอบคุณสำหรับความคิดเห็น";
 "settings.feedback.error" = "ส่งไม่สำเร็จ กรุณาลองใหม่ภายหลัง";
 "settings.feedback.empty" = "กรุณาใส่ความคิดเห็นก่อน";
+"settings.feedback.addPhotos" = "เพิ่มรูปภาพ";
+"settings.feedback.photos.hint" = "รูปภาพ %d / %d";
+"settings.feedback.photos.max" = "แนบรูปได้สูงสุด 5 รูป";
+"settings.feedback.photos.failed" = "เตรียมรูปไม่สำเร็จ กรุณาลองใหม่";

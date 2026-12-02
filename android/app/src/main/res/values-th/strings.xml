@@ -59,4 +59,8 @@
     <string name="settings_feedback_done">ส่งแล้ว ขอบคุณสำหรับความคิดเห็น</string>
     <string name="settings_feedback_error">ส่งไม่สำเร็จ กรุณาลองใหม่ภายหลัง</string>
     <string name="settings_feedback_empty">กรุณาใส่ความคิดเห็นก่อน</string>
+    <string name="settings_feedback_add_photos">เพิ่มรูปภาพ</string>
+    <string name="settings_feedback_photos_hint">รูปภาพ %1$d / %2$d</string>
+    <string name="settings_feedback_photos_max">แนบรูปได้สูงสุด 5 รูป</string>
+    <string name="settings_feedback_photos_failed">เตรียมรูปไม่สำเร็จ กรุณาลองใหม่</string>
 </resources>

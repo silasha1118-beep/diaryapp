@@ -357,3 +357,7 @@
 "settings.feedback.done" = "已送出，多謝你的意見。";
 "settings.feedback.error" = "未能送出，請稍後再試。";
 "settings.feedback.empty" = "請先輸入意見。";
+"settings.feedback.addPhotos" = "加入相片";
+"settings.feedback.photos.hint" = "相片 %d / %d";
+"settings.feedback.photos.max" = "最多可附上 5 張相片。";
+"settings.feedback.photos.failed" = "未能處理相片，請再試一次。";

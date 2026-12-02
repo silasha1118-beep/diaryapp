@@ -242,4 +242,8 @@
     <string name="settings_feedback_done">Sent. Thank you for your feedback.</string>
     <string name="settings_feedback_error">Could not send. Please try again later.</string>
     <string name="settings_feedback_empty">Please enter your feedback first.</string>
+    <string name="settings_feedback_add_photos">Add photos</string>
+    <string name="settings_feedback_photos_hint">Photos %1$d / %2$d</string>
+    <string name="settings_feedback_photos_max">You can attach up to 5 photos.</string>
+    <string name="settings_feedback_photos_failed">Could not prepare the photos. Please try again.</string>
 </resources>

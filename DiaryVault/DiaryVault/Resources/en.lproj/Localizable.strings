@@ -358,3 +358,7 @@
 "settings.feedback.done" = "Sent. Thank you for your feedback.";
 "settings.feedback.error" = "Could not send. Please try again later.";
 "settings.feedback.empty" = "Please enter your feedback first.";
+"settings.feedback.addPhotos" = "Add photos";
+"settings.feedback.photos.hint" = "Photos %d / %d";
+"settings.feedback.photos.max" = "You can attach up to 5 photos.";
+"settings.feedback.photos.failed" = "Could not prepare the photos. Please try again.";

@@ -242,4 +242,8 @@
     <string name="settings_feedback_done">已送出，多謝你的意見。</string>
     <string name="settings_feedback_error">未能送出，請稍後再試。</string>
     <string name="settings_feedback_empty">請先輸入意見。</string>
+    <string name="settings_feedback_add_photos">加入相片</string>
+    <string name="settings_feedback_photos_hint">相片 %1$d / %2$d</string>
+    <string name="settings_feedback_photos_max">最多可附上 5 張相片。</string>
+    <string name="settings_feedback_photos_failed">未能處理相片，請再試一次。</string>
 </resources>

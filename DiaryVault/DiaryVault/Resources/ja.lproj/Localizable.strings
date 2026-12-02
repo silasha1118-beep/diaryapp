@@ -357,3 +357,7 @@
 "settings.feedback.done" = "送信しました。ありがとうございます。";
 "settings.feedback.error" = "送信できませんでした。後でもう一度お試しください。";
 "settings.feedback.empty" = "先にご意見を入力してください。";
+"settings.feedback.addPhotos" = "写真を追加";
+"settings.feedback.photos.hint" = "写真 %d / %d";
+"settings.feedback.photos.max" = "写真は最大 5 枚まで添付できます。";
+"settings.feedback.photos.failed" = "写真を準備できませんでした。もう一度お試しください。";

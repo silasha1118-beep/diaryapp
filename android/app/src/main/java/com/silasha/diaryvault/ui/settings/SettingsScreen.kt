@@ -1,14 +1,19 @@
 package com.silasha.diaryvault.ui.settings
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,8 +61,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -122,8 +132,25 @@ fun SettingsScreen(
     var isImporting by remember { mutableStateOf(false) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
     var feedbackDraft by remember { mutableStateOf("") }
+    var feedbackPhotoUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var isSubmittingFeedback by remember { mutableStateOf(false) }
     var feedbackStatusMessage by remember { mutableStateOf<String?>(null) }
+
+    val feedbackPhotoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(maxItems = FeedbackSubmitter.MAX_IMAGES),
+    ) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        val room = FeedbackSubmitter.MAX_IMAGES - feedbackPhotoUris.size
+        if (room <= 0) {
+            feedbackStatusMessage = context.getString(R.string.settings_feedback_photos_max)
+            return@rememberLauncherForActivityResult
+        }
+        val merged = (feedbackPhotoUris + uris).distinct().take(FeedbackSubmitter.MAX_IMAGES)
+        if (uris.size > room || merged.size < feedbackPhotoUris.size + uris.size) {
+            feedbackStatusMessage = context.getString(R.string.settings_feedback_photos_max)
+        }
+        feedbackPhotoUris = merged
+    }
 
     val importPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -583,6 +610,7 @@ fun SettingsScreen(
                     color = VaultColors.seal,
                     onClick = {
                         feedbackDraft = ""
+                        feedbackPhotoUris = emptyList()
                         showFeedbackDialog = true
                     },
                 )
@@ -622,12 +650,30 @@ fun SettingsScreen(
     if (showFeedbackDialog) {
         FeedbackDialog(
             value = feedbackDraft,
+            photoUris = feedbackPhotoUris,
             isSubmitting = isSubmittingFeedback,
             onValueChange = { feedbackDraft = it },
+            onAddPhotos = {
+                val room = FeedbackSubmitter.MAX_IMAGES - feedbackPhotoUris.size
+                if (room <= 0) {
+                    feedbackStatusMessage = context.getString(R.string.settings_feedback_photos_max)
+                    return@FeedbackDialog
+                }
+                feedbackPhotoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            onRemovePhoto = { uri ->
+                feedbackPhotoUris = feedbackPhotoUris.filterNot { it == uri }
+            },
             onConfirm = {
                 val trimmed = feedbackDraft.trim()
                 if (trimmed.length < 3) {
                     feedbackStatusMessage = context.getString(R.string.settings_feedback_empty)
+                    return@FeedbackDialog
+                }
+                if (feedbackPhotoUris.size > FeedbackSubmitter.MAX_IMAGES) {
+                    feedbackStatusMessage = context.getString(R.string.settings_feedback_photos_max)
                     return@FeedbackDialog
                 }
                 scope.launch {
@@ -641,13 +687,24 @@ fun SettingsScreen(
                         } catch (_: Exception) {
                             ""
                         }
+                        val encoded = withContext(Dispatchers.IO) {
+                            feedbackPhotoUris.mapNotNull { uri ->
+                                FeedbackSubmitter.encodeImage(context, uri)
+                            }
+                        }
+                        if (feedbackPhotoUris.isNotEmpty() && encoded.isEmpty()) {
+                            feedbackStatusMessage =
+                                context.getString(R.string.settings_feedback_photos_failed)
+                            return@launch
+                        }
                         val result = withContext(Dispatchers.IO) {
-                            FeedbackSubmitter.submit(trimmed, version)
+                            FeedbackSubmitter.submit(trimmed, version, encoded)
                         }
                         result.fold(
                             onSuccess = {
                                 showFeedbackDialog = false
                                 feedbackDraft = ""
+                                feedbackPhotoUris = emptyList()
                                 feedbackStatusMessage =
                                     context.getString(R.string.settings_feedback_done)
                             },
@@ -656,6 +713,8 @@ fun SettingsScreen(
                                     when (err) {
                                         is FeedbackSubmitError.Empty ->
                                             R.string.settings_feedback_empty
+                                        is FeedbackSubmitError.TooManyImages ->
+                                            R.string.settings_feedback_photos_max
                                         else -> R.string.settings_feedback_error
                                     },
                                 )
@@ -667,7 +726,10 @@ fun SettingsScreen(
                 }
             },
             onDismiss = {
-                if (!isSubmittingFeedback) showFeedbackDialog = false
+                if (!isSubmittingFeedback) {
+                    showFeedbackDialog = false
+                    feedbackPhotoUris = emptyList()
+                }
             },
         )
     }
@@ -919,12 +981,16 @@ private fun SettingsNameRow(
 @Composable
 private fun FeedbackDialog(
     value: String,
+    photoUris: List<Uri>,
     isSubmitting: Boolean,
     onValueChange: (String) -> Unit,
+    onAddPhotos: () -> Unit,
+    onRemovePhoto: (Uri) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val canSubmit = value.trim().length >= 3 && !isSubmitting
+    val canAddPhotos = photoUris.size < FeedbackSubmitter.MAX_IMAGES && !isSubmitting
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -952,7 +1018,7 @@ private fun FeedbackDialog(
                     cursorBrush = SolidColor(VaultColors.seal),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 120.dp)
+                        .heightIn(min = 100.dp)
                         .border(1.dp, VaultColors.line, RoundedCornerShape(10.dp))
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     decorationBox = { inner ->
@@ -966,6 +1032,40 @@ private fun FeedbackDialog(
                         inner()
                     },
                 )
+                if (photoUris.isNotEmpty()) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                    ) {
+                        photoUris.forEach { uri ->
+                            FeedbackPhotoThumb(
+                                uri = uri,
+                                enabled = !isSubmitting,
+                                onRemove = { onRemovePhoto(uri) },
+                            )
+                        }
+                    }
+                }
+                Text(
+                    localizedString(
+                        R.string.settings_feedback_photos_hint,
+                        photoUris.size,
+                        FeedbackSubmitter.MAX_IMAGES,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VaultColors.inkMuted,
+                )
+                TextButton(
+                    onClick = onAddPhotos,
+                    enabled = canAddPhotos,
+                ) {
+                    Text(
+                        localizedString(R.string.settings_feedback_add_photos),
+                        color = if (canAddPhotos) VaultColors.seal else VaultColors.inkMuted,
+                    )
+                }
             }
         },
         confirmButton = {
@@ -992,6 +1092,58 @@ private fun FeedbackDialog(
         },
         containerColor = VaultColors.paper,
     )
+}
+
+@Composable
+private fun FeedbackPhotoThumb(
+    uri: Uri,
+    enabled: Boolean,
+    onRemove: () -> Unit,
+) {
+    val context = LocalContext.current
+    val bitmap = remember(uri) {
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val opts = BitmapFactory.Options().apply { inSampleSize = 8 }
+                BitmapFactory.decodeStream(input, null, opts)
+            }
+        }.getOrNull()
+    }
+    Box(
+        modifier = Modifier
+            .size(64.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .border(1.dp, VaultColors.line, RoundedCornerShape(8.dp))
+            .background(VaultColors.paper),
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(2.dp)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.55f))
+                .then(
+                    if (enabled) Modifier.clickable(onClick = onRemove) else Modifier,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = localizedString(R.string.common_cancel),
+                tint = Color.White,
+                modifier = Modifier.size(12.dp),
+            )
+        }
+    }
 }
 
 @Composable
