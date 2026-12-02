@@ -153,15 +153,31 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                 dialExpanded = dialExpanded,
                 onDialExpandedChange = { dialExpanded = it },
                 dialOptions = dialOptions,
-                onDialSelected = { dialCode = it },
+                onDialSelected = { label ->
+                    if (label != dialCode && sent) {
+                        code = ""
+                        viewModel.resetOtpSession()
+                    }
+                    dialCode = label
+                },
                 phone = phone,
                 onPhoneChange = {
                     // ASCII-normalize full-width MIUI digits so E.164 matches Console test list.
-                    phone = PhoneNumberNormalizer.normalizePhoneInput(it)
-                    viewModel.clearAuthError()
+                    val next = PhoneNumberNormalizer.normalizePhoneInput(it)
+                    // iOS parity: phone stays editable after send; editing drops the OTP challenge
+                    // so a wrong number can be fixed without hunting for "change number".
+                    if (next != phone && sent) {
+                        code = ""
+                        viewModel.resetOtpSession()
+                    } else {
+                        viewModel.clearAuthError()
+                    }
+                    phone = next
                 },
                 phonePlaceholder = localizedString(R.string.auth_phone_placeholder),
-                enabled = !sent && !busy,
+                // Keep dial + national number editable before and after send (backspace / select-all /
+                // clear). Only lock briefly while a network send/verify is in flight.
+                enabled = !busy,
             )
 
             if (sent) {
