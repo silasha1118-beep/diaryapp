@@ -13,7 +13,7 @@ import com.silasha.diaryvault.auth.SMSAuthProviding
 import com.silasha.diaryvault.auth.SMSAuthUser
 import com.silasha.diaryvault.auth.SMSCodeSession
 import com.silasha.diaryvault.billing.BillingConfig
-import com.silasha.diaryvault.billing.BillingStub
+import com.silasha.diaryvault.billing.SubscriptionStore
 import com.silasha.diaryvault.config.AIConfig
 import com.silasha.diaryvault.config.AIProvider
 import com.silasha.diaryvault.config.AuthConfig
@@ -54,15 +54,15 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val store = DiaryStore(application, viewModelScope)
     private val mirrorChatStore = MirrorChatStore(application)
     private val accountSession = AccountSession(application)
-    private val billingStub = BillingStub(application)
+    val subscriptionStore = SubscriptionStore(application)
     private val memorialStore = MemorialModeStore()
     private val isAuthorPlusEntitled: Boolean
-        get() = billingStub.tier == BillingConfig.Tier.AUTHOR_PLUS
+        get() = subscriptionStore.isSubscribed.value && !isAuthorProEntitled
     private val isAuthorProEntitled: Boolean
-        get() = billingStub.tier == BillingConfig.Tier.AUTHOR_PRO
+        get() = subscriptionStore.isAuthorPro.value
     /** Memorial Mode + Settings share this Plus/Pro gate (Free cannot enable). */
     private val isMemorialEligible: Boolean
-        get() = billingStub.tier.isAtLeast(BillingConfig.Tier.AUTHOR_PLUS)
+        get() = subscriptionStore.tier.value.isAtLeast(BillingConfig.Tier.AUTHOR_PLUS)
     private val ai = createMirrorAIService(
         application,
         isAuthorPlus = { isAuthorPlusEntitled },
@@ -128,20 +128,18 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val _hasLiveFirebaseAuth = MutableStateFlow(accountSession.hasLiveFirebaseAuth)
     val hasLiveFirebaseAuth: StateFlow<Boolean> = _hasLiveFirebaseAuth.asStateFlow()
 
-    private val _billingActive = MutableStateFlow(billingStub.isSubscribed)
-    val billingActive: StateFlow<Boolean> = _billingActive.asStateFlow()
-
-    private val _billingTier = MutableStateFlow(billingStub.tier)
-    val billingTier: StateFlow<BillingConfig.Tier> = _billingTier.asStateFlow()
-
-    private val _billingExpirationMs = MutableStateFlow(billingStub.expirationMs)
-    val billingExpirationMs: StateFlow<Long?> = _billingExpirationMs.asStateFlow()
+    /** True when Author Plus or Author Pro is entitled (Play Billing / DEBUG simulate). */
+    val billingActive: StateFlow<Boolean> = subscriptionStore.isSubscribed
+    val billingTier: StateFlow<BillingConfig.Tier> = subscriptionStore.tier
+    val billingIsAuthorPro: StateFlow<Boolean> = subscriptionStore.isAuthorPro
+    val billingActiveProductId: StateFlow<String?> = subscriptionStore.activeProductId
+    val billingExpirationMs: StateFlow<Long?> = subscriptionStore.expirationMs
 
     val billingPlanName: String
-        get() = when (billingStub.tier) {
-            BillingConfig.Tier.FREE -> "Free"
+        get() = when (subscriptionStore.tier.value) {
+            BillingConfig.Tier.AUTHOR_PRO -> BillingConfig.HIGHER_PLAN_NAME
             BillingConfig.Tier.AUTHOR_PLUS -> BillingConfig.PLAN_NAME
-            BillingConfig.Tier.AUTHOR_PRO -> "Author Pro"
+            BillingConfig.Tier.FREE -> BillingConfig.Tier.FREE.displayName
         }
 
     val memorialState: StateFlow<MemorialState> = memorialStore.state
@@ -345,21 +343,15 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         _accountSignedIn.value = false
         _accountLabel.value = ""
         _hasLiveFirebaseAuth.value = false
-        publishBillingState()
         _otpSession.value = null
         // userIdFlow collector swaps account key + reloads that account's Mirror thread.
     }
 
-    /** Refresh entitlement snapshot used by Settings + Memorial Mode. */
+    /** Refresh Play entitlement used by Settings + Memorial Mode + quotas. */
     fun refreshBillingEntitlement() {
-        billingStub.refreshFromPrefs()
-        publishBillingState()
-    }
-
-    private fun publishBillingState() {
-        _billingActive.value = billingStub.isSubscribed
-        _billingTier.value = billingStub.tier
-        _billingExpirationMs.value = billingStub.expirationMs
+        viewModelScope.launch {
+            subscriptionStore.refresh()
+        }
     }
 
     private fun refreshAccountState() {

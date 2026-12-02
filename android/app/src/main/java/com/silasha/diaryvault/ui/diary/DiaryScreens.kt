@@ -84,11 +84,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
+import com.silasha.diaryvault.billing.BillingConfig
 import com.silasha.diaryvault.media.DiaryMediaFileStore
 import com.silasha.diaryvault.model.DiaryEntry
 import com.silasha.diaryvault.model.DiaryMediaKind
 import com.silasha.diaryvault.ui.components.VaultBrandHeader
 import com.silasha.diaryvault.ui.components.localizedString
+import com.silasha.diaryvault.ui.paywall.UpgradeCheckoutSheet
 import com.silasha.diaryvault.ui.theme.VaultColors
 import java.text.DateFormat
 import java.util.Date
@@ -529,6 +531,7 @@ private fun DiaryComposerScreen(
     var hardMeta by remember { mutableStateOf<String?>(null) }
     var hardShowUpgrade by remember { mutableStateOf(false) }
     var hardUpgradePro by remember { mutableStateOf(false) }
+    var showUpgradeCheckout by remember { mutableStateOf(false) }
     // Mirror iOS: canSave when body has text OR attachments present.
     val canSave = body.isNotBlank() || attachments.isNotEmpty()
 
@@ -754,11 +757,25 @@ private fun DiaryComposerScreen(
                             ),
                             color = VaultColors.seal,
                             style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clickable { showUpgradeCheckout = true },
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showUpgradeCheckout) {
+        UpgradeCheckoutSheet(
+            viewModel = viewModel,
+            preferredTier = if (hardUpgradePro) {
+                BillingConfig.Tier.AUTHOR_PRO
+            } else {
+                BillingConfig.Tier.AUTHOR_PLUS
+            },
+            onDismiss = { showUpgradeCheckout = false },
+        )
     }
 }
 

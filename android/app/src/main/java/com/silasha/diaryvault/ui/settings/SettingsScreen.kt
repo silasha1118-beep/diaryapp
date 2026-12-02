@@ -107,6 +107,7 @@ fun SettingsScreen(
     viewModel: VaultViewModel,
     onOpenRecentlyDeleted: () -> Unit,
     onOpenMemorialMode: () -> Unit,
+    onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -266,7 +267,7 @@ fun SettingsScreen(
     val periodEnd = billingExpirationMs?.let { ms ->
         DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
     } ?: if (billingActive) {
-        localizedString(R.string.settings_billing_period_stub)
+        localizedString(R.string.settings_billing_period_play)
     } else {
         localizedString(R.string.settings_billing_period_none)
     }
@@ -415,7 +416,7 @@ fun SettingsScreen(
                 SettingsActionRow(
                     title = localizedString(R.string.settings_billing_manage),
                     color = VaultColors.seal,
-                    onClick = { /* stub paywall */ },
+                    onClick = onOpenPaywall,
                 )
             }
 
