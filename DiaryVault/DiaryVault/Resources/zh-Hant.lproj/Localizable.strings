@@ -346,3 +346,14 @@
 "settings.legal.privacy" = "隱私權政策";
 "settings.legal.terms" = "使用條款（EULA）";
 "settings.legal.privacy.stubNote" = "送審前請以託管的隱私權政策網址（DIARY_PRIVACY_POLICY_URL）取代此摘要。須說明簡訊登入、本機日記、雲端鏡子 AI 與 StoreKit 購買。";
+
+/* Settings feedback */
+"settings.feedback" = "意見提供";
+"settings.feedback.title" = "意見提供";
+"settings.feedback.message" = "請寫下你的意見或問題，我們會盡快跟進。";
+"settings.feedback.placeholder" = "輸入意見…";
+"settings.feedback.submit" = "提交";
+"settings.feedback.sending" = "傳送中…";
+"settings.feedback.done" = "已送出，多謝你的意見。";
+"settings.feedback.error" = "未能送出，請稍後再試。";
+"settings.feedback.empty" = "請先輸入意見。";

@@ -346,3 +346,14 @@
 "settings.legal.privacy" = "プライバシーポリシー";
 "settings.legal.terms" = "利用規約（EULA）";
 "settings.legal.privacy.stubNote" = "App Review 前にホストしたプライバシーポリシー URL（DIARY_PRIVACY_POLICY_URL）でこのシートを置き換えてください。SMS 認証、端末内日記、クラウドミラー AI、StoreKit 購入を説明してください。";
+
+/* Settings feedback */
+"settings.feedback" = "フィードバック";
+"settings.feedback.title" = "フィードバック";
+"settings.feedback.message" = "ご意見・ご質問をご記入ください。順次対応します。";
+"settings.feedback.placeholder" = "ご意見を入力…";
+"settings.feedback.submit" = "送信";
+"settings.feedback.sending" = "送信中…";
+"settings.feedback.done" = "送信しました。ありがとうございます。";
+"settings.feedback.error" = "送信できませんでした。後でもう一度お試しください。";
+"settings.feedback.empty" = "先にご意見を入力してください。";

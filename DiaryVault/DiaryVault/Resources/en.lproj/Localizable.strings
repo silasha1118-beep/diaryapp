@@ -347,3 +347,14 @@
 "settings.legal.privacy" = "Privacy Policy";
 "settings.legal.terms" = "Terms of Use (EULA)";
 "settings.legal.privacy.stubNote" = "Replace this sheet with a hosted Privacy Policy URL (DIARY_PRIVACY_POLICY_URL) before App Review. Describe SMS auth, on-device diary storage, signed-in Firestore text sync, cloud Mirror AI, and StoreKit purchases.";
+
+/* Settings feedback */
+"settings.feedback" = "Send feedback";
+"settings.feedback.title" = "Send feedback";
+"settings.feedback.message" = "Write your feedback or question. We will follow up soon.";
+"settings.feedback.placeholder" = "Your feedback…";
+"settings.feedback.submit" = "Submit";
+"settings.feedback.sending" = "Sending…";
+"settings.feedback.done" = "Sent. Thank you for your feedback.";
+"settings.feedback.error" = "Could not send. Please try again later.";
+"settings.feedback.empty" = "Please enter your feedback first.";

@@ -40,6 +40,9 @@ export {
   mergePhoneAccountData,
 } from "./adminVault";
 
+// Settings「意見提供」— Gmail via nodemailer (secret FEEDBACK_GMAIL_APP_PASSWORD).
+export { submitAppFeedback } from "./feedbackMail";
+
 admin.initializeApp();
 
 const CHINA_E164 = /^\+86(1\d{10})$/;

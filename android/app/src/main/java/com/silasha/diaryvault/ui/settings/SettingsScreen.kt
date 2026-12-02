@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -66,6 +67,8 @@ import androidx.core.content.FileProvider
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
 import com.silasha.diaryvault.model.AppLanguage
+import com.silasha.diaryvault.service.FeedbackSubmitError
+import com.silasha.diaryvault.service.FeedbackSubmitter
 import com.silasha.diaryvault.ui.components.AuthDialPhoneRow
 import com.silasha.diaryvault.ui.components.localizedString
 import com.silasha.diaryvault.ui.theme.VaultColors
@@ -117,6 +120,10 @@ fun SettingsScreen(
     var showNameEditDialog by remember { mutableStateOf(false) }
     var nameDraft by remember { mutableStateOf(name) }
     var isImporting by remember { mutableStateOf(false) }
+    var showFeedbackDialog by remember { mutableStateOf(false) }
+    var feedbackDraft by remember { mutableStateOf("") }
+    var isSubmittingFeedback by remember { mutableStateOf(false) }
+    var feedbackStatusMessage by remember { mutableStateOf<String?>(null) }
 
     val importPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -555,7 +562,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 9. 法律資訊 — privacy / terms stay as primary actions
+            // 9. 法律資訊 — privacy / terms / 意見提供
             SettingsCard(
                 header = localizedString(R.string.settings_section_legal),
             ) {
@@ -569,6 +576,15 @@ fun SettingsScreen(
                     title = localizedString(R.string.settings_legal_terms),
                     color = VaultColors.seal,
                     onClick = { /* stub */ },
+                )
+                SettingsDivider()
+                SettingsActionRow(
+                    title = localizedString(R.string.settings_feedback),
+                    color = VaultColors.seal,
+                    onClick = {
+                        feedbackDraft = ""
+                        showFeedbackDialog = true
+                    },
                 )
             }
 
@@ -600,6 +616,85 @@ fun SettingsScreen(
                 showNameEditDialog = false
             },
             onDismiss = { showNameEditDialog = false },
+        )
+    }
+
+    if (showFeedbackDialog) {
+        FeedbackDialog(
+            value = feedbackDraft,
+            isSubmitting = isSubmittingFeedback,
+            onValueChange = { feedbackDraft = it },
+            onConfirm = {
+                val trimmed = feedbackDraft.trim()
+                if (trimmed.length < 3) {
+                    feedbackStatusMessage = context.getString(R.string.settings_feedback_empty)
+                    return@FeedbackDialog
+                }
+                scope.launch {
+                    isSubmittingFeedback = true
+                    try {
+                        val version = try {
+                            context.packageManager
+                                .getPackageInfo(context.packageName, 0)
+                                .versionName
+                                .orEmpty()
+                        } catch (_: Exception) {
+                            ""
+                        }
+                        val result = withContext(Dispatchers.IO) {
+                            FeedbackSubmitter.submit(trimmed, version)
+                        }
+                        result.fold(
+                            onSuccess = {
+                                showFeedbackDialog = false
+                                feedbackDraft = ""
+                                feedbackStatusMessage =
+                                    context.getString(R.string.settings_feedback_done)
+                            },
+                            onFailure = { err ->
+                                feedbackStatusMessage = context.getString(
+                                    when (err) {
+                                        is FeedbackSubmitError.Empty ->
+                                            R.string.settings_feedback_empty
+                                        else -> R.string.settings_feedback_error
+                                    },
+                                )
+                            },
+                        )
+                    } finally {
+                        isSubmittingFeedback = false
+                    }
+                }
+            },
+            onDismiss = {
+                if (!isSubmittingFeedback) showFeedbackDialog = false
+            },
+        )
+    }
+
+    feedbackStatusMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { feedbackStatusMessage = null },
+            title = {
+                Text(
+                    localizedString(R.string.settings_feedback_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = VaultColors.ink,
+                )
+            },
+            text = {
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VaultColors.inkMuted,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { feedbackStatusMessage = null }) {
+                    Text(localizedString(R.string.common_confirm), color = VaultColors.seal)
+                }
+            },
+            containerColor = VaultColors.paper,
         )
     }
 
@@ -819,6 +914,84 @@ private fun SettingsNameRow(
             modifier = Modifier.size(20.dp),
         )
     }
+}
+
+@Composable
+private fun FeedbackDialog(
+    value: String,
+    isSubmitting: Boolean,
+    onValueChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val canSubmit = value.trim().length >= 3 && !isSubmitting
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                localizedString(R.string.settings_feedback_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = VaultColors.ink,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    localizedString(R.string.settings_feedback_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VaultColors.inkMuted,
+                )
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    enabled = !isSubmitting,
+                    textStyle = TextStyle(
+                        color = VaultColors.ink,
+                        fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                    ),
+                    cursorBrush = SolidColor(VaultColors.seal),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 120.dp)
+                        .border(1.dp, VaultColors.line, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    decorationBox = { inner ->
+                        if (value.isEmpty()) {
+                            Text(
+                                localizedString(R.string.settings_feedback_placeholder),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = VaultColors.inkMuted,
+                            )
+                        }
+                        inner()
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = canSubmit,
+            ) {
+                Text(
+                    localizedString(
+                        if (isSubmitting) R.string.settings_feedback_sending
+                        else R.string.settings_feedback_submit,
+                    ),
+                    color = if (canSubmit) VaultColors.seal else VaultColors.inkMuted,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !isSubmitting,
+            ) {
+                Text(localizedString(R.string.common_cancel), color = VaultColors.inkMuted)
+            }
+        },
+        containerColor = VaultColors.paper,
+    )
 }
 
 @Composable

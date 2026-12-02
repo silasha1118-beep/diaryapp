@@ -233,4 +233,13 @@
     <string name="settings_legal_privacy">隐私权政策</string>
     <string name="settings_legal_terms">使用条款（EULA）</string>
     <string name="settings_legal_footer">继续书写前，请阅读隐私权政策与使用条款。</string>
+    <string name="settings_feedback">意见反馈</string>
+    <string name="settings_feedback_title">意见反馈</string>
+    <string name="settings_feedback_message">请写下你的意见或问题，我们会尽快跟进。</string>
+    <string name="settings_feedback_placeholder">输入意见…</string>
+    <string name="settings_feedback_submit">提交</string>
+    <string name="settings_feedback_sending">发送中…</string>
+    <string name="settings_feedback_done">已送出，感谢你的意见。</string>
+    <string name="settings_feedback_error">未能送出，请稍后再试。</string>
+    <string name="settings_feedback_empty">请先输入意见。</string>
 </resources>
