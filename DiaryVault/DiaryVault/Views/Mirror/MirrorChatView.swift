@@ -6,6 +6,7 @@ struct MirrorChatView: View {
     @EnvironmentObject private var localization: LocalizationManager
     @EnvironmentObject private var subscriptions: SubscriptionStore
     @EnvironmentObject private var account: AccountSession
+    @EnvironmentObject private var memorial: MemorialModeStore
 
     @State private var messages: [MirrorMessage] = []
     @State private var draft = ""
@@ -25,12 +26,17 @@ struct MirrorChatView: View {
             ZStack {
                 VaultBackground()
 
-                VStack(spacing: 0) {
-                    if showQuotaBanner {
-                        quotaBanner
+                // D1: Mirror fully unavailable while memorial cooling or active.
+                if memorial.isMirrorUnavailable {
+                    memorialUnavailable
+                } else {
+                    VStack(spacing: 0) {
+                        if showQuotaBanner {
+                            quotaBanner
+                        }
+                        messageList
+                        composer
                     }
-                    messageList
-                    composer
                 }
             }
             .navigationTitle(localization.text("mirror.title"))
@@ -39,6 +45,7 @@ struct MirrorChatView: View {
                 client = MirrorAIClientFactory.make()
                 reloadMessagesIfNeeded(force: !didLoadPersisted)
                 quotaTick &+= 1
+                Task { await memorial.refresh(uid: account.firebaseAuthUID) }
             }
             .onChange(of: account.userID) { _, _ in
                 reloadMessagesIfNeeded(force: true)
@@ -72,6 +79,23 @@ struct MirrorChatView: View {
                 .environmentObject(subscriptions)
             }
         }
+    }
+
+    private var memorialUnavailable: some View {
+        VStack(spacing: 12) {
+            Spacer(minLength: 40)
+            Text(localization.text("memorial.mirror.unavailable.title"))
+                .font(.system(size: 22, weight: .semibold, design: .serif))
+                .foregroundStyle(VaultTheme.ink)
+                .multilineTextAlignment(.center)
+            Text(localization.text("memorial.mirror.unavailable"))
+                .font(.system(size: 15))
+                .foregroundStyle(VaultTheme.inkMuted)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+            Spacer(minLength: 40)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// Needs-key banner (Android parity) or exhausted quota (hard stop → paywall).

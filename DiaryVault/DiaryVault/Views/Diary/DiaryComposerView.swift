@@ -4,6 +4,7 @@ struct DiaryComposerView: View {
     @EnvironmentObject private var diaryStore: DiaryStore
     @EnvironmentObject private var localization: LocalizationManager
     @EnvironmentObject private var subscriptions: SubscriptionStore
+    @EnvironmentObject private var memorial: MemorialModeStore
     @Environment(\.dismiss) private var dismiss
 
     /// When non-nil, composer updates this entry instead of creating a new one (no upload quota).
@@ -345,6 +346,12 @@ struct DiaryComposerView: View {
 
         if isEditing {
             saveEdit()
+            return
+        }
+
+        // Memorial Mode: stop new diary writes once cooling starts (and while active).
+        if memorial.isWriteRestricted {
+            mediaAlertMessage = localization.text("memorial.vault.readonly")
             return
         }
 

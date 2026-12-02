@@ -33,13 +33,54 @@ service cloud.firestore {
           || request.resource.data.deletedAt is timestamp);
     }
 
+    function memorialStatus(data) {
+      return ('memorialStatus' in data) ? data.memorialStatus : 'none';
+    }
+
+    // Memorial Mode v1: prefer Cloud Functions (Admin SDK) for activate/cancel.
+    // Clients may only finalize cooling → active after memorialCoolingEndsAt,
+    // or leave memorial fields unchanged while updating other profile keys.
+    function memorialFieldsUnchanged() {
+      return memorialStatus(request.resource.data) == memorialStatus(resource.data)
+        && request.resource.data.get('memorialActivatedAt', null)
+          == resource.data.get('memorialActivatedAt', null)
+        && request.resource.data.get('memorialCoolingEndsAt', null)
+          == resource.data.get('memorialCoolingEndsAt', null)
+        && request.resource.data.get('memorialRestoredAt', null)
+          == resource.data.get('memorialRestoredAt', null);
+    }
+
+    function memorialCoolingToActiveOk() {
+      return memorialStatus(resource.data) == 'cooling'
+        && memorialStatus(request.resource.data) == 'active'
+        && resource.data.memorialCoolingEndsAt is timestamp
+        && request.time >= resource.data.memorialCoolingEndsAt
+        && request.resource.data.get('memorialActivatedAt', null)
+          == resource.data.get('memorialActivatedAt', null)
+        && request.resource.data.get('memorialCoolingEndsAt', null)
+          == resource.data.get('memorialCoolingEndsAt', null);
+    }
+
+    function memorialWriteOk() {
+      return !('memorialStatus' in resource.data)
+          && !('memorialStatus' in request.resource.data)
+        || memorialFieldsUnchanged()
+        || memorialCoolingToActiveOk();
+    }
+
     // Profile doc path = Firebase Auth UID. ownerUid must match; identity fields
     // (phoneNumber, appleUserId, displayName, authProviders) are optional extras
     // for Console lookup — never replace the path key with phone/Apple id.
     match /users/{userId} {
       allow read: if isOwner(userId) || isVaultAdmin();
-      allow create, update: if isOwner(userId)
-        && request.resource.data.ownerUid == userId;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerUid == userId
+        && memorialStatus(request.resource.data) in ['none']
+        && !('memorialActivatedAt' in request.resource.data)
+        && !('memorialCoolingEndsAt' in request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.ownerUid == userId
+        && memorialWriteOk();
       allow delete: if isOwner(userId);
 
       // Diary entries. entryId MUST stay the DiaryEntry UUID (not phone+datetime).

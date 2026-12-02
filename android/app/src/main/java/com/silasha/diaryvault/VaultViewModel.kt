@@ -31,6 +31,8 @@ import com.silasha.diaryvault.model.MirrorContext
 import com.silasha.diaryvault.model.MirrorMessage
 import com.silasha.diaryvault.model.MirrorRole
 import com.silasha.diaryvault.service.DiaryUploadUsageGuard
+import com.silasha.diaryvault.service.MemorialModeStore
+import com.silasha.diaryvault.service.MemorialState
 import com.silasha.diaryvault.service.MirrorAIError
 import com.silasha.diaryvault.service.MirrorUsageGuard
 import com.silasha.diaryvault.service.createMirrorAIService
@@ -53,6 +55,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val mirrorChatStore = MirrorChatStore(application)
     private val accountSession = AccountSession(application)
     private val billingStub = BillingStub()
+    private val memorialStore = MemorialModeStore()
     private val isAuthorPlusEntitled: Boolean
         get() = billingStub.isSubscribed && !isAuthorProEntitled
     private val isAuthorProEntitled: Boolean
@@ -125,6 +128,22 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val _billingActive = MutableStateFlow(billingStub.isSubscribed)
     val billingActive: StateFlow<Boolean> = _billingActive.asStateFlow()
 
+    val memorialState: StateFlow<MemorialState> = memorialStore.state
+    val memorialBusy: StateFlow<Boolean> = memorialStore.busy
+    val memorialError: StateFlow<String?> = memorialStore.lastError
+
+    /** Memorial Mode cooling/active — hide compose FAB and block new entries. */
+    val memorialWriteRestricted: StateFlow<Boolean> =
+        memorialStore.state
+            .map { it.isWriteRestricted }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** D1: Mirror tab shows unavailable while cooling or active. */
+    val memorialMirrorUnavailable: StateFlow<Boolean> =
+        memorialStore.state
+            .map { it.isMirrorUnavailable }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val lastCloudSyncAt: StateFlow<Long?> = store.lastCloudSyncAt
     val lastCloudSyncError: StateFlow<String?> = store.lastCloudSyncError
     val lastCloudSyncServerCount: StateFlow<Int?> = store.lastCloudSyncServerCount
@@ -160,6 +179,9 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                 refreshAccountState()
                 if (!uid.isNullOrBlank()) {
                     store.scheduleSynchronize()
+                    refreshMemorialMode()
+                } else {
+                    memorialStore.refresh(null)
                 }
             }
         }
@@ -442,6 +464,14 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         attachments: List<DiaryMediaAttachment> = emptyList(),
         entryId: String? = null,
     ): AddEntryResult {
+        // Memorial Mode: stop new diary writes once cooling starts (and while active).
+        if (memorialStore.state.value.isWriteRestricted && entryId == null) {
+            return AddEntryResult.Blocked(
+                limit = 0,
+                isAuthorPlus = isAuthorPlusEntitled,
+                isAuthorPro = isAuthorProEntitled,
+            )
+        }
         val ctx = getApplication<Application>()
         val plus = isAuthorPlusEntitled
         val pro = isAuthorProEntitled
@@ -460,6 +490,71 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             AddEntryResult.Saved
         } catch (e: DiaryUploadUsageGuard.RateLimited) {
             AddEntryResult.Blocked(e.limit, e.isAuthorPlus, e.isAuthorPro)
+        }
+    }
+
+    fun refreshMemorialMode() {
+        viewModelScope.launch {
+            memorialStore.refresh(accountSession.firebaseAuthUID.value)
+        }
+    }
+
+    /**
+     * Send OTP to the signed-in login phone for Memorial activate confirm.
+     * Returns an error message, or null on success (session stored in [otpSession]).
+     */
+    suspend fun sendMemorialOtp(activity: Activity): String? {
+        val phone = accountSession.phoneE164
+        if (phone.isNullOrBlank()) {
+            return string(R.string.memorial_need_phone)
+        }
+        if (!billingStub.isSubscribed && !isAuthorProEntitled) {
+            return string(R.string.memorial_paywall_body)
+        }
+        return try {
+            memorialStore.clearError()
+            _authError.value = null
+            val session = smsProvider.sendCode(activity, phone, resend = false)
+            if (session.autoVerified) {
+                memorialStore.activateAfterOtpVerified()
+                _otpSession.value = null
+                null
+            } else if (session.verificationID.isBlank()) {
+                string(R.string.auth_sms_empty_verification)
+            } else {
+                _otpSession.value = session
+                null
+            }
+        } catch (e: Exception) {
+            mapAuthError(e)
+        }
+    }
+
+    /** Verify memorial OTP then call activateMemorialMode. Returns error or null. */
+    suspend fun verifyMemorialOtpAndActivate(code: String): String? {
+        val session = _otpSession.value
+            ?: return string(R.string.auth_otp_error)
+        if (!billingStub.isSubscribed && !isAuthorProEntitled) {
+            return string(R.string.memorial_paywall_body)
+        }
+        return try {
+            val normalized = PhoneNumberNormalizer.normalizeOtpDigits(code)
+            // Re-verify possession of login phone; keep the existing Auth session uid.
+            smsProvider.verify(normalized, session)
+            _otpSession.value = null
+            memorialStore.activateAfterOtpVerified()
+            null
+        } catch (e: Exception) {
+            memorialStore.lastError.value ?: mapAuthError(e)
+        }
+    }
+
+    suspend fun cancelMemorialCooling(): String? {
+        return try {
+            memorialStore.cancelCooling()
+            null
+        } catch (e: Exception) {
+            memorialStore.lastError.value ?: e.message
         }
     }
 
@@ -500,6 +595,12 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     fun sendMirror(userText: String) {
         val trimmed = userText.trim()
         if (trimmed.isEmpty() || _mirrorThinking.value) return
+
+        // D1: Mirror fully unavailable while memorial cooling or active.
+        if (memorialStore.state.value.isMirrorUnavailable) {
+            _mirrorError.value = string(R.string.memorial_mirror_unavailable)
+            return
+        }
 
         val ctx = getApplication<Application>()
         val plus = isAuthorPlusEntitled

@@ -15,6 +15,7 @@ struct SettingsView: View {
     @EnvironmentObject private var account: AccountSession
     @EnvironmentObject private var subscriptions: SubscriptionStore
     @EnvironmentObject private var diaryStore: DiaryStore
+    @EnvironmentObject private var memorial: MemorialModeStore
 
     @State private var showPaywall = false
     @State private var showDeleteConfirm = false
@@ -83,6 +84,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(localization.text("settings.title"))
+            .task {
+                await memorial.refresh(uid: account.firebaseAuthUID)
+            }
             .onDisappear {
                 KeyboardDismiss.resign()
             }
@@ -447,9 +451,18 @@ struct SettingsView: View {
                     Text(appState.displayName)
                 }
             }
-            Text(localization.text("settings.legacy.stub"))
-                .font(.system(size: 13))
-                .foregroundStyle(VaultTheme.inkMuted)
+            NavigationLink {
+                MemorialModeView()
+            } label: {
+                HStack {
+                    Text(localization.text("memorial.title"))
+                        .foregroundStyle(VaultTheme.ink)
+                    Spacer()
+                    Text(memorialStatusLabel)
+                        .foregroundStyle(VaultTheme.inkMuted)
+                        .font(.system(size: 13))
+                }
+            }
             NavigationLink {
                 RecentlyDeletedView()
             } label: {
@@ -465,6 +478,14 @@ struct SettingsView: View {
             }
         } header: {
             Text(localization.text("settings.section.vault"))
+        }
+    }
+
+    private var memorialStatusLabel: String {
+        switch memorial.status {
+        case .none: return ""
+        case .cooling: return localization.text("memorial.status.cooling")
+        case .active: return localization.text("memorial.status.active")
         }
     }
 

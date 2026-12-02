@@ -43,6 +43,13 @@ export {
 // Settings「意見提供」— Gmail via nodemailer (secret FEEDBACK_GMAIL_APP_PASSWORD).
 export { submitAppFeedback } from "./feedbackMail";
 
+// Memorial Mode v1 — author self-activate / cancel cooling / finalize after 72h.
+export {
+  activateMemorialMode,
+  cancelMemorialMode,
+  finalizeMemorialModeIfDue,
+} from "./memorialMode";
+
 admin.initializeApp();
 
 const CHINA_E164 = /^\+86(1\d{10})$/;

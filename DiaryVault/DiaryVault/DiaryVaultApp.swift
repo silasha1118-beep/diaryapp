@@ -11,6 +11,7 @@ struct DiaryVaultApp: App {
     @StateObject private var localization = LocalizationManager()
     @StateObject private var account = AccountSession()
     @StateObject private var subscriptions = SubscriptionStore()
+    @StateObject private var memorial = MemorialModeStore()
 
     var body: some Scene {
         WindowGroup {
@@ -20,10 +21,12 @@ struct DiaryVaultApp: App {
                 .environmentObject(localization)
                 .environmentObject(account)
                 .environmentObject(subscriptions)
+                .environmentObject(memorial)
                 .environment(\.locale, localization.locale)
                 .preferredColorScheme(.light)
                 .task {
                     diaryStore.bindCloudSync()
+                    await memorial.refresh(uid: account.firebaseAuthUID)
                 }
                 .onChange(of: account.userID) { _, _ in
                     // Sign-in / sign-out: pull+push when Firebase Auth is live; no-op when local-only.
@@ -34,10 +37,12 @@ struct DiaryVaultApp: App {
                     if uid != nil {
                         diaryStore.scheduleSynchronize()
                     }
+                    Task { await memorial.refresh(uid: uid) }
                 }
                 .onChange(of: account.firebaseAuthReady) { _, ready in
                     if ready {
                         diaryStore.scheduleSynchronize()
+                        Task { await memorial.refresh(uid: account.firebaseAuthUID) }
                     }
                 }
                 .onOpenURL { url in

@@ -4,9 +4,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -30,9 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
+import com.silasha.diaryvault.service.MemorialStatus
 import com.silasha.diaryvault.ui.auth.PhoneOTPLoginScreen
 import com.silasha.diaryvault.ui.components.localizedString
 import com.silasha.diaryvault.ui.diary.DiaryNavHost
@@ -72,6 +78,7 @@ private fun MainTabs(viewModel: VaultViewModel) {
     var mirrorOpened by rememberSaveable { mutableStateOf(false) }
     val mirrorSelected = tab == 1
     val keepMirrorComposed = mirrorOpened || mirrorSelected
+    val memorial by viewModel.memorialState.collectAsState()
     LaunchedEffect(mirrorSelected) {
         if (mirrorSelected) mirrorOpened = true
     }
@@ -114,30 +121,55 @@ private fun MainTabs(viewModel: VaultViewModel) {
                 }
             },
         ) { padding ->
-            Box(
+            Column(
                 Modifier
                     .fillMaxSize()
                     .padding(padding),
             ) {
-                if (keepMirrorComposed) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .zIndex(if (mirrorSelected) 1f else 0f)
-                            .graphicsLayer {
-                                alpha = if (mirrorSelected) 1f else 0f
-                            },
-                    ) {
-                        MirrorTabScreen(viewModel, Modifier.fillMaxSize())
-                    }
+                // Brief in-session note when memorial is cooling or active.
+                when (memorial.status) {
+                    MemorialStatus.COOLING -> MemorialStatusBanner(
+                        localizedString(R.string.memorial_banner_cooling),
+                    )
+                    MemorialStatus.ACTIVE -> MemorialStatusBanner(
+                        localizedString(R.string.memorial_banner_active),
+                    )
+                    MemorialStatus.NONE -> Unit
                 }
-                when (tab) {
-                    0 -> DiaryNavHost(viewModel, Modifier.fillMaxSize())
-                    2 -> SettingsNavHost(viewModel, Modifier.fillMaxSize())
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    if (keepMirrorComposed) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .zIndex(if (mirrorSelected) 1f else 0f)
+                                .graphicsLayer {
+                                    alpha = if (mirrorSelected) 1f else 0f
+                                },
+                        ) {
+                            MirrorTabScreen(viewModel, Modifier.fillMaxSize())
+                        }
+                    }
+                    when (tab) {
+                        0 -> DiaryNavHost(viewModel, Modifier.fillMaxSize())
+                        2 -> SettingsNavHost(viewModel, Modifier.fillMaxSize())
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun MemorialStatusBanner(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = VaultColors.ink,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(VaultColors.seal.copy(alpha = 0.12f))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    )
 }
 
 @Composable

@@ -106,7 +106,7 @@
     <string name="settings_ai_residency">資料落地</string>
     <string name="settings_ai_footer">目前可用：xAI Grok。在 android/local.properties 加入 XAI_API_KEY（或 DIARY_AI_API_KEY）；預設 BASE_URL https://api.x.ai、模型 grok-4.7。倉庫不含密鑰。</string>
     <string name="settings_section_legacy">遺產／紀念</string>
-    <string name="settings_legacy_stub">紀念與遺產相關設定將於之後版本提供。</string>
+    <string name="settings_legacy_stub">紀念模式可在金庫設定中啟用。</string>
     <string name="settings_legacy_footer">僅路線圖。本 MVP 骨架刻意省略。</string>
     <string name="settings_section_vault">金庫</string>
     <string name="settings_name">顯示名稱</string>
@@ -246,4 +246,37 @@
     <string name="settings_feedback_photos_hint">相片 %1$d / %2$d</string>
     <string name="settings_feedback_photos_max">最多可附上 5 張相片。</string>
     <string name="settings_feedback_photos_failed">未能處理相片，請再試一次。</string>
+
+    <string name="memorial_title">紀念模式</string>
+    <string name="memorial_intro">紀念模式會把金庫保留為長久紀錄。冷靜期開始後停止寫新日記，鏡子亦會暫停。</string>
+    <string name="memorial_status_none">未啟用</string>
+    <string name="memorial_status_cooling">冷靜期</string>
+    <string name="memorial_status_active">已啟用</string>
+    <string name="memorial_need_phone">請先以手機號碼登入，才可啟用紀念模式。</string>
+    <string name="memorial_paywall_title">需要 Author Plus 或 Pro</string>
+    <string name="memorial_paywall_body">紀念模式只供 Author Plus／Pro 使用。免費方案不能啟用。</string>
+    <string name="memorial_paywall_cta">查看方案</string>
+    <string name="memorial_continue">繼續</string>
+    <string name="memorial_consequences_title">會發生甚麼</string>
+    <string name="memorial_consequences_cooling">確認後進入 72 小時冷靜期；冷靜期內可以取消。</string>
+    <string name="memorial_consequences_vault">冷靜期一開始就停止寫新日記；現有日記仍可閱讀。</string>
+    <string name="memorial_consequences_mirror">冷靜期或正式啟用期間，鏡子不可用。</string>
+    <string name="memorial_consequences_irreversible">冷靜期結束後紀念模式維持啟用；此版本沒有簡易還原。</string>
+    <string name="memorial_confirm_prompt">請輸入 MEMORIAL 確認，然後以登入手機的短訊驗證碼核實。</string>
+    <string name="memorial_confirm_send_otp">傳送驗證碼</string>
+    <string name="memorial_otp_body">輸入已傳送到登入手機的短訊驗證碼，以開始冷靜期。</string>
+    <string name="memorial_otp_verify">驗證並啟用</string>
+    <string name="memorial_cooling_body">紀念模式正處於冷靜期。現在取消可恢復寫日記與鏡子。</string>
+    <string name="memorial_cooling_cancel">取消紀念模式</string>
+    <string name="memorial_cooling_countdown">尚餘 %1$d 小時 %2$d 分</string>
+    <string name="memorial_cooling_countdown_unknown">冷靜期進行中</string>
+    <string name="memorial_active_body">紀念模式已啟用。金庫暫停新日記，鏡子亦不可用。</string>
+    <string name="memorial_active_no_reverse">冷靜期後本版本不提供自行還原。如需協助，請稍後聯絡支援。</string>
+    <string name="memorial_vault_readonly">紀念模式已開啟——暫停新增日記。</string>
+    <string name="memorial_mirror_unavailable_title">鏡子暫停</string>
+    <string name="memorial_mirror_unavailable">紀念模式冷靜期或啟用期間，鏡子暫停使用。</string>
+    <string name="memorial_banner_cooling">紀念模式冷靜期——暫停寫新日記與鏡子。可隨時在設定取消。</string>
+    <string name="memorial_banner_active">紀念模式已啟用——金庫暫停新日記；鏡子不可用。</string>
+    <string name="paywall_plus_benefit4">紀念模式（Plus／Pro）</string>
+    <string name="paywall_pro_benefit4">紀念模式（Plus／Pro）</string>
 </resources>

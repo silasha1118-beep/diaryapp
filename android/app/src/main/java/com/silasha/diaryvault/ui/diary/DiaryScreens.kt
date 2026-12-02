@@ -149,6 +149,7 @@ private fun DiaryListScreen(
 ) {
     val entries by viewModel.entries.collectAsState()
     val name by viewModel.displayName.collectAsState()
+    val memorialLocked by viewModel.memorialWriteRestricted.collectAsState()
     val subtitle = if (name.isBlank()) {
         localizedString(R.string.diary_subtitle)
     } else {
@@ -162,17 +163,20 @@ private fun DiaryListScreen(
     // Android convention: bottom-right circular Material + FAB (not iOS top square.and.pencil).
     // contentWindowInsets=0: MainTabs already clears bottom nav; avoid double system-bar padding that
     // shoved FAB / list into overlapping chrome on short Redmi screens.
+    // Memorial Mode cooling/active: hide FAB (Vault read-only for new entries).
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreate,
-                containerColor = VaultColors.seal,
-                contentColor = VaultColors.paper,
-                shape = CircleShape,
-            ) {
-                Icon(Icons.Default.Add, contentDescription = localizedString(R.string.diary_new))
+            if (!memorialLocked) {
+                FloatingActionButton(
+                    onClick = onCreate,
+                    containerColor = VaultColors.seal,
+                    contentColor = VaultColors.paper,
+                    shape = CircleShape,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = localizedString(R.string.diary_new))
+                }
             }
         },
     ) { padding ->
@@ -204,15 +208,23 @@ private fun DiaryListScreen(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onCreate,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = VaultColors.ink,
-                            contentColor = VaultColors.paper,
-                        ),
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
-                        Text(localizedString(R.string.diary_new))
+                    if (memorialLocked) {
+                        Text(
+                            localizedString(R.string.memorial_vault_readonly),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = VaultColors.inkMuted,
+                        )
+                    } else {
+                        Button(
+                            onClick = onCreate,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = VaultColors.ink,
+                                contentColor = VaultColors.paper,
+                            ),
+                            shape = RoundedCornerShape(6.dp),
+                        ) {
+                            Text(localizedString(R.string.diary_new))
+                        }
                     }
                 }
                 Spacer(Modifier.weight(1f))

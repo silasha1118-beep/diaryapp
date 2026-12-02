@@ -74,9 +74,20 @@ struct SubscriptionBenefitsList: View {
     private var benefitKeys: [String] {
         switch tier {
         case .authorPlus:
-            return ["paywall.plus.benefit1", "paywall.plus.benefit2", "paywall.plus.benefit3"]
+            // Light always-on: one Memorial Mode line on Plus/Pro benefits (not Free).
+            return [
+                "paywall.plus.benefit1",
+                "paywall.plus.benefit2",
+                "paywall.plus.benefit3",
+                "paywall.plus.benefit4",
+            ]
         case .authorPro:
-            return ["paywall.pro.benefit1", "paywall.pro.benefit2", "paywall.pro.benefit3"]
+            return [
+                "paywall.pro.benefit1",
+                "paywall.pro.benefit2",
+                "paywall.pro.benefit3",
+                "paywall.pro.benefit4",
+            ]
         case .free:
             return ["paywall.free.benefit1", "paywall.free.benefit2", "paywall.free.benefit3"]
         }
