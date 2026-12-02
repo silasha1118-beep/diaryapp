@@ -8,10 +8,15 @@ import FirebaseFunctions
 ///
 /// No AccessKey in the app. No Google reCAPTCHA / APNs on this path.
 ///
-/// Prefer Aliyun first for +86. When Functions are missing / Aliyun secrets unset /
-/// CF returns stub mode: fall back to [firebaseFallback] (Firebase Phone Auth) so
-/// Console **test phone numbers** still work — never accept a server stub OTP that
-/// bypasses Console test codes.
+/// Prefer Aliyun first for +86 (DEBUG and release — same as Android). When Functions
+/// are missing / Aliyun secrets unset / CF returns stub mode: fall back to
+/// [firebaseFallback] (Firebase Phone Auth) so Console **test phone numbers** still
+/// work — never accept a server stub OTP that bypasses Console test codes.
+///
+/// Important: do **not** treat ambiguous transport errors as “not configured” and
+/// silently fall back. Firebase Phone Auth for mainland numbers often returns a
+/// verificationID with **no carrier SMS** (especially Console test numbers like
+/// `+8615014531587`), which looks like “sent OK” in the UI while Aliyun never ran.
 final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
     /// Must match `setGlobalOptions({ region })` / `FUNCTIONS_REGION` in firebase/functions.
     static let functionsRegion = "asia-east1"
@@ -39,10 +44,12 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
 
         do {
             let data = try await call("sendAliyunSmsOtp", payload: ["phoneE164": normalized])
-            guard let sessionId = data["sessionId"] as? String, !sessionId.isEmpty else {
+            let sessionId = Self.stringValue(data["sessionId"]) ?? ""
+            guard !sessionId.isEmpty else {
                 throw SMSAuthError.underlying("Empty sessionId from sendAliyunSmsOtp")
             }
-            if data["stub"] as? Bool == true {
+            // CF returns JSON bool; Firebase iOS often bridges it as NSNumber (0/1).
+            if Self.boolValue(data["stub"]) == true {
                 #if DEBUG
                 print("DiaryVault Aliyun: CF stub mode (keys missing) — Firebase Phone Auth fallback")
                 #endif
@@ -51,6 +58,9 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
                     reason: "Aliyun keys missing (CF stub mode)"
                 )
             }
+            #if DEBUG
+            print("DiaryVault Aliyun send OK e164=\(normalized) sessionLen=\(sessionId.count)")
+            #endif
             return SMSCodeSession(
                 verificationID: sessionId,
                 phoneE164: normalized,
@@ -58,6 +68,8 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
                 path: .aliyun
             )
         } catch let error as SMSAuthError {
+            // Match Android: rethrow mapped SMS errors; only fall back when Aliyun is
+            // explicitly unavailable (notConfigured / Functions NOT_FOUND).
             if shouldFallbackToFirebase(error) {
                 return try await sendViaFirebaseFallback(
                     phoneE164: normalized,
@@ -104,7 +116,8 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
                     "code": trimmed,
                 ]
             )
-            guard let customToken = data["customToken"] as? String, !customToken.isEmpty else {
+            let customToken = Self.stringValue(data["customToken"]) ?? ""
+            guard !customToken.isEmpty else {
                 throw SMSAuthError.underlying("Server did not return a custom token")
             }
             let result = try await Auth.auth().signIn(withCustomToken: customToken)
@@ -139,8 +152,12 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
         case .notConfigured:
             return true
         case .underlying(let detail):
-            return detail.localizedCaseInsensitiveContains("NOT_FOUND")
-                || detail.localizedCaseInsensitiveContains("not found")
+            // Only exact Functions NOT_FOUND tokens — not every string containing "not found"
+            // (those previously masked Aliyun failures as Firebase "SMS sent" with no carrier text).
+            let lowered = detail.lowercased()
+            return lowered.contains("not_found")
+                || lowered.contains("function not deployed")
+                || lowered.contains("not found for project")
         default:
             return false
         }
@@ -149,7 +166,7 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
     private func call(_ name: String, payload: [String: Any]) async throws -> [String: Any] {
         let functions = Functions.functions(region: Self.functionsRegion)
         let result = try await functions.httpsCallable(name).call(payload)
-        guard let data = result.data as? [String: Any] else {
+        guard let data = Self.dictionaryValue(result.data) else {
             throw SMSAuthError.underlying("Empty response from \(name)")
         }
         return data
@@ -169,7 +186,15 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
             case .resourceExhausted:
                 return .rateLimited
             case .failedPrecondition:
-                return .notConfigured(details.isEmpty ? "Aliyun SMS not configured" : details)
+                // Send: secrets missing. Verify: expired session. Only secrets-missing should
+                // look like "not configured" for fallback; expired sessions stay failed-precondition
+                // text but verify() never falls back anyway.
+                if details.localizedCaseInsensitiveContains("not configured")
+                    || details.localizedCaseInsensitiveContains("ALIYUN_SMS")
+                    || details.localizedCaseInsensitiveContains("ALLOW_STUB") {
+                    return .notConfigured(details)
+                }
+                return .underlying(details.isEmpty ? "Aliyun SMS precondition failed" : details)
             case .notFound:
                 return .notConfigured(
                     "Cloud Function not deployed. From firebase/: firebase deploy --only functions"
@@ -182,12 +207,58 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
             }
         }
         let msg = ns.localizedDescription
-        if msg.localizedCaseInsensitiveContains("NOT_FOUND")
-            || msg.localizedCaseInsensitiveContains("not found") {
+        let lowered = msg.lowercased()
+        if lowered.contains("not_found")
+            || lowered.contains("function not deployed")
+            || lowered.contains("not found for project") {
             return .notConfigured(
                 "Cloud Function not deployed. From firebase/: firebase deploy --only functions"
             )
         }
         return .underlying(msg.isEmpty ? "Aliyun SMS error" : msg)
+    }
+
+    // MARK: - Firebase callable payload bridging
+
+    /// Firebase callable JSON objects arrive as `[String: Any]` or `NSDictionary`.
+    static func dictionaryValue(_ raw: Any?) -> [String: Any]? {
+        if let dict = raw as? [String: Any] { return dict }
+        if let dict = raw as? NSDictionary {
+            var out: [String: Any] = [:]
+            out.reserveCapacity(dict.count)
+            for (key, value) in dict {
+                guard let key = key as? String else { continue }
+                out[key] = value
+            }
+            return out
+        }
+        return nil
+    }
+
+    static func stringValue(_ raw: Any?) -> String? {
+        if let s = raw as? String {
+            let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        if let n = raw as? NSNumber {
+            // Avoid turning bool NSNumbers into "0"/"1" session ids.
+            let objCType = String(cString: n.objCType)
+            if objCType == "c" || objCType == "B" { return nil }
+            return n.stringValue
+        }
+        return nil
+    }
+
+    static func boolValue(_ raw: Any?) -> Bool? {
+        if let b = raw as? Bool { return b }
+        if let n = raw as? NSNumber { return n.boolValue }
+        if let s = raw as? String {
+            switch s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+            case "true", "1", "yes": return true
+            case "false", "0", "no": return false
+            default: return nil
+            }
+        }
+        return nil
     }
 }

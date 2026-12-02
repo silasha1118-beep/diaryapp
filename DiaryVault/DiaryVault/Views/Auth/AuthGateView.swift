@@ -12,7 +12,7 @@ struct AuthGateView: View {
             VaultBackground()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 16) {
                     Spacer().frame(height: 24)
 
                     Text(localization.text("brand.name"))
@@ -26,6 +26,7 @@ struct AuthGateView: View {
                         .foregroundStyle(VaultTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
 
+                    // Brand → headline → phone fields (no SMS-backend debug marker between).
                     PhoneOTPLoginForm(chrome: .gate)
 
                     HStack(spacing: 12) {

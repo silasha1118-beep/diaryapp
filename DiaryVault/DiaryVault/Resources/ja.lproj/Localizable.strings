@@ -53,11 +53,6 @@
 "auth.dial.th" = "+66 タイ";
 "auth.dial.jp" = "+81 日本";
 "auth.stub.hint" = "Stub SMS（実送信なし）：コード %@ を使用";
-"auth.sms.provider.firebase" = "SMS プロバイダ：Firebase（実送信）";
-"auth.sms.provider.stub" = "SMS プロバイダ：Stub（ローカル・実送信なし）";
-"auth.sms.provider.twilio" = "SMS プロバイダ：Twilio";
-"auth.sms.provider.stub.missingPlist" = "GoogleService-Info.plist を DiaryVault/DiaryVault/ に置き（gitignore）、再ビルド——DIARY_SMS_PROVIDER は空のまま。";
-"auth.sms.provider.stub.explicit" = "Scheme/Info に DIARY_SMS_PROVIDER=stub があります。その環境変数を消すか firebase にして再ビルドすると実 SMS になります。";
 "auth.sms.notConfigured" = "SMS の準備ができていません。GoogleService-Info.plist を DiaryVault/DiaryVault/ に置いて再ビルドするか、DIARY_SMS_PROVIDER=stub を設定してください。";
 "auth.sms.rateLimited" = "試行が多すぎます。しばらく待ってから再試行してください。Spark プランは1日あたり約10通の実 SMS——枠を節約するには Firebase のテスト番号を使ってください。";
 "auth.sms.regionBlocked" = "この電話地域は Firebase でブロックされています。Console → Authentication → Settings → SMS region policy で、台湾・香港・中国本土・マレーシア・シンガポール・タイ・日本を許可してください。";
