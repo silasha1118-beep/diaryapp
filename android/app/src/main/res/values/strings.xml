@@ -69,9 +69,6 @@
     <string name="mirror_error_network">The Mirror couldn’t reply just now. Please try again.</string>
     <string name="mirror_error_decoding">Mirror got an unexpected reply from the cloud AI. Try again.</string>
     <string name="mirror_error_dismiss">Dismiss</string>
-    <string name="mirror_quota_remaining_lifetime">%1$d of %2$d Mirror requests left (lifetime)</string>
-    <string name="mirror_quota_remaining_daily">%1$d of %2$d Mirror requests left today</string>
-    <string name="mirror_quota_unlimited">Mirror is unlimited today</string>
     <string name="mirror_quota_exhausted_free">Free Mirror use is finished (%1$d lifetime). Upgrade to Author Plus to continue.</string>
     <string name="mirror_quota_exhausted_plus">Today’s Mirror use is finished (%1$d). Upgrade to Author Pro (16/day) for more, or try again tomorrow.</string>
     <string name="mirror_quota_exhausted_pro">Today’s Mirror use is finished (%1$d). Try again tomorrow.</string>

@@ -84,15 +84,14 @@ struct MirrorChatView: View {
         let _ = quotaTick
         let cloudReady = AIConfig.useCloudClient
         let exhausted = cloudReady && MirrorUsageGuard.isExhausted(tier: billingTier)
-        let alert = !cloudReady || exhausted
         return HStack(alignment: .center, spacing: 10) {
-            Image(systemName: alert ? "exclamationmark.circle" : "sparkles")
+            Image(systemName: "exclamationmark.circle")
                 .font(.system(size: 13))
-                .foregroundStyle(alert ? VaultTheme.seal : VaultTheme.inkMuted)
+                .foregroundStyle(VaultTheme.seal)
 
             Text(quotaStatusText(cloudReady: cloudReady, exhausted: exhausted))
                 .font(.system(size: 13))
-                .foregroundStyle(alert ? VaultTheme.seal : VaultTheme.inkMuted)
+                .foregroundStyle(VaultTheme.seal)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 8)
@@ -110,34 +109,23 @@ struct MirrorChatView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(
-            alert
-                ? VaultTheme.seal.opacity(0.08)
-                : VaultTheme.paperDeep.opacity(0.45)
-        )
+        .background(VaultTheme.seal.opacity(0.08))
     }
 
+    /// Banner copy for needs-key / hard-stop only — remaining-uses hints were removed (DA-188).
     private func quotaStatusText(cloudReady: Bool, exhausted: Bool) -> String {
         guard cloudReady else {
             return localization.text("mirror.mode.needsKey")
         }
-        if let remaining = MirrorUsageGuard.remaining(tier: billingTier) {
-            let limit = MirrorUsageGuard.effectiveLimit(tier: billingTier)
-            if exhausted {
-                return String(
-                    format: localization.text(exhaustedKey(for: billingTier)),
-                    limit
-                )
-            }
+        let limit = MirrorUsageGuard.effectiveLimit(tier: billingTier)
+        if exhausted {
             return String(
-                format: localization.text(
-                    billingTier == .free ? "mirror.quota.remaining.lifetime" : "mirror.quota.remaining"
-                ),
-                remaining,
+                format: localization.text(exhaustedKey(for: billingTier)),
                 limit
             )
         }
-        return localization.text("mirror.quota.unlimited")
+        // Banner is gated by `showQuotaBanner`; this path should not render.
+        return localization.text("mirror.mode.needsKey")
     }
 
     private var messageList: some View {

@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -86,9 +84,10 @@ private fun MirrorChatPane(
     val canSend = draft.isNotBlank() && !thinking
 
     val exhausted = remember(quotaTick, billingActive) { viewModel.mirrorQuotaExhausted() }
-    val remaining = remember(quotaTick, billingActive) { viewModel.mirrorQuotaRemaining() }
     val limit = remember(quotaTick, billingActive) { viewModel.mirrorQuotaLimit() }
     val cloudReady = viewModel.useCloudClient
+    // Match iOS: only show the strip for needs-key or hard-stop paywall — never a remaining-uses hint.
+    val showQuotaStrip = !cloudReady || exhausted
 
     // Pin the latest row just above the composer (iOS ScrollViewReader anchor: .bottom).
     // animateScrollToItem alone puts the row at the *top* of the viewport and leaves a
@@ -123,14 +122,14 @@ private fun MirrorChatPane(
                 .padding(padding)
                 .imePadding(),
         ) {
-            // Quota / mode strip (iOS MirrorChatView parity)
-            MirrorQuotaStrip(
-                cloudReady = cloudReady,
-                exhausted = exhausted,
-                remaining = remaining,
-                limit = limit,
-                isFree = !billingActive,
-            )
+            if (showQuotaStrip) {
+                MirrorQuotaStrip(
+                    cloudReady = cloudReady,
+                    exhausted = exhausted,
+                    limit = limit,
+                    isFree = !billingActive,
+                )
+            }
 
             LazyColumn(
                 state = listState,
@@ -267,36 +266,28 @@ private fun MirrorChatPane(
     }
 }
 
+/** Needs-key / exhausted hard-stop strip only — never a remaining-uses counter. */
 @Composable
 private fun MirrorQuotaStrip(
     cloudReady: Boolean,
     exhausted: Boolean,
-    remaining: Int?,
     limit: Int,
     isFree: Boolean,
 ) {
+    if (cloudReady && !exhausted) return
     val status = when {
         !cloudReady -> localizedString(R.string.mirror_mode_needs_key)
-        remaining == null -> localizedString(R.string.mirror_quota_unlimited)
-        exhausted && isFree -> localizedString(R.string.mirror_quota_exhausted_free, limit)
-        exhausted && !isFree -> localizedString(R.string.mirror_quota_exhausted_plus, limit)
-        isFree -> localizedString(R.string.mirror_quota_remaining_lifetime, remaining, limit)
-        else -> localizedString(R.string.mirror_quota_remaining_daily, remaining, limit)
+        isFree -> localizedString(R.string.mirror_quota_exhausted_free, limit)
+        else -> localizedString(R.string.mirror_quota_exhausted_plus, limit)
     }
     Text(
         text = status,
         style = MaterialTheme.typography.labelLarge,
         fontSize = 12.sp,
-        color = if (exhausted || !cloudReady) VaultColors.seal else VaultColors.inkMuted,
+        color = VaultColors.seal,
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                if (exhausted || !cloudReady) {
-                    VaultColors.seal.copy(alpha = 0.08f)
-                } else {
-                    VaultColors.paperDeep.copy(alpha = 0.45f)
-                },
-            )
+            .background(VaultColors.seal.copy(alpha = 0.08f))
             .padding(horizontal = 20.dp, vertical = 10.dp),
     )
 }
