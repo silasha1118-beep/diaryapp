@@ -5,6 +5,7 @@
 "common.back" = "กลับ";
 "common.continue" = "ดำเนินการต่อ";
 "common.cancel" = "ยกเลิก";
+"common.confirm" = "ยืนยัน";
 "common.save" = "บันทึก";
 "common.edit" = "แก้ไข";
 "common.done" = "เสร็จสิ้น";

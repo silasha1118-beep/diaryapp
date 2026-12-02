@@ -5,6 +5,7 @@
 "common.back" = "返回";
 "common.continue" = "继续";
 "common.cancel" = "取消";
+"common.confirm" = "确认";
 "common.save" = "保存";
 "common.edit" = "编辑";
 "common.done" = "完成";

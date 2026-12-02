@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,11 +25,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -39,7 +44,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,16 +53,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -113,6 +114,8 @@ fun SettingsScreen(
     var importError by remember { mutableStateOf<String?>(null) }
     var importResultMessage by remember { mutableStateOf<String?>(null) }
     var showImportConfirm by remember { mutableStateOf(false) }
+    var showNameEditDialog by remember { mutableStateOf(false) }
+    var nameDraft by remember { mutableStateOf(name) }
     var isImporting by remember { mutableStateOf(false) }
 
     val importPicker = rememberLauncherForActivityResult(
@@ -209,23 +212,7 @@ fun SettingsScreen(
             localizedString(R.string.settings_cloud_status_signed_out)
     }
     val linkedPhone = viewModel.accountPhone != null
-    val focusManager = LocalFocusManager.current
-    var nameDraft by remember { mutableStateOf(name) }
-    var nameFieldFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(name) {
-        if (!nameFieldFocused) nameDraft = name
-    }
-    fun commitNameEdit() {
-        val trimmed = nameDraft.trim()
-        if (trimmed.isEmpty()) {
-            nameDraft = name
-            return
-        }
-        if (trimmed != name) {
-            viewModel.setDisplayName(trimmed)
-        }
-        nameDraft = trimmed
-    }
+    val namePlaceholder = localizedString(R.string.onboarding_name_placeholder)
     val planName = if (billingActive) {
         viewModel.billingPlanName
     } else {
@@ -269,16 +256,11 @@ fun SettingsScreen(
                 SettingsDivider()
                 SettingsNameRow(
                     label = localizedString(R.string.settings_account_identity),
-                    value = nameDraft,
-                    placeholder = localizedString(R.string.onboarding_name_placeholder),
-                    onValueChange = { nameDraft = it },
-                    onFocusChange = { focused ->
-                        nameFieldFocused = focused
-                        if (!focused) commitNameEdit()
-                    },
-                    onDone = {
-                        commitNameEdit()
-                        focusManager.clearFocus()
+                    value = name,
+                    placeholder = namePlaceholder,
+                    onClick = {
+                        nameDraft = name
+                        showNameEditDialog = true
                     },
                 )
                 SettingsDivider()
@@ -604,6 +586,23 @@ fun SettingsScreen(
         )
     }
 
+    if (showNameEditDialog) {
+        NameEditDialog(
+            title = localizedString(R.string.settings_account_identity),
+            value = nameDraft,
+            placeholder = namePlaceholder,
+            onValueChange = { nameDraft = it },
+            onConfirm = {
+                val trimmed = nameDraft.trim()
+                if (trimmed.isNotEmpty() && trimmed != name) {
+                    viewModel.setDisplayName(trimmed)
+                }
+                showNameEditDialog = false
+            },
+            onDismiss = { showNameEditDialog = false },
+        )
+    }
+
     if (showImportConfirm) {
         AlertDialog(
             onDismissRequest = { showImportConfirm = false },
@@ -777,21 +776,24 @@ private fun SettingsRow(
     }
 }
 
-/** Editable client display name — same field as onboarding / Firestore `users/{uid}.displayName`. */
+/**
+ * Clean account name row — tap opens [NameEditDialog].
+ * Confirm writes prefs + Auth + Firestore `users/{uid}.displayName` (#149).
+ */
 @Composable
 private fun SettingsNameRow(
     label: String,
     value: String,
     placeholder: String,
-    onValueChange: (String) -> Unit,
-    onFocusChange: (Boolean) -> Unit,
-    onDone: () -> Unit,
+    onClick: () -> Unit,
 ) {
+    val display = value.ifBlank { placeholder }
     Row(
         Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -802,35 +804,90 @@ private fun SettingsNameRow(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = TextStyle(
-                color = VaultColors.ink,
-                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                textAlign = TextAlign.End,
-            ),
-            cursorBrush = SolidColor(VaultColors.seal),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
-            modifier = Modifier
-                .weight(1f)
-                .onFocusChanged { onFocusChange(it.isFocused) },
-            decorationBox = { inner ->
-                if (value.isEmpty()) {
-                    Text(
-                        placeholder,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VaultColors.inkMuted,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                inner()
-            },
+        Text(
+            display,
+            style = MaterialTheme.typography.bodyMedium,
+            color = VaultColors.inkMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = localizedString(R.string.common_edit),
+            tint = VaultColors.inkMuted.copy(alpha = 0.55f),
+            modifier = Modifier.size(20.dp),
         )
     }
+}
+
+@Composable
+private fun NameEditDialog(
+    title: String,
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val canConfirm = value.trim().isNotEmpty()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = VaultColors.ink,
+            )
+        },
+        text = {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = VaultColors.ink,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                ),
+                cursorBrush = SolidColor(VaultColors.seal),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = { if (canConfirm) onConfirm() },
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, VaultColors.line, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                decorationBox = { inner ->
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = VaultColors.inkMuted,
+                        )
+                    }
+                    inner()
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = canConfirm,
+            ) {
+                Text(
+                    localizedString(R.string.common_confirm),
+                    color = if (canConfirm) VaultColors.seal else VaultColors.inkMuted,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(localizedString(R.string.common_cancel), color = VaultColors.inkMuted)
+            }
+        },
+        containerColor = VaultColors.paper,
+    )
 }
 
 @Composable

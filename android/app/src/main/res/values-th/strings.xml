@@ -4,6 +4,7 @@
     <string name="common_back">กลับ</string>
     <string name="common_continue">ดำเนินการต่อ</string>
     <string name="common_cancel">ยกเลิก</string>
+    <string name="common_confirm">ยืนยัน</string>
     <string name="common_save">บันทึก</string>
     <string name="common_edit">แก้ไข</string>
     <string name="common_delete">ลบ</string>

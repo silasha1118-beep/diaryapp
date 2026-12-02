@@ -5,6 +5,7 @@
 "common.back" = "戻る";
 "common.continue" = "続ける";
 "common.cancel" = "キャンセル";
+"common.confirm" = "確認";
 "common.save" = "保存";
 "common.edit" = "編集";
 "common.done" = "完了";

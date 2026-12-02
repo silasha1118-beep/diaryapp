@@ -4,6 +4,7 @@
     <string name="common_back">返回</string>
     <string name="common_continue">繼續</string>
     <string name="common_cancel">取消</string>
+    <string name="common_confirm">確認</string>
     <string name="common_save">儲存</string>
     <string name="common_edit">編輯</string>
     <string name="common_delete">刪除</string>
