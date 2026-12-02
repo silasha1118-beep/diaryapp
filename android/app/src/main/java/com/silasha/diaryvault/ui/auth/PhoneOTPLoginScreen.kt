@@ -1,6 +1,7 @@
 package com.silasha.diaryvault.ui.auth
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -57,7 +58,10 @@ import kotlinx.coroutines.delay
  * Phone SMS OTP gate — dial **+86** → Aliyun when secrets are set (Firebase fallback if not);
  * other dials → Firebase Phone Auth when `google-services.json` is present, else local stub.
  * Customer UI only — no DEBUG / stub / local-session chrome (prefs: no developer chrome).
- * Mirrors iOS AuthGateView / PhoneOTPLoginForm.
+ *
+ * Layout hierarchy mirrors iOS AuthGate: brand → headline → phone → OTP → verify,
+ * with a readable resend countdown. Phone stays editable after send (edit resets session);
+ * no separate “change number” link. SMS routing untouched.
  */
 @Composable
 fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
@@ -103,9 +107,9 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
         R.string.auth_dial_jp,
     )
     val dialOptions = dialOptionRes.map { localizedString(it) }
-    // Redmi 9C-class (~360×640–800dp usable): shrink brand + spacers so OTP + CTA stay on-screen.
+    // Redmi 9C-class (~360×640–800dp usable): slight compacting; keep brand→headline→fields airy.
     val compact = LocalConfiguration.current.screenHeightDp < 720
-    val sectionGap = if (compact) 18.dp else 28.dp
+    val sectionGap = if (compact) 22.dp else 28.dp
     val headlineSize = if (compact) 20.sp else 22.sp
 
     VaultBackground {
@@ -115,12 +119,13 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                 // enableEdgeToEdge() — pad status / nav / cutout / IME (fixed 48.dp top was not enough on MIUI).
                 .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime))
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(top = if (compact) 12.dp else 20.dp, bottom = 24.dp),
+                .padding(horizontal = if (compact) 24.dp else 28.dp)
+                .padding(top = if (compact) 20.dp else 32.dp, bottom = 32.dp),
         ) {
+            // brand → headline (iOS AuthGate: no tagline / body clutter under brand)
             VaultBrandHeader(
                 title = localizedString(R.string.brand_name),
-                subtitle = localizedString(R.string.auth_tagline),
+                subtitle = null,
                 compact = compact,
             )
 
@@ -133,21 +138,16 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                 fontWeight = FontWeight.Normal,
                 color = VaultColors.ink,
             )
-            Spacer(Modifier.height(if (compact) 8.dp else 10.dp))
-            Text(
-                localizedString(R.string.auth_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = VaultColors.inkMuted,
-            )
 
             Spacer(Modifier.height(sectionGap))
 
+            // phone
             Text(
                 localizedString(R.string.auth_phone_label),
                 style = MaterialTheme.typography.bodyMedium,
                 color = VaultColors.inkMuted,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             AuthDialPhoneRow(
                 dialLabel = dialCode,
                 dialExpanded = dialExpanded,
@@ -164,8 +164,7 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                 onPhoneChange = {
                     // ASCII-normalize full-width MIUI digits so E.164 matches Console test list.
                     val next = PhoneNumberNormalizer.normalizePhoneInput(it)
-                    // iOS parity: phone stays editable after send; editing drops the OTP challenge
-                    // so a wrong number can be fixed without hunting for "change number".
+                    // iOS parity: phone stays editable after send; editing drops the OTP challenge.
                     if (next != phone && sent) {
                         code = ""
                         viewModel.resetOtpSession()
@@ -180,10 +179,55 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                 enabled = !busy,
             )
 
-            if (sent) {
-                Spacer(Modifier.height(16.dp))
-                // Label sits above the cream box (same rhythm as 手機號碼), not as a floating
-                // OutlinedTextField label that MIUI force-dark turned into a near-black field.
+            if (!sent) {
+                if (busy && usesFirebaseAppVerification) {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        localizedString(R.string.auth_sms_sending_security),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = VaultColors.inkMuted,
+                    )
+                }
+
+                error?.let {
+                    Spacer(Modifier.height(14.dp))
+                    Text(it, color = VaultColors.seal, style = MaterialTheme.typography.bodyMedium)
+                }
+
+                Spacer(Modifier.height(if (compact) 22.dp else 28.dp))
+                // Theme typography hardcodes ink — must set label color explicitly or seal CTA
+                // becomes illegible (dark-on-dark on Redmi). White on seal matches Settings link CTA.
+                Button(
+                    onClick = { viewModel.sendPhoneCode(activity, phone.trim(), dialCode) },
+                    enabled = !busy && phone.trim().length >= 6,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VaultColors.seal,
+                        contentColor = Color.White,
+                        disabledContainerColor = VaultColors.seal.copy(alpha = 0.35f),
+                        disabledContentColor = Color.White.copy(alpha = 0.85f),
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    if (busy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            localizedString(R.string.auth_phone_send),
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            } else {
+                // OTP → verify (separate from phone send, matching iOS step rhythm)
+                Spacer(Modifier.height(sectionGap))
                 AuthCreamField(
                     value = code,
                     onValueChange = {
@@ -196,92 +240,72 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
                     placeholder = localizedString(R.string.auth_otp_placeholder),
                     keyboardType = KeyboardType.Number,
                 )
-            }
 
-            error?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(it, color = VaultColors.seal, style = MaterialTheme.typography.bodyMedium)
-            }
-
-            if (busy && !sent && usesFirebaseAppVerification) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    localizedString(R.string.auth_sms_sending_security),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VaultColors.inkMuted,
-                )
-            }
-
-            Spacer(Modifier.height(if (compact) 18.dp else 24.dp))
-            // Theme typography hardcodes ink — must set label color explicitly or seal CTA
-            // becomes illegible (dark-on-dark on Redmi). White on seal matches Settings link CTA.
-            Button(
-                onClick = {
-                    if (!sent) {
-                        viewModel.sendPhoneCode(activity, phone.trim(), dialCode)
-                    } else {
-                        viewModel.verifyPhoneCode(code)
-                    }
-                },
-                enabled = !busy && (if (!sent) phone.trim().length >= 6 else code.length >= 4),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = VaultColors.seal,
-                    contentColor = Color.White,
-                    disabledContainerColor = VaultColors.seal.copy(alpha = 0.35f),
-                    disabledContentColor = Color.White.copy(alpha = 0.85f),
-                ),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                if (busy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        color = Color.White,
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Text(
-                        localizedString(
-                            if (sent) R.string.auth_otp_verify else R.string.auth_phone_send,
-                        ),
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                error?.let {
+                    Spacer(Modifier.height(14.dp))
+                    Text(it, color = VaultColors.seal, style = MaterialTheme.typography.bodyMedium)
                 }
-            }
 
-            if (sent) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(if (compact) 22.dp else 28.dp))
+                Button(
+                    onClick = { viewModel.verifyPhoneCode(code) },
+                    enabled = !busy && code.length >= 4,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VaultColors.seal,
+                        contentColor = Color.White,
+                        disabledContainerColor = VaultColors.seal.copy(alpha = 0.35f),
+                        disabledContentColor = Color.White.copy(alpha = 0.85f),
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    if (busy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            localizedString(R.string.auth_otp_verify),
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+
+                // Resend countdown — seal ink on light seal wash while cooling (iOS polish parity).
+                Spacer(Modifier.height(12.dp))
+                val cooling = resendCooldown > 0
                 TextButton(
                     onClick = {
                         code = ""
                         viewModel.sendPhoneCode(activity, phone.trim(), dialCode, resend = true)
                     },
-                    enabled = !busy && resendCooldown == 0,
-                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !busy && !cooling,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (cooling) {
+                                Modifier.background(
+                                    VaultColors.seal.copy(alpha = 0.22f),
+                                    RoundedCornerShape(12.dp),
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     Text(
-                        if (resendCooldown > 0) {
+                        if (cooling) {
                             localizedString(R.string.auth_phone_resend_in, resendCooldown)
                         } else {
                             localizedString(R.string.auth_phone_resend)
                         },
-                        color = VaultColors.inkMuted,
-                    )
-                }
-                TextButton(
-                    onClick = {
-                        code = ""
-                        viewModel.resetOtpSession()
-                    },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        localizedString(R.string.auth_phone_change_number),
-                        color = VaultColors.inkMuted,
+                        color = if (cooling) VaultColors.seal else VaultColors.inkMuted,
+                        fontWeight = if (cooling) FontWeight.Medium else FontWeight.Normal,
                     )
                 }
             }

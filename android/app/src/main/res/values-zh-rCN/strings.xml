@@ -150,7 +150,6 @@
     <string name="auth_otp_error_debug_missing_google_services">此 Debug APK 未接入 Firebase（project_id 为空）。请在 Windows 打开 C:\\dev\\diaryapp\\android\\app\\google-services.json，确认 \"project_id\": \"diaryappsilas\"。若文件不存在：Firebase Console → diaryappsilas → 项目设置 → Android com.silasha.diaryvault → 下载 google-services.json → 保存到该路径 → Sync → 卸载 App → 重新 Run Debug。Logcat：DiaryVaultFirebase|VaultAuth。</string>
     <string name="auth_otp_session_expired_debug">验证阶段已过期（%1$s）。请重发验证码——Debug 测试号重发后应自动登录。</string>
     <string name="auth_otp_session_expired">验证已过期。请点重新发送，再输入新验证码。</string>
-    <string name="auth_phone_change_number">改用其他号码</string>
     <string name="auth_phone_resend">重新发送验证码</string>
     <string name="auth_phone_resend_in">%1$d 秒后可重发</string>
     <string name="auth_sms_rate_limited">尝试次数过多，请稍后再试。</string>
