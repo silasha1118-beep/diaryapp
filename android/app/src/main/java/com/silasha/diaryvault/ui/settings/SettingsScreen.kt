@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -76,12 +77,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
+import com.silasha.diaryvault.billing.BillingConfig
 import com.silasha.diaryvault.model.AppLanguage
 import com.silasha.diaryvault.service.FeedbackSubmitError
 import com.silasha.diaryvault.service.FeedbackSubmitter
 import com.silasha.diaryvault.ui.components.AuthDialPhoneRow
 import com.silasha.diaryvault.ui.components.localizedString
 import com.silasha.diaryvault.ui.theme.VaultColors
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,12 +116,18 @@ fun SettingsScreen(
     val name by viewModel.displayName.collectAsState()
     val accountSignedIn by viewModel.accountSignedIn.collectAsState()
     val billingActive by viewModel.billingActive.collectAsState()
+    val billingTier by viewModel.billingTier.collectAsState()
+    val billingExpirationMs by viewModel.billingExpirationMs.collectAsState()
     val hasLiveFirebase by viewModel.hasLiveFirebaseAuth.collectAsState()
     val lastSyncAt by viewModel.lastCloudSyncAt.collectAsState()
     val lastSyncError by viewModel.lastCloudSyncError.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
     val recentlyDeleted by viewModel.recentlyDeletedEntries.collectAsState()
     val recentlyDeletedCount = recentlyDeleted.size
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshBillingEntitlement()
+    }
 
     var phoneNational by remember { mutableStateOf("") }
     var dialRes by remember { mutableIntStateOf(R.string.auth_dial_tw) }
@@ -248,12 +258,18 @@ fun SettingsScreen(
     }
     val linkedPhone = viewModel.accountPhone != null
     val namePlaceholder = localizedString(R.string.onboarding_name_placeholder)
-    val planName = if (billingActive) {
-        viewModel.billingPlanName
-    } else {
-        localizedString(R.string.settings_billing_active)
+    val planName = when (billingTier) {
+        BillingConfig.Tier.FREE -> localizedString(R.string.settings_billing_free)
+        BillingConfig.Tier.AUTHOR_PLUS -> localizedString(R.string.settings_billing_active)
+        BillingConfig.Tier.AUTHOR_PRO -> localizedString(R.string.settings_billing_active_pro)
     }
-    val periodEnd = localizedString(R.string.settings_billing_period_stub)
+    val periodEnd = billingExpirationMs?.let { ms ->
+        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
+    } ?: if (billingActive) {
+        localizedString(R.string.settings_billing_period_stub)
+    } else {
+        localizedString(R.string.settings_billing_period_none)
+    }
 
     Scaffold(
         modifier = modifier,

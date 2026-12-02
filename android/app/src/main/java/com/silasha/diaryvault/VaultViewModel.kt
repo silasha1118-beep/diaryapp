@@ -54,12 +54,15 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val store = DiaryStore(application, viewModelScope)
     private val mirrorChatStore = MirrorChatStore(application)
     private val accountSession = AccountSession(application)
-    private val billingStub = BillingStub()
+    private val billingStub = BillingStub(application)
     private val memorialStore = MemorialModeStore()
     private val isAuthorPlusEntitled: Boolean
-        get() = billingStub.isSubscribed && !isAuthorProEntitled
+        get() = billingStub.tier == BillingConfig.Tier.AUTHOR_PLUS
     private val isAuthorProEntitled: Boolean
-        get() = false
+        get() = billingStub.tier == BillingConfig.Tier.AUTHOR_PRO
+    /** Memorial Mode + Settings share this Plus/Pro gate (Free cannot enable). */
+    private val isMemorialEligible: Boolean
+        get() = billingStub.tier.isAtLeast(BillingConfig.Tier.AUTHOR_PLUS)
     private val ai = createMirrorAIService(
         application,
         isAuthorPlus = { isAuthorPlusEntitled },
@@ -128,6 +131,19 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val _billingActive = MutableStateFlow(billingStub.isSubscribed)
     val billingActive: StateFlow<Boolean> = _billingActive.asStateFlow()
 
+    private val _billingTier = MutableStateFlow(billingStub.tier)
+    val billingTier: StateFlow<BillingConfig.Tier> = _billingTier.asStateFlow()
+
+    private val _billingExpirationMs = MutableStateFlow(billingStub.expirationMs)
+    val billingExpirationMs: StateFlow<Long?> = _billingExpirationMs.asStateFlow()
+
+    val billingPlanName: String
+        get() = when (billingStub.tier) {
+            BillingConfig.Tier.FREE -> "Free"
+            BillingConfig.Tier.AUTHOR_PLUS -> BillingConfig.PLAN_NAME
+            BillingConfig.Tier.AUTHOR_PRO -> "Author Pro"
+        }
+
     val memorialState: StateFlow<MemorialState> = memorialStore.state
     val memorialBusy: StateFlow<Boolean> = memorialStore.busy
     val memorialError: StateFlow<String?> = memorialStore.lastError
@@ -150,7 +166,6 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     val isSyncing: StateFlow<Boolean> = store.isSyncing
 
     val billingProductIds: List<String> get() = BillingConfig.productIds
-    val billingPlanName: String get() = BillingConfig.PLAN_NAME
 
     val smsProviderKind: AuthConfig.SMSProviderKind get() = AuthConfig.smsProvider
     val firebaseProjectLabel: String
@@ -326,13 +341,25 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signOutAccount() {
         accountSession.signOut()
-        billingStub.clear()
+        // Keep Play / DEBUG entitlement on device (same as iOS SubscriptionStore); only clear session.
         _accountSignedIn.value = false
         _accountLabel.value = ""
         _hasLiveFirebaseAuth.value = false
-        _billingActive.value = false
+        publishBillingState()
         _otpSession.value = null
         // userIdFlow collector swaps account key + reloads that account's Mirror thread.
+    }
+
+    /** Refresh entitlement snapshot used by Settings + Memorial Mode. */
+    fun refreshBillingEntitlement() {
+        billingStub.refreshFromPrefs()
+        publishBillingState()
+    }
+
+    private fun publishBillingState() {
+        _billingActive.value = billingStub.isSubscribed
+        _billingTier.value = billingStub.tier
+        _billingExpirationMs.value = billingStub.expirationMs
     }
 
     private fun refreshAccountState() {
@@ -508,7 +535,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         if (phone.isNullOrBlank()) {
             return string(R.string.memorial_need_phone)
         }
-        if (!billingStub.isSubscribed && !isAuthorProEntitled) {
+        if (!isMemorialEligible) {
             return string(R.string.memorial_paywall_body)
         }
         return try {
@@ -534,7 +561,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun verifyMemorialOtpAndActivate(code: String): String? {
         val session = _otpSession.value
             ?: return string(R.string.auth_otp_error)
-        if (!billingStub.isSubscribed && !isAuthorProEntitled) {
+        if (!isMemorialEligible) {
             return string(R.string.memorial_paywall_body)
         }
         return try {

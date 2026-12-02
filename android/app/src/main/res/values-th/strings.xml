@@ -96,4 +96,6 @@
     <string name="memorial_banner_active">โหมดอนุสรณ์เปิดอยู่ — คลังหยุดเขียนใหม่ กระจกใช้ไม่ได้</string>
     <string name="paywall_plus_benefit4">โหมดอนุสรณ์ (Plus/Pro)</string>
     <string name="paywall_pro_benefit4">โหมดอนุสรณ์ (Plus/Pro)</string>
+    <string name="settings_billing_active_pro">Author Pro</string>
+    <string name="settings_billing_period_none">—</string>
 </resources>

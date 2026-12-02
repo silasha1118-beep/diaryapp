@@ -112,12 +112,13 @@ struct MemorialModeView: View {
                 Button {
                     showPaywall = true
                 } label: {
+                    // White on seal — cream paper washes out on burgundy (Android Settings parity).
                     Text(localization.text("memorial.paywall.cta"))
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(VaultTheme.paper)
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(VaultTheme.ink)
+                        .background(VaultTheme.seal)
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -132,7 +133,7 @@ struct MemorialModeView: View {
                 } label: {
                     Text(localization.text("memorial.continue"))
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(VaultTheme.paper)
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(VaultTheme.seal)
@@ -155,7 +156,7 @@ struct MemorialModeView: View {
                 } label: {
                     Text(localization.text("memorial.confirm.sendOtp"))
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(VaultTheme.paper)
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(VaultTheme.seal)
@@ -183,7 +184,7 @@ struct MemorialModeView: View {
                 } label: {
                     Text(localization.text("memorial.otp.verify"))
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(VaultTheme.paper)
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(VaultTheme.seal)

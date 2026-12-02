@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
 import com.silasha.diaryvault.auth.PhoneNumberNormalizer
+import com.silasha.diaryvault.billing.BillingConfig
 import com.silasha.diaryvault.config.MemorialConfig
 import com.silasha.diaryvault.service.MemorialStatus
 import com.silasha.diaryvault.ui.components.localizedString
@@ -53,6 +54,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private enum class MemorialStep { Overview, ConfirmPhrase, Otp }
+
+/** Settings primary CTA pattern: white label on seal — cream paper washes out on burgundy. */
+@Composable
+private fun memorialPrimaryButtonColors() = ButtonDefaults.buttonColors(
+    containerColor = VaultColors.seal,
+    contentColor = Color.White,
+    disabledContainerColor = VaultColors.seal.copy(alpha = 0.45f),
+    disabledContentColor = Color.White.copy(alpha = 0.85f),
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +78,7 @@ fun MemorialModeScreen(
     val memorial by viewModel.memorialState.collectAsState()
     val memorialBusy by viewModel.memorialBusy.collectAsState()
     val memorialError by viewModel.memorialError.collectAsState()
-    val billingActive by viewModel.billingActive.collectAsState()
+    val billingTier by viewModel.billingTier.collectAsState()
     val hasLiveFirebase by viewModel.hasLiveFirebaseAuth.collectAsState()
     val phone = viewModel.accountPhone
 
@@ -79,6 +89,7 @@ fun MemorialModeScreen(
     var tick by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
+        viewModel.refreshBillingEntitlement()
         viewModel.refreshMemorialMode()
     }
     LaunchedEffect(memorial.status) {
@@ -90,7 +101,8 @@ fun MemorialModeScreen(
     }
 
     val errorText = localError ?: memorialError
-    val isPaid = billingActive
+    // Same Plus/Pro source as Settings plan row (BillingStub prefs / future Play Billing).
+    val isPaid = billingTier.isAtLeast(BillingConfig.Tier.AUTHOR_PLUS)
     val busy = memorialBusy
 
     Scaffold(
@@ -152,13 +164,14 @@ fun MemorialModeScreen(
                         )
                         Button(
                             onClick = onOpenPaywall,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = VaultColors.ink,
-                                contentColor = VaultColors.paper,
-                            ),
+                            colors = memorialPrimaryButtonColors(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(localizedString(R.string.memorial_paywall_cta))
+                            Text(
+                                localizedString(R.string.memorial_paywall_cta),
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                            )
                         }
                     } else {
                         when (step) {
@@ -170,13 +183,14 @@ fun MemorialModeScreen(
                                         step = MemorialStep.ConfirmPhrase
                                     },
                                     enabled = !busy,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = VaultColors.seal,
-                                        contentColor = VaultColors.paper,
-                                    ),
+                                    colors = memorialPrimaryButtonColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(localizedString(R.string.memorial_continue))
+                                    Text(
+                                        localizedString(R.string.memorial_continue),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                    )
                                 }
                             }
                             MemorialStep.ConfirmPhrase -> {
@@ -211,13 +225,14 @@ fun MemorialModeScreen(
                                     },
                                     enabled = !busy &&
                                         confirmPhrase.trim().uppercase() == MemorialConfig.CONFIRM_PHRASE,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = VaultColors.seal,
-                                        contentColor = VaultColors.paper,
-                                    ),
+                                    colors = memorialPrimaryButtonColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(localizedString(R.string.memorial_confirm_send_otp))
+                                    Text(
+                                        localizedString(R.string.memorial_confirm_send_otp),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                    )
                                 }
                             }
                             MemorialStep.Otp -> {
@@ -256,13 +271,14 @@ fun MemorialModeScreen(
                                         }
                                     },
                                     enabled = !busy && otpCode.isNotBlank(),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = VaultColors.seal,
-                                        contentColor = VaultColors.paper,
-                                    ),
+                                    colors = memorialPrimaryButtonColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(localizedString(R.string.memorial_otp_verify))
+                                    Text(
+                                        localizedString(R.string.memorial_otp_verify),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                    )
                                 }
                             }
                         }

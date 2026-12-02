@@ -85,8 +85,10 @@
     <string name="settings_billing_plan">方案</string>
     <string name="settings_billing_free">免費</string>
     <string name="settings_billing_active">Author Plus</string>
+    <string name="settings_billing_active_pro">Author Pro</string>
     <string name="settings_billing_expires">週期結束</string>
     <string name="settings_billing_period_stub">2026/12/05</string>
+    <string name="settings_billing_period_none">—</string>
     <string name="settings_billing_products">產品 ID</string>
     <string name="settings_billing_footer">免費、Author Plus 與 Author Pro。可在此查看方案或恢復購買。訂閱透過你的商店帳號續訂。</string>
     <string name="settings_section_language">語言</string>

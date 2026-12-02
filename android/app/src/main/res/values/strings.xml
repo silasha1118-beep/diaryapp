@@ -85,8 +85,10 @@
     <string name="settings_billing_plan">Plan</string>
     <string name="settings_billing_free">Free</string>
     <string name="settings_billing_active">Author Plus</string>
+    <string name="settings_billing_active_pro">Author Pro</string>
     <string name="settings_billing_expires">Period ends</string>
     <string name="settings_billing_period_stub">2026/12/05</string>
+    <string name="settings_billing_period_none">—</string>
     <string name="settings_billing_products">Product IDs</string>
     <string name="settings_billing_footer">Free, Author Plus, and Author Pro. View plans or restore purchases here. Subscriptions renew through your store account.</string>
     <string name="settings_section_language">Language</string>
