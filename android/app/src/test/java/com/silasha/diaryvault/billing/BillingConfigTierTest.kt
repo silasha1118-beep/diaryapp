@@ -20,9 +20,21 @@ class BillingConfigTierTest {
             BillingConfig.tier(BillingConfig.DEFAULT_PLUS_MONTHLY_PRODUCT_ID),
         )
         assertEquals(
+            BillingConfig.Tier.AUTHOR_PLUS,
+            BillingConfig.tier(BillingConfig.DEFAULT_PLUS_QUARTERLY_PRODUCT_ID),
+        )
+        assertEquals(
             BillingConfig.Tier.AUTHOR_PRO,
             BillingConfig.tier(BillingConfig.DEFAULT_PRO_YEARLY_PRODUCT_ID),
         )
+    }
+
+    @Test
+    fun catalogHasSixProductsMatchingIos() {
+        assertEquals(6, BillingConfig.productIds.size)
+        assertTrue(BillingConfig.isCatalogProduct("com.diaryvault.author.plus.monthly"))
+        assertTrue(BillingConfig.isCatalogProduct("com.diaryvault.author.pro.quarterly"))
+        assertFalse(BillingConfig.isCatalogProduct("com.diaryvault.author.unknown"))
     }
 
     @Test

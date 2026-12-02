@@ -11,7 +11,7 @@ Product plan (source of truth for decisions): kept in the project workspace docs
 
 See **[android/README.md](android/README.md)** for Android Studio / `./gradlew :app:assembleDebug`.
 
-Android **account / Play Billing** in this PR: **stub hooks only** (Settings shows local session / phone stub + Author Plus product ID placeholders). Full SMS OTP / Play Billing is deferred — iOS phone OTP + StoreKit is the first path.
+Android **Play Billing** uses `billing-ktx` 8 + Settings paywall / restore (product IDs match iOS `com.diaryvault.author.*`). Phone SMS OTP is live when `google-services.json` is present.
 
 ### Join Android closed testing (Play)
 
@@ -346,7 +346,7 @@ Cost / billing notes: see project docs `ai-cost-and-billing.md` and `account-and
 
 - **App Store Connect live products / prices** — need paid Apple Developer; IDs are configurable here; local `.storekit` covers Personal Team testing
 - **Auth / receipt backend** — Firebase Phone Auth (+ Aliyun CF for `+86`) + Firestore text sync; Twilio / server receipt verify later
-- **Android Play Billing** — stub / wiring in progress; SMS OTP shares Aliyun/`+86` routing with iOS
+- **Android Play Billing** — Settings paywall + restore via Play Billing Library 8; SMS OTP shares Aliyun/`+86` routing with iOS
 - **Voice / video diary UI / Storage** — duration polish deferred (DA-15); Free/Plus/Pro vault **counts** already include multimedia in one bucket
 - **Text Firestore sync** is phase 1 (media Storage paths later)
 - **Taiwan residency** — product narrative + prefer Firestore `asia-east1` when creating the database

@@ -199,6 +199,97 @@ export XAI_API_KEY="…"
 
 Quotas (local counter): Free **40 lifetime** · Plus **8/day** · Pro **16/day**.
 
+```
+
+Quotas (local counter): Free **40 lifetime** · Plus **8/day** · Pro **16/day**.
+
+## Play Billing（訂閱 / Author Plus · Author Pro）
+
+Client uses **Google Play Billing Library 8** (`billing-ktx:8.3.0`; Kotlin **2.2.10** + Compose Compiler plugin). Product IDs match iOS StoreKit:
+
+| Tier | Period | Product ID (subscription) | Base plan ID | Billing period |
+|------|--------|---------------------------|--------------|----------------|
+| Author Plus | monthly | `com.diaryvault.author.plus.monthly` | `monthly` | 1 month |
+| Author Plus | quarterly | `com.diaryvault.author.plus.quarterly` | `quarterly` | 3 months |
+| Author Plus | yearly | `com.diaryvault.author.plus.yearly` | `yearly` | 1 year |
+| Author Pro | monthly | `com.diaryvault.author.pro.monthly` | `monthly` | 1 month |
+| Author Pro | quarterly | `com.diaryvault.author.pro.quarterly` | `quarterly` | 3 months |
+| Author Pro | yearly | `com.diaryvault.author.pro.yearly` | `yearly` | 1 year |
+
+**SKU note:** Play does **not** require product IDs to match `applicationId`. Keep `com.diaryvault.author.*` (same as iOS). Do **not** create the app under a rejected/taken package — store package is **`com.silasha.diaryvault`**.
+
+App **compiles and runs without** Console products — paywall shows「价格尚未加载／Plans could not be loaded」until SKUs exist. Free vault copy never claims device-only storage (signed-in Free includes cloud sync). Client uses Play **subscription replacement** when upgrading Plus → Pro or changing period (no release stub that skips payment).
+
+**Console empty state (2026-12-02):** Play Console → 訂閱 shows「你的應用程式尚未提供任何訂閱」+ CTA「上載新的 APK」. That means **no subscription products exist yet** — restore against Play will return none until both are true:
+
+1. A **billing-capable signed AAB** (this client with `billing-ktx` 8) is uploaded to an internal/closed testing track.
+2. You create the **6 Plus/Pro subscription products + base plans** below (Play often unlocks the product form only after a Billing-library build is on a track).
+
+Until then: Settings → 查看方案／恢復購買 opens the paywall UI; Restore queries Play but finds nothing; **DEBUG** builds can still **模擬 Plus／Pro** to exercise Memorial Mode + quotas.
+
+### What works in the app now
+
+- Settings → **查看方案／恢复购买** → full paywall (Plus + Pro × 月／季／年 + restore)
+- Vault create / Mirror exhausted → upgrade CTA → compact checkout sheet
+- Entitlements drive existing Free 40 / Plus 8/day / Pro 16/day quota guards
+- **DEBUG only:** paywall → **模拟 Plus / 模拟 Pro / 清除模拟** (no Play charge) for Redmi quota smoke
+
+### Silas — Play Console 商品（华为 Windows 简体 UI）
+
+在 [Google Play Console](https://play.google.com/console) 打开应用 **`com.silasha.diaryvault`**。
+
+**Order matters:** upload a billing-capable AAB first if Console still only shows「上載新的 APK」and blocks creating subscriptions.
+
+1. Build / upload signed `bundleRelease` AAB with this branch (see § Play release AAB) → put it on **内部测试** (or closed testing).
+2. 左侧 **获利** → **商品** → **订阅**（Monetize → Products → Subscriptions）。
+3. 建立 **6 个订阅商品**（每个周期一个独立 product ID，与上表完全一致；不要改拼写）。
+4. 每个商品内再建 **一个自动续订基础方案（base plan）**，ID 与周期按下表（可复制）：
+   - 月订 → base plan ID `monthly` · 续订周期 **1 个月**
+   - 季订 → base plan ID `quarterly` · **3 个月**
+   - 年订 → base plan ID `yearly` · **1 年**
+   - 价格按地区设定（TW／HK／CN／MY／SG／TH／JP）。
+5. 把 6 个商品都设为 **有效**（Active）。
+6. **设置** → **授权许可测试**（License testing）→ 加入你的 Google 测试账号（Gmail）。
+7. 许可测试账号从该测试轨道安装后再做真实测试购买／恢复购买。纯 sideload Debug 通常查不到商品。
+
+完成前：Debug 构建用 paywall 底部 **模拟 Plus／Pro** 验证额度（仅 DEBUG；Release 无模拟、不会跳过付款）；Console SKU 未建时真实购买按钮会提示商品不可用。
+
+### Redmi 真机测试（手机 UI 繁體）
+
+1. 連上 Redmi → Android Studio **執行** Debug（包名 `com.silasha.diaryvault`）。
+2. **設定** → **訂閱** → **查看方案／恢復購買**：
+   - Console 尚未建商品時：看到「目前無法從 Google Play 載入方案」。
+   - Debug：點 **模擬 Plus** → 回設定應顯示 Author Plus；鏡子／金庫額度變每日 8。
+3. 金庫寫滿 Free 40 或鏡子用盡 → 出現升級 CTA → 開啟結帳表。
+4. Console SKU 就緒後：用 **許可測試** Google 帳號登入 Play → 真機訂閱 → **恢復購買**。
+
+## Layout
+
+```text
+android/
+  app/google-services.json.example
+  app/src/main/java/com/silasha/diaryvault/
+    account/     # AccountSession (Firebase Auth state)
+    auth/        # SMS OTP (+86 → Aliyun CF / Firebase fallback; other dials → Firebase)
+    billing/     # BillingConfig + SubscriptionStore (Play Billing)
+    config/      # AuthConfig, FirebaseBootstrap, DiaryMediaConfig, AI / quotas
+    data/        # AppPreferences, DiaryStore (JSON + soft-delete + sync)
+    media/       # DiaryMediaFileStore (filesDir/diary_media/{entryId}/)
+    sync/        # DiaryCloudSync + DiaryMediaCloudSync (Firestore + Storage parity with iOS)
+    ui/          # auth, diary, mirror, paywall, settings, theme
+```
+
+## Vault multimedia smoke (Windows Studio / Huawei)
+
+1. Open `android/` in Android Studio; place `google-services.json`; Sync Gradle.
+2. Run on a **physical Huawei / Play device** (mic + camera). Grant RECORD_AUDIO / CAMERA when prompted.
+3. Sign in → Vault FAB `+` → attach voice (≤90s) / photo / video (≤60s) → Save (media-only OK).
+4. List shows media icons; open detail → play voice / view image / play video.
+5. Settings → **Sync now** → Console: entry has `attachments` + `hasMedia` + `sourcePlatform: android`; Storage under `users/{uid}/entries/{entryId}/`.
+6. Swipe-delete the entry — it disappears from Vault; Firestore keeps `deleted` / `deletedAt`; Storage objects remain (same as iOS / admin Vault).
+
+## Play release AAB (upload key — do this before Console unlock)
+
 ## Layout
 
 ```text

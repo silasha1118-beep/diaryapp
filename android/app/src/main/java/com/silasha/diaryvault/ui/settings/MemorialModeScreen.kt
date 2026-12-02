@@ -101,7 +101,7 @@ fun MemorialModeScreen(
     }
 
     val errorText = localError ?: memorialError
-    // Same Plus/Pro source as Settings plan row (BillingStub prefs / future Play Billing).
+    // Same Plus/Pro source as Settings plan row (Play Billing SubscriptionStore prefs).
     val isPaid = billingTier.isAtLeast(BillingConfig.Tier.AUTHOR_PLUS)
     val busy = memorialBusy
 
