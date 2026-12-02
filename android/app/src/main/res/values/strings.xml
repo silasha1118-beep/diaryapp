@@ -77,7 +77,7 @@
     <string name="settings_account_status">Status</string>
     <string name="settings_account_signed_in">Signed in</string>
     <string name="settings_account_signed_out">Not signed in</string>
-    <string name="settings_account_identity">Identity</string>
+    <string name="settings_account_identity">Name</string>
     <string name="settings_account_sign_out">Sign out</string>
     <string name="settings_account_footer">Session stays on this device. Sign-in is phone SMS OTP.</string>
     <string name="settings_section_billing">Subscription</string>

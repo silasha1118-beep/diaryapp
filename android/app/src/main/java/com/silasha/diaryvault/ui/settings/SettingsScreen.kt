@@ -19,6 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,10 +49,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -86,7 +96,6 @@ fun SettingsScreen(
     val reminders by viewModel.gentleReminders.collectAsState()
     val name by viewModel.displayName.collectAsState()
     val accountSignedIn by viewModel.accountSignedIn.collectAsState()
-    val accountLabel by viewModel.accountLabel.collectAsState()
     val billingActive by viewModel.billingActive.collectAsState()
     val hasLiveFirebase by viewModel.hasLiveFirebaseAuth.collectAsState()
     val lastSyncAt by viewModel.lastCloudSyncAt.collectAsState()
@@ -200,7 +209,23 @@ fun SettingsScreen(
             localizedString(R.string.settings_cloud_status_signed_out)
     }
     val linkedPhone = viewModel.accountPhone != null
-    val identity = accountLabel.ifBlank { name }.ifBlank { "Silas" }
+    val focusManager = LocalFocusManager.current
+    var nameDraft by remember { mutableStateOf(name) }
+    var nameFieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(name) {
+        if (!nameFieldFocused) nameDraft = name
+    }
+    fun commitNameEdit() {
+        val trimmed = nameDraft.trim()
+        if (trimmed.isEmpty()) {
+            nameDraft = name
+            return
+        }
+        if (trimmed != name) {
+            viewModel.setDisplayName(trimmed)
+        }
+        nameDraft = trimmed
+    }
     val planName = if (billingActive) {
         viewModel.billingPlanName
     } else {
@@ -242,7 +267,20 @@ fun SettingsScreen(
                     ),
                 )
                 SettingsDivider()
-                SettingsRow(localizedString(R.string.settings_account_identity), identity)
+                SettingsNameRow(
+                    label = localizedString(R.string.settings_account_identity),
+                    value = nameDraft,
+                    placeholder = localizedString(R.string.onboarding_name_placeholder),
+                    onValueChange = { nameDraft = it },
+                    onFocusChange = { focused ->
+                        nameFieldFocused = focused
+                        if (!focused) commitNameEdit()
+                    },
+                    onDone = {
+                        commitNameEdit()
+                        focusManager.clearFocus()
+                    },
+                )
                 SettingsDivider()
                 SettingsRow(
                     localizedString(R.string.settings_account_provider),
@@ -735,6 +773,62 @@ private fun SettingsRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
+        )
+    }
+}
+
+/** Editable client display name — same field as onboarding / Firestore `users/{uid}.displayName`. */
+@Composable
+private fun SettingsNameRow(
+    label: String,
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit,
+    onFocusChange: (Boolean) -> Unit,
+    onDone: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = VaultColors.ink,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = TextStyle(
+                color = VaultColors.ink,
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                textAlign = TextAlign.End,
+            ),
+            cursorBrush = SolidColor(VaultColors.seal),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            modifier = Modifier
+                .weight(1f)
+                .onFocusChanged { onFocusChange(it.isFocused) },
+            decorationBox = { inner ->
+                if (value.isEmpty()) {
+                    Text(
+                        placeholder,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = VaultColors.inkMuted,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                inner()
+            },
         )
     }
 }

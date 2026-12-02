@@ -27,6 +27,8 @@ struct SettingsView: View {
     @State private var importResultMessage: String?
     @State private var importError: String?
     @State private var isImporting = false
+    /// Draft for Settings「名稱」— commits on submit / focus loss via `updateDisplayName`.
+    @State private var nameDraft: String = ""
 
     var body: some View {
         NavigationStack {
@@ -128,12 +130,19 @@ struct SettingsView: View {
                     Text(localization.text("settings.account.signedIn"))
                         .foregroundStyle(VaultTheme.inkMuted)
                 }
-                if !account.displayLabel.isEmpty {
-                    LabeledContent(localization.text("settings.account.identity")) {
-                        Text(account.displayLabel)
-                            .foregroundStyle(VaultTheme.inkMuted)
-                            .lineLimit(1)
+                LabeledContent(localization.text("settings.account.identity")) {
+                    TextField(
+                        localization.text("auth.displayName.placeholder"),
+                        text: $nameDraft
+                    )
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .onAppear { syncNameDraftFromState() }
+                    .onChange(of: appState.displayName) { _, _ in
+                        syncNameDraftFromState()
                     }
+                    .onSubmit { commitDisplayNameEdit() }
                 }
                 LabeledContent(localization.text("settings.account.provider")) {
                     Text(providerLabel)
@@ -612,6 +621,28 @@ struct SettingsView: View {
                 importError = localization.text("settings.data.import.error")
             }
         }
+    }
+
+    private func syncNameDraftFromState() {
+        let resolved = appState.displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? (account.fullName ?? "")
+            : appState.displayName
+        if nameDraft.trimmingCharacters(in: .whitespacesAndNewlines) !=
+            resolved.trimmingCharacters(in: .whitespacesAndNewlines) {
+            nameDraft = resolved
+        }
+    }
+
+    private func commitDisplayNameEdit() {
+        let trimmed = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            syncNameDraftFromState()
+            return
+        }
+        let current = appState.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed != current else { return }
+        appState.displayName = trimmed
+        Task { await account.updateDisplayName(trimmed) }
     }
 
     @MainActor
