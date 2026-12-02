@@ -92,7 +92,7 @@ If Xcode does not resolve packages after pull: **File → Packages → Resolve P
 7. No extra Info.plist privacy usage strings are required for SMS OTP (no camera / mic / contacts).
 8. **Scheme env — leave `DIARY_SMS_PROVIDER` empty.** Empty + plist on disk → **Firebase** auto-select. Set `stub` only to force local OTP without SMS. If you previously added `DIARY_SMS_PROVIDER=stub` under Product → Scheme → Edit Scheme → Run → Arguments → Environment Variables, **delete that row** and rebuild.
 9. Run on a **physical iPhone** for real SMS without reCAPTCHA. Simulator can still drive phone via reCAPTCHA + Firebase **test phone numbers**, and can try Sign in with Apple after the paid capability is enabled.
-10. On the login / Settings phone form, confirm the banner says **簡訊後端：Firebase** (not Stub).
+10. Confirm `GoogleService-Info.plist` is bundled (leave `DIARY_SMS_PROVIDER` empty). Login UI no longer shows an SMS-backend banner — **`+86` routes to Aliyun CF**; other dials use Firebase Phone Auth. Stub only if you explicitly set `DIARY_SMS_PROVIDER=stub` or the plist is missing.
 
 Beginner Mac / Developer / Firebase click-path (APNs + Apple): project Context doc  
 `/cursor/stores/self/docs/apns-firebase-phone-auth.md`  
@@ -132,7 +132,7 @@ Spark (free) Phone Auth is limited to about **10 real SMS / day** per project. T
 2. Target → **Signing & Capabilities** → Team = your free **Personal Team**; Bundle ID `com.silasha.diaryvault`.
 3. Confirm `GoogleService-Info.plist` is at `DiaryVault/DiaryVault/` + **URL Types** has `REVERSED_CLIENT_ID` (step 4 above).
 4. Leave `DIARY_SMS_PROVIDER` empty. Do **not** use `stub` if you want a real text. Clear any leftover scheme env row named `DIARY_SMS_PROVIDER`.
-5. **Product → Run** (⌘R). If asked, allow the developer app on the phone (Settings → General → VPN & Device Management). Login UI must show **簡訊後端：Firebase** before you send a code.
+5. **Product → Run** (⌘R). If asked, allow the developer app on the phone (Settings → General → VPN & Device Management). For **`+86`**, expect Aliyun carrier SMS (no Google reCAPTCHA). Other dials use Firebase Phone Auth.
 
 **D. Sign out, then log in with phone**
 

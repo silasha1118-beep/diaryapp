@@ -53,11 +53,6 @@
 "auth.dial.th" = "+66 ไทย";
 "auth.dial.jp" = "+81 ญี่ปุ่น";
 "auth.stub.hint" = "Stub SMS (ไม่ส่งจริง): ใช้รหัส %@";
-"auth.sms.provider.firebase" = "ผู้ให้บริการ SMS: Firebase (ส่งจริง)";
-"auth.sms.provider.stub" = "ผู้ให้บริการ SMS: Stub (ในเครื่อง ไม่ส่งจริง)";
-"auth.sms.provider.twilio" = "ผู้ให้บริการ SMS: Twilio";
-"auth.sms.provider.stub.missingPlist" = "วาง GoogleService-Info.plist ที่ DiaryVault/DiaryVault/ (gitignore) แล้วสร้างใหม่ — ปล่อย DIARY_SMS_PROVIDER ว่าง";
-"auth.sms.provider.stub.explicit" = "Scheme/Info ตั้ง DIARY_SMS_PROVIDER=stub ล้างตัวแปรนั้น (หรือตั้ง firebase) แล้วสร้างใหม่เพื่อ SMS จริง";
 "auth.sms.notConfigured" = "SMS ยังไม่พร้อม วาง GoogleService-Info.plist ที่ DiaryVault/DiaryVault/ (gitignore) แล้วสร้างใหม่ หรือตั้ง DIARY_SMS_PROVIDER=stub";
 "auth.sms.rateLimited" = "พยายามมากเกินไป รอสักครู่แล้วลองใหม่ แผน Spark อนุญาต SMS จริงประมาณ 10 ข้อความ/วัน — ใช้เบอร์ทดสอบ Firebase เพื่อประหยัดโควตา";
 "auth.sms.regionBlocked" = "ภูมิภาคโทรศัพท์นี้ถูกบล็อกใน Firebase ที่ Console → Authentication → Settings → SMS region policy ให้อนุญาตไต้หวัน ฮ่องกง จีนแผ่นดินใหญ่ มาเลเซีย สิงคโปร์ ไทย และญี่ปุ่น";

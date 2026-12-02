@@ -18,10 +18,30 @@ final class RoutingSMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
     }
 
     func sendCode(toPhoneE164 phone: String) async throws -> SMSCodeSession {
-        try await pick(phone).sendCode(toPhoneE164: phone)
+        let normalized = PhoneNumberNormalizer.normalizeToE164(phone)
+        #if DEBUG
+        if Self.isChinaMainland(normalized) {
+            print("DiaryVault VaultAuth send provider=ChinaCF/Aliyun (+86) e164=\(normalized)")
+        } else {
+            print("DiaryVault VaultAuth send provider=FirebasePhone (non-+86) e164=\(normalized)")
+        }
+        #endif
+        return try await pick(normalized).sendCode(toPhoneE164: normalized)
     }
 
     func verify(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        #if DEBUG
+        let label: String = {
+            switch session.path {
+            case .firebase: return "FirebasePhone"
+            case .aliyun: return "ChinaCF/Aliyun"
+            case .stub: return "Stub"
+            }
+        }()
+        print(
+            "DiaryVault VaultAuth verify provider=\(label) path=\(session.path.rawValue) e164=\(session.phoneE164)"
+        )
+        #endif
         switch session.path {
         case .firebase:
             return try await other.verify(code: code, session: session)
@@ -46,8 +66,7 @@ final class RoutingSMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
     }
 
     private func pick(_ phoneE164: String) -> any SMSAuthProviding {
-        let normalized = PhoneNumberNormalizer.normalizeToE164(phoneE164)
-        if Self.isChinaMainland(normalized) {
+        if Self.isChinaMainland(phoneE164) {
             return chinaMainland
         }
         return other

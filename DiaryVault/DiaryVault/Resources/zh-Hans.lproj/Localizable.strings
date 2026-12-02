@@ -53,11 +53,6 @@
 "auth.dial.th" = "+66 泰国";
 "auth.dial.jp" = "+81 日本";
 "auth.stub.hint" = "Stub 短信（未真实发送）：请使用 %@";
-"auth.sms.provider.firebase" = "短信后端：Firebase（真实发送）";
-"auth.sms.provider.stub" = "短信后端：Stub（本机，未真实发送）";
-"auth.sms.provider.twilio" = "短信后端：Twilio";
-"auth.sms.provider.stub.missingPlist" = "请将 GoogleService-Info.plist 放在 DiaryVault/DiaryVault/（勿提交 git），重新编译；DIARY_SMS_PROVIDER 保持空白。";
-"auth.sms.provider.stub.explicit" = "Scheme／Info 设置了 DIARY_SMS_PROVIDER=stub。清掉该环境变量（或改为 firebase）后重新编译即可发送真实短信。";
 "auth.sms.notConfigured" = "短信尚未就绪。请将 GoogleService-Info.plist 放在 DiaryVault/DiaryVault/（勿提交 git）后重新编译，或设置 DIARY_SMS_PROVIDER=stub。";
 "auth.sms.rateLimited" = "尝试次数过多，请稍后再试。Spark 方案每天约 10 条真实短信——可用 Firebase 测试号码节省配额。";
 "auth.sms.regionBlocked" = "此电话地区在 Firebase 被封锁。请到 Console → Authentication → Settings → SMS region policy，允许台湾、香港、中国大陆、马来西亚、新加坡、泰国与日本。";

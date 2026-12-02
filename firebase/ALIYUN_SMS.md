@@ -136,7 +136,7 @@ Same callables + `Auth.auth().signIn(withCustomToken:)`. No new backend.
 1. Keep `DiaryVault/GoogleService-Info.plist` (gitignored; same Firebase project).
 2. Leave `DIARY_SMS_PROVIDER` empty → dial routing applies (`RoutingSMSAuthProvider`).
 3. SPM product **FirebaseFunctions** is linked (region `asia-east1`).
-4. Rebuild in Xcode (prefer Run on device for +86 SMS checks).
+4. Rebuild in Xcode (prefer Run on device for +86 SMS checks). Login UI does **not** show an SMS-backend banner; Xcode console logs `ChinaCF/Aliyun` vs `FirebasePhone` on send.
 
 | Dial / secrets | Expected path |
 |----------------|---------------|

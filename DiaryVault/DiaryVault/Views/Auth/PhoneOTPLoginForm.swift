@@ -60,11 +60,9 @@ struct PhoneOTPLoginForm: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            // Customer UI must never show Firebase/Stub / 「真實發送」.
-            // DEBUG only — builders still need the misconfig banner on gate + Settings.
-            #if DEBUG
-            providerBanner
-            #endif
+            // No SMS-backend debug chrome (Firebase / Stub / 「真實發送」) — even in DEBUG.
+            // Prefs: hide developer chrome; +86 dial routing is Aliyun CF, not the umbrella
+            // AuthConfig.smsProvider label that used to confuse smoke tests.
 
             phoneStep
 
@@ -114,53 +112,6 @@ struct PhoneOTPLoginForm: View {
         KeyboardDismiss.resign()
     }
 
-    /// Always show Firebase vs Stub so a misconfigured local plist / scheme is obvious.
-    private var providerBanner: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(providerTitle)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(AuthConfig.smsProvider == .stub ? VaultTheme.seal : VaultTheme.ink)
-            if AuthConfig.smsProvider == .stub {
-                Text(stubHelpText)
-                    .font(.system(size: 12))
-                    .foregroundStyle(VaultTheme.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if AuthConfig.smsProvider == .firebase,
-                      dial != .cn,
-                      !FirebasePhoneAuthURLScheme.readinessCheck().canInstantiatePhoneAuthProvider {
-                // +86 uses Aliyun CF (no reCAPTCHA URL scheme). Non-+86 still needs Phone Auth schemes.
-                Text(localization.text("auth.sms.appVerification"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(VaultTheme.seal)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(providerTitle)
-    }
-
-    private var providerTitle: String {
-        switch AuthConfig.smsProvider {
-        case .firebase:
-            return localization.text("auth.sms.provider.firebase")
-        case .stub:
-            return localization.text("auth.sms.provider.stub")
-        case .twilio:
-            return localization.text("auth.sms.provider.twilio")
-        }
-    }
-
-    private var stubHelpText: String {
-        switch AuthConfig.smsProviderResolution {
-        case .explicitEnvOrPlist:
-            return localization.text("auth.sms.provider.stub.explicit")
-        case .autoStubNoPlist:
-            return localization.text("auth.sms.provider.stub.missingPlist")
-        case .autoFirebasePlistPresent:
-            return localization.text("auth.sms.provider.stub.missingPlist")
-        }
-    }
-
     // MARK: - Phone
 
     private var phoneStep: some View {
@@ -179,6 +130,7 @@ struct PhoneOTPLoginForm: View {
                 .tint(VaultTheme.ink)
                 .onChange(of: dial) { _, _ in
                     resetOTPChallenge()
+                    surfacePhoneAuthURLSchemeIfNeeded()
                 }
 
                 TextField(localization.text("auth.phone.placeholder"), text: $nationalNumber)

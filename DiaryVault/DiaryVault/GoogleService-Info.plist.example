@@ -23,8 +23,9 @@
   4. Phone Auth also needs Console SMS region policy allowing
      TW / HK / CN / MY / SG / TH / JP (see README “Tonight: receive a real SMS”).
      App code does not change Firebase Console — you must allow these regions.
-  5. Login UI should show “SMS provider: Firebase” — if it still says Stub,
-     clear any scheme env DIARY_SMS_PROVIDER=stub and confirm the file path.
+  5. Leave DIARY_SMS_PROVIDER empty. +86 uses Aliyun Cloud Functions; other dials
+     use Firebase Phone Auth. If OTP stays local-only, clear any scheme env
+     DIARY_SMS_PROVIDER=stub and confirm this file path.
 
   Real GoogleService-Info.plist is gitignored.
 -->

@@ -8,6 +8,7 @@ import Foundation
 /// - When provider resolves to **firebase**, dial routing applies (same as Android):
 ///   `+86` → Aliyun Cloud Functions → custom token; other dials → Firebase Phone Auth.
 ///   No separate env kind for Aliyun — secrets stay on the server (`firebase/ALIYUN_SMS.md`).
+///   Do not treat the umbrella `smsProvider == .firebase` label as “+86 uses Firebase Phone Auth”.
 /// - Firebase uses the local plist (gitignored). Optional `DIARY_FIREBASE_PROJECT_ID` is a label only.
 /// - Twilio keys are read only when that provider is selected.
 enum AuthConfig {
