@@ -27,8 +27,9 @@ struct SettingsView: View {
     @State private var importResultMessage: String?
     @State private var importError: String?
     @State private var isImporting = false
-    /// Draft for Settings「名稱」— commits on submit / focus loss via `updateDisplayName`.
+    /// Draft for Settings「名稱」dialog — Confirm commits via `updateDisplayName` (#149).
     @State private var nameDraft: String = ""
+    @State private var showNameEdit = false
 
     var body: some View {
         NavigationStack {
@@ -111,6 +112,19 @@ struct SettingsView: View {
             } message: {
                 Text(localization.text("settings.data.import.confirmMessage"))
             }
+            .alert(
+                localization.text("settings.account.identity"),
+                isPresented: $showNameEdit
+            ) {
+                TextField(
+                    localization.text("auth.displayName.placeholder"),
+                    text: $nameDraft
+                )
+                Button(localization.text("common.confirm")) {
+                    commitDisplayNameEdit()
+                }
+                Button(localization.text("common.cancel"), role: .cancel) {}
+            }
             .fileImporter(
                 isPresented: $showImportPicker,
                 allowedContentTypes: [.json, .plainText],
@@ -130,20 +144,26 @@ struct SettingsView: View {
                     Text(localization.text("settings.account.signedIn"))
                         .foregroundStyle(VaultTheme.inkMuted)
                 }
-                LabeledContent(localization.text("settings.account.identity")) {
-                    TextField(
-                        localization.text("auth.displayName.placeholder"),
-                        text: $nameDraft
-                    )
-                    .multilineTextAlignment(.trailing)
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
-                    .onAppear { syncNameDraftFromState() }
-                    .onChange(of: appState.displayName) { _, _ in
-                        syncNameDraftFromState()
+                Button {
+                    syncNameDraftFromState()
+                    showNameEdit = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(localization.text("settings.account.identity"))
+                            .foregroundStyle(VaultTheme.ink)
+                        Spacer(minLength: 8)
+                        Text(resolvedDisplayNameLabel)
+                            .foregroundStyle(VaultTheme.inkMuted)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(VaultTheme.inkMuted.opacity(0.55))
                     }
-                    .onSubmit { commitDisplayNameEdit() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(localization.text("common.edit"))
                 LabeledContent(localization.text("settings.account.provider")) {
                     Text(providerLabel)
                         .foregroundStyle(VaultTheme.inkMuted)
@@ -623,22 +643,24 @@ struct SettingsView: View {
         }
     }
 
+    private var resolvedDisplayNameLabel: String {
+        let fromState = appState.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !fromState.isEmpty { return fromState }
+        let fromAccount = (account.fullName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !fromAccount.isEmpty { return fromAccount }
+        return localization.text("auth.displayName.placeholder")
+    }
+
     private func syncNameDraftFromState() {
         let resolved = appState.displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? (account.fullName ?? "")
             : appState.displayName
-        if nameDraft.trimmingCharacters(in: .whitespacesAndNewlines) !=
-            resolved.trimmingCharacters(in: .whitespacesAndNewlines) {
-            nameDraft = resolved
-        }
+        nameDraft = resolved
     }
 
     private func commitDisplayNameEdit() {
         let trimmed = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            syncNameDraftFromState()
-            return
-        }
+        guard !trimmed.isEmpty else { return }
         let current = appState.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed != current else { return }
         appState.displayName = trimmed

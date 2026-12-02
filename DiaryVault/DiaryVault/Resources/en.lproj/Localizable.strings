@@ -5,6 +5,7 @@
 "common.back" = "Back";
 "common.continue" = "Continue";
 "common.cancel" = "Cancel";
+"common.confirm" = "Confirm";
 "common.save" = "Save";
 "common.edit" = "Edit";
 "common.done" = "Done";
