@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 
@@ -30,9 +31,10 @@ struct SettingsView: View {
     /// Draft for Settings「名稱」dialog — Confirm commits via `updateDisplayName` (#149).
     @State private var nameDraft: String = ""
     @State private var showNameEdit = false
-    /// Settings「意見提供」— sheet (multiline); submit via Cloud Function (no address in UI).
+    /// Settings「意見提供」— sheet (multiline + optional photos); submit via Cloud Function (no address in UI).
     @State private var showFeedbackSheet = false
     @State private var feedbackDraft: String = ""
+    @State private var feedbackImages: [UIImage] = []
     @State private var isSubmittingFeedback = false
     @State private var feedbackStatusMessage: String?
 
@@ -133,15 +135,17 @@ struct SettingsView: View {
             .sheet(isPresented: $showFeedbackSheet) {
                 FeedbackSheet(
                     draft: $feedbackDraft,
+                    images: $feedbackImages,
                     isSubmitting: isSubmittingFeedback,
                     onCancel: {
                         showFeedbackSheet = false
                         feedbackDraft = ""
+                        feedbackImages = []
                     },
                     onSubmit: { Task { await submitFeedback() } }
                 )
                 .environmentObject(localization)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .interactiveDismissDisabled(isSubmittingFeedback)
             }
             .alert(
@@ -401,6 +405,7 @@ struct SettingsView: View {
             )
             settingsActionButton(titleKey: "settings.feedback") {
                 feedbackDraft = ""
+                feedbackImages = []
                 showFeedbackSheet = true
             }
         } header: {
@@ -710,15 +715,27 @@ struct SettingsView: View {
             feedbackStatusMessage = localization.text("settings.feedback.empty")
             return
         }
+        guard feedbackImages.count <= FeedbackSubmitter.maxImages else {
+            feedbackStatusMessage = localization.text("settings.feedback.photos.max")
+            return
+        }
         isSubmittingFeedback = true
         defer { isSubmittingFeedback = false }
+        let encoded = feedbackImages.compactMap { FeedbackSubmitter.encodeImage($0) }
+        if !feedbackImages.isEmpty && encoded.isEmpty {
+            feedbackStatusMessage = localization.text("settings.feedback.photos.failed")
+            return
+        }
         do {
-            try await FeedbackSubmitter.submit(message: trimmed)
+            try await FeedbackSubmitter.submit(message: trimmed, images: encoded)
             showFeedbackSheet = false
             feedbackDraft = ""
+            feedbackImages = []
             feedbackStatusMessage = localization.text("settings.feedback.done")
         } catch FeedbackSubmitter.SubmitError.empty {
             feedbackStatusMessage = localization.text("settings.feedback.empty")
+        } catch FeedbackSubmitter.SubmitError.tooManyImages {
+            feedbackStatusMessage = localization.text("settings.feedback.photos.max")
         } catch {
             feedbackStatusMessage = localization.text("settings.feedback.error")
         }
@@ -784,12 +801,19 @@ private final class VaultExportActivityItem: NSObject, UIActivityItemSource {
 private struct FeedbackSheet: View {
     @EnvironmentObject private var localization: LocalizationManager
     @Binding var draft: String
+    @Binding var images: [UIImage]
     var isSubmitting: Bool
     var onCancel: () -> Void
     var onSubmit: () -> Void
 
+    @State private var pickerItems: [PhotosPickerItem] = []
+
     private var canSubmit: Bool {
         draft.trimmingCharacters(in: .whitespacesAndNewlines).count >= 3 && !isSubmitting
+    }
+
+    private var remainingPhotoSlots: Int {
+        max(0, FeedbackSubmitter.maxImages - images.count)
     }
 
     var body: some View {
@@ -809,7 +833,7 @@ private struct FeedbackSheet: View {
                     }
                     TextEditor(text: $draft)
                         .scrollContentBackground(.hidden)
-                        .frame(minHeight: 140)
+                        .frame(minHeight: 120)
                         .padding(8)
                         .disabled(isSubmitting)
                 }
@@ -817,6 +841,62 @@ private struct FeedbackSheet: View {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(VaultTheme.inkMuted.opacity(0.35), lineWidth: 1)
                 )
+
+                if !images.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                                ZStack(alignment: .topTrailing) {
+                                    Image(uiImage: image)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: 64, height: 64)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    Button {
+                                        guard !isSubmitting else { return }
+                                        images.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.system(size: 16))
+                                            .foregroundStyle(.white, .black.opacity(0.55))
+                                    }
+                                    .disabled(isSubmitting)
+                                    .offset(x: 4, y: -4)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    String(
+                        format: localization.text("settings.feedback.photos.hint"),
+                        images.count,
+                        FeedbackSubmitter.maxImages
+                    )
+                )
+                .font(.system(size: 13))
+                .foregroundStyle(VaultTheme.inkMuted)
+
+                PhotosPicker(
+                    selection: $pickerItems,
+                    maxSelectionCount: max(1, remainingPhotoSlots),
+                    matching: .images,
+                    photoLibrary: .shared()
+                ) {
+                    Text(localization.text("settings.feedback.addPhotos"))
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(
+                            remainingPhotoSlots > 0 && !isSubmitting
+                                ? VaultTheme.seal
+                                : VaultTheme.inkMuted
+                        )
+                }
+                .disabled(remainingPhotoSlots <= 0 || isSubmitting)
+                .onChange(of: pickerItems) { _, items in
+                    guard !items.isEmpty else { return }
+                    Task { await importPickedPhotos(items) }
+                }
 
                 Spacer(minLength: 0)
             }
@@ -841,6 +921,24 @@ private struct FeedbackSheet: View {
                 }
             }
         }
+    }
+
+    @MainActor
+    private func importPickedPhotos(_ items: [PhotosPickerItem]) async {
+        defer { pickerItems = [] }
+        var working = images
+        for item in items {
+            guard working.count < FeedbackSubmitter.maxImages else { break }
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data)
+                else { continue }
+                working.append(image)
+            } catch {
+                continue
+            }
+        }
+        images = working
     }
 }
 

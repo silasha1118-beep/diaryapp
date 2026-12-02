@@ -6,6 +6,8 @@ rules_version = '2';
 // Soft-delete of diary docs does not delete Storage objects (archive retention).
 // Operator with claim vaultAdmin (mintAdminVaultSession custom token) may READ
 // any entry media; writes/deletes stay owner-only.
+// Feedback photos: Admin SDK writes appFeedback/{id}/… from submitAppFeedback
+// (no client Storage rules path — signed-out users can still attach photos).
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() {
@@ -35,6 +37,11 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*|audio/.*|video/.*');
       // Keep archive: clients soft-delete Firestore entries; do not require Storage deletes.
       allow delete: if isOwner(userId);
+    }
+
+    // Client access denied; Cloud Functions Admin SDK bypasses rules.
+    match /appFeedback/{feedbackId}/{fileName=**} {
+      allow read, write: if false;
     }
   }
 }
