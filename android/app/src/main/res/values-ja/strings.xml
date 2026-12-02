@@ -96,4 +96,6 @@
     <string name="memorial_banner_active">メモリアルモード有効 — 新規日記は停止、ミラーは利用不可。</string>
     <string name="paywall_plus_benefit4">メモリアルモード（Plus／Pro）</string>
     <string name="paywall_pro_benefit4">メモリアルモード（Plus／Pro）</string>
+    <string name="settings_billing_active_pro">Author Pro</string>
+    <string name="settings_billing_period_none">—</string>
 </resources>
