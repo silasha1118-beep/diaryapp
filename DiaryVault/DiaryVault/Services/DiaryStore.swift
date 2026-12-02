@@ -156,7 +156,7 @@ final class DiaryStore: ObservableObject {
 
     /// Soft-deleted entries from the last ``restoreWindow`` (default 30 days), newest deleted first.
     /// Vault stays hidden; Settings restore UI reads this. Matches Android `DiaryStore.recentlyDeleted`.
-    func recentlyDeleted(within restoreWindow: TimeInterval = Self.restoreWindow) -> [DiaryEntry] {
+    func recentlyDeleted(within restoreWindow: TimeInterval = DiaryStore.restoreWindow) -> [DiaryEntry] {
         let cutoff = Date().addingTimeInterval(-restoreWindow)
         return entries
             .filter { entry in
