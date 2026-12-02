@@ -346,3 +346,14 @@
 "settings.legal.privacy" = "นโยบายความเป็นส่วนตัว";
 "settings.legal.terms" = "ข้อกำหนดการใช้งาน (EULA)";
 "settings.legal.privacy.stubNote" = "แทนที่ชีตนี้ด้วย URL นโยบายความเป็นส่วนตัวที่โฮสต์ (DIARY_PRIVACY_POLICY_URL) ก่อน App Review อธิบายการยืนยันด้วย SMS การเก็บไดอารีบนเครื่อง กระจก AI คลาวด์ และการซื้อ StoreKit";
+
+/* Settings feedback */
+"settings.feedback" = "ส่งความคิดเห็น";
+"settings.feedback.title" = "ส่งความคิดเห็น";
+"settings.feedback.message" = "เขียนความคิดเห็นหรือคำถามของคุณ เราจะติดตามโดยเร็ว";
+"settings.feedback.placeholder" = "พิมพ์ความคิดเห็น…";
+"settings.feedback.submit" = "ส่ง";
+"settings.feedback.sending" = "กำลังส่ง…";
+"settings.feedback.done" = "ส่งแล้ว ขอบคุณสำหรับความคิดเห็น";
+"settings.feedback.error" = "ส่งไม่สำเร็จ กรุณาลองใหม่ภายหลัง";
+"settings.feedback.empty" = "กรุณาใส่ความคิดเห็นก่อน";

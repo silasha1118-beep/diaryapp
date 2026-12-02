@@ -30,6 +30,11 @@ struct SettingsView: View {
     /// Draft for Settings「名稱」dialog — Confirm commits via `updateDisplayName` (#149).
     @State private var nameDraft: String = ""
     @State private var showNameEdit = false
+    /// Settings「意見提供」— sheet (multiline); submit via Cloud Function (no address in UI).
+    @State private var showFeedbackSheet = false
+    @State private var feedbackDraft: String = ""
+    @State private var isSubmittingFeedback = false
+    @State private var feedbackStatusMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -124,6 +129,33 @@ struct SettingsView: View {
                     commitDisplayNameEdit()
                 }
                 Button(localization.text("common.cancel"), role: .cancel) {}
+            }
+            .sheet(isPresented: $showFeedbackSheet) {
+                FeedbackSheet(
+                    draft: $feedbackDraft,
+                    isSubmitting: isSubmittingFeedback,
+                    onCancel: {
+                        showFeedbackSheet = false
+                        feedbackDraft = ""
+                    },
+                    onSubmit: { Task { await submitFeedback() } }
+                )
+                .environmentObject(localization)
+                .presentationDetents([.medium])
+                .interactiveDismissDisabled(isSubmittingFeedback)
+            }
+            .alert(
+                localization.text("settings.feedback.title"),
+                isPresented: Binding(
+                    get: { feedbackStatusMessage != nil },
+                    set: { if !$0 { feedbackStatusMessage = nil } }
+                )
+            ) {
+                Button(localization.text("common.ok"), role: .cancel) {
+                    feedbackStatusMessage = nil
+                }
+            } message: {
+                Text(feedbackStatusMessage ?? "")
             }
             .fileImporter(
                 isPresented: $showImportPicker,
@@ -367,6 +399,10 @@ struct SettingsView: View {
                 titleKey: "settings.legal.terms",
                 destination: LegalConfig.effectiveTermsURL
             )
+            settingsActionButton(titleKey: "settings.feedback") {
+                feedbackDraft = ""
+                showFeedbackSheet = true
+            }
         } header: {
             Text(localization.text("settings.section.legal"))
         }
@@ -668,6 +704,27 @@ struct SettingsView: View {
     }
 
     @MainActor
+    private func submitFeedback() async {
+        let trimmed = feedbackDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 3 else {
+            feedbackStatusMessage = localization.text("settings.feedback.empty")
+            return
+        }
+        isSubmittingFeedback = true
+        defer { isSubmittingFeedback = false }
+        do {
+            try await FeedbackSubmitter.submit(message: trimmed)
+            showFeedbackSheet = false
+            feedbackDraft = ""
+            feedbackStatusMessage = localization.text("settings.feedback.done")
+        } catch FeedbackSubmitter.SubmitError.empty {
+            feedbackStatusMessage = localization.text("settings.feedback.empty")
+        } catch {
+            feedbackStatusMessage = localization.text("settings.feedback.error")
+        }
+    }
+
+    @MainActor
     private func performDeleteAccount() async {
         isDeleting = true
         defer { isDeleting = false }
@@ -720,6 +777,70 @@ private final class VaultExportActivityItem: NSObject, UIActivityItemSource {
         dataTypeIdentifierForActivityType activityType: UIActivity.ActivityType?
     ) -> String {
         "public.json"
+    }
+}
+
+/// Confirm-dialog style sheet for multiline Settings feedback (Alert TextField is single-line only).
+private struct FeedbackSheet: View {
+    @EnvironmentObject private var localization: LocalizationManager
+    @Binding var draft: String
+    var isSubmitting: Bool
+    var onCancel: () -> Void
+    var onSubmit: () -> Void
+
+    private var canSubmit: Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines).count >= 3 && !isSubmitting
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(localization.text("settings.feedback.message"))
+                    .font(.system(size: 14))
+                    .foregroundStyle(VaultTheme.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ZStack(alignment: .topLeading) {
+                    if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(localization.text("settings.feedback.placeholder"))
+                            .foregroundStyle(VaultTheme.inkMuted.opacity(0.7))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                    }
+                    TextEditor(text: $draft)
+                        .scrollContentBackground(.hidden)
+                        .frame(minHeight: 140)
+                        .padding(8)
+                        .disabled(isSubmitting)
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(VaultTheme.inkMuted.opacity(0.35), lineWidth: 1)
+                )
+
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(VaultBackground())
+            .navigationTitle(localization.text("settings.feedback.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(localization.text("common.cancel"), action: onCancel)
+                        .disabled(isSubmitting)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if isSubmitting {
+                        ProgressView()
+                    } else {
+                        Button(localization.text("settings.feedback.submit"), action: onSubmit)
+                            .disabled(!canSubmit)
+                            .fontWeight(.semibold)
+                    }
+                }
+            }
+        }
     }
 }
 

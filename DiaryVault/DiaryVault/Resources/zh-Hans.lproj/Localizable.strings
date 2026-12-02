@@ -346,3 +346,14 @@
 "settings.legal.privacy" = "隐私政策";
 "settings.legal.terms" = "使用条款（EULA）";
 "settings.legal.privacy.stubNote" = "送审前请以托管的隐私政策网址（DIARY_PRIVACY_POLICY_URL）替换此摘要。须说明短信登录、本机日记、云端镜子 AI 与 StoreKit 购买。";
+
+/* Settings feedback */
+"settings.feedback" = "意见反馈";
+"settings.feedback.title" = "意见反馈";
+"settings.feedback.message" = "请写下你的意见或问题，我们会尽快跟进。";
+"settings.feedback.placeholder" = "输入意见…";
+"settings.feedback.submit" = "提交";
+"settings.feedback.sending" = "发送中…";
+"settings.feedback.done" = "已送出，感谢你的意见。";
+"settings.feedback.error" = "未能送出，请稍后再试。";
+"settings.feedback.empty" = "请先输入意见。";

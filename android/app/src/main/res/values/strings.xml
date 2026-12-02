@@ -233,4 +233,13 @@
     <string name="settings_legal_privacy">Privacy policy</string>
     <string name="settings_legal_terms">Terms of use (EULA)</string>
     <string name="settings_legal_footer">Please read the privacy policy and terms before continuing to write.</string>
+    <string name="settings_feedback">Send feedback</string>
+    <string name="settings_feedback_title">Send feedback</string>
+    <string name="settings_feedback_message">Write your feedback or question. We will follow up soon.</string>
+    <string name="settings_feedback_placeholder">Your feedback…</string>
+    <string name="settings_feedback_submit">Submit</string>
+    <string name="settings_feedback_sending">Sending…</string>
+    <string name="settings_feedback_done">Sent. Thank you for your feedback.</string>
+    <string name="settings_feedback_error">Could not send. Please try again later.</string>
+    <string name="settings_feedback_empty">Please enter your feedback first.</string>
 </resources>

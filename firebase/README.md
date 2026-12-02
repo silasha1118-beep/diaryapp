@@ -5,6 +5,8 @@ On-device JSON remains the offline source of truth. Media bytes go to **Firebase
 
 **+86 SMS:** Alibaba Cloud Dysmsapi via Cloud Functions — see [`ALIYUN_SMS.md`](ALIYUN_SMS.md). Other dial codes use Firebase Phone Auth on the client.
 
+**Settings feedback email:** Cloud Function `submitAppFeedback` → Gmail SMTP (nodemailer). Recipient is server-only. See [`FEEDBACK_EMAIL.md`](FEEDBACK_EMAIL.md).
+
 ## Enable Firestore (Silas — Console)
 
 1. Open [Firebase Console](https://console.firebase.google.com/) → project that matches the app’s live **Project ID**.

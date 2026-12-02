@@ -50,4 +50,13 @@
     <string name="settings_data_import_media_note">%1$d 件のメディアメタデータを削除しました（JSON 書き出しはテキストのみ）。</string>
     <string name="settings_data_import_error">このファイルを取り込めませんでした。Diary Vault の JSON 書き出しを使ってください。</string>
     <string name="settings_legacy_stub">追悼・遺産関連の設定は今後のリリースで提供予定です。</string>
+    <string name="settings_feedback">フィードバック</string>
+    <string name="settings_feedback_title">フィードバック</string>
+    <string name="settings_feedback_message">ご意見・ご質問をご記入ください。順次対応します。</string>
+    <string name="settings_feedback_placeholder">ご意見を入力…</string>
+    <string name="settings_feedback_submit">送信</string>
+    <string name="settings_feedback_sending">送信中…</string>
+    <string name="settings_feedback_done">送信しました。ありがとうございます。</string>
+    <string name="settings_feedback_error">送信できませんでした。後でもう一度お試しください。</string>
+    <string name="settings_feedback_empty">先にご意見を入力してください。</string>
 </resources>

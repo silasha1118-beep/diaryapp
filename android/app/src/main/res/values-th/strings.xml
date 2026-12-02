@@ -50,4 +50,13 @@
     <string name="settings_data_import_media_note">ล้างเมตาดาต้าสื่อ %1$d รายการ (JSON ส่งออกเป็นข้อความเท่านั้น)</string>
     <string name="settings_data_import_error">นำเข้าไฟล์นี้ไม่ได้ ใช้ JSON ที่ส่งออกจาก Diary Vault</string>
     <string name="settings_legacy_stub">ตัวเลือกอนุสรณ์และมรดกจะมาในเวอร์ชันถัดไป</string>
+    <string name="settings_feedback">ส่งความคิดเห็น</string>
+    <string name="settings_feedback_title">ส่งความคิดเห็น</string>
+    <string name="settings_feedback_message">เขียนความคิดเห็นหรือคำถามของคุณ เราจะติดตามโดยเร็ว</string>
+    <string name="settings_feedback_placeholder">พิมพ์ความคิดเห็น…</string>
+    <string name="settings_feedback_submit">ส่ง</string>
+    <string name="settings_feedback_sending">กำลังส่ง…</string>
+    <string name="settings_feedback_done">ส่งแล้ว ขอบคุณสำหรับความคิดเห็น</string>
+    <string name="settings_feedback_error">ส่งไม่สำเร็จ กรุณาลองใหม่ภายหลัง</string>
+    <string name="settings_feedback_empty">กรุณาใส่ความคิดเห็นก่อน</string>
 </resources>
