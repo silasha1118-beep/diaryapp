@@ -88,17 +88,10 @@ struct PhoneOTPLoginForm: View {
         }
         .contentShape(Rectangle())
         // UIKit any-tap only — SwiftUI simultaneous TapGesture steals Button hits in Form rows.
+        // No keyboard「完成」toolbar: it sat on top of「驗證並繼續」. Tap-outside / scroll / tab
+        // change already resign (AuthGate + Settings + RootView); Mirror stays reachable.
         .resignKeyboardOnAnyTap()
         .animation(.easeInOut(duration: 0.3), value: session != nil)
-        // phonePad / numberPad have no Return — Done toolbar lets users clear the pad and reach Mirror.
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(localization.text("common.done")) {
-                    dismissKeyboard()
-                }
-            }
-        }
         .onAppear {
             surfacePhoneAuthURLSchemeIfNeeded()
         }
@@ -179,9 +172,15 @@ struct PhoneOTPLoginForm: View {
                 .textContentType(.oneTimeCode)
                 .focused($focusedField, equals: .otp)
                 .modifier(AuthFieldChrome(chrome: chrome))
+                .onChange(of: otpCode) { _, newValue in
+                    let digits = String(newValue.filter(\.isNumber).prefix(6))
+                    if digits != newValue {
+                        otpCode = digits
+                    }
+                }
 
             Button {
-                dismissKeyboard()
+                // Keep pad up until verify starts — CTA must stay tappable over the keyboard.
                 Task { await verifyCode() }
             } label: {
                 HStack {
@@ -294,6 +293,8 @@ struct PhoneOTPLoginForm: View {
                 session = newSession
             }
             startResendCooldown()
+            // Focus OTP so Verify sits just above the pad (no Done accessory in between).
+            focusedField = .otp
             if let hint = newSession.stubDebugHint {
                 infoMessage = String(format: localization.text("auth.stub.hint"), hint)
             } else {
