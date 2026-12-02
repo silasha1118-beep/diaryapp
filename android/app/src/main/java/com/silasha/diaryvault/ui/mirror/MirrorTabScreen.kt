@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,7 +67,58 @@ import kotlinx.coroutines.flow.first
  */
 @Composable
 fun MirrorTabScreen(viewModel: VaultViewModel, modifier: Modifier = Modifier) {
-    MirrorChatPane(viewModel = viewModel, modifier = modifier)
+    // D1: while memorial is cooling or active, Mirror is fully unavailable.
+    val memorialUnavailable by viewModel.memorialMirrorUnavailable.collectAsState()
+    if (memorialUnavailable) {
+        MemorialMirrorUnavailablePane(modifier = modifier)
+    } else {
+        MirrorChatPane(viewModel = viewModel, modifier = modifier)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MemorialMirrorUnavailablePane(modifier: Modifier = Modifier) {
+    Scaffold(
+        modifier = modifier,
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        localizedString(R.string.mirror_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = VaultColors.ink,
+                    )
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent,
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 28.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                localizedString(R.string.memorial_mirror_unavailable_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = VaultColors.ink,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                localizedString(R.string.memorial_mirror_unavailable),
+                style = MaterialTheme.typography.bodyLarge,
+                color = VaultColors.inkMuted,
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -106,7 +106,7 @@
     <string name="settings_ai_residency">数据落地</string>
     <string name="settings_ai_footer">当前可用：xAI Grok。在 android/local.properties 加入 XAI_API_KEY（或 DIARY_AI_API_KEY）；默认 BASE_URL https://api.x.ai、模型 grok-4.7。仓库不含密钥。</string>
     <string name="settings_section_legacy">遗产／纪念</string>
-    <string name="settings_legacy_stub">纪念与遗产相关设置将于之后版本提供。</string>
+    <string name="settings_legacy_stub">纪念模式可在金库设置中启用。</string>
     <string name="settings_legacy_footer">仅路线图。本 MVP 骨架刻意省略。</string>
     <string name="settings_section_vault">金库</string>
     <string name="settings_name">显示名称</string>
@@ -246,4 +246,37 @@
     <string name="settings_feedback_photos_hint">照片 %1$d / %2$d</string>
     <string name="settings_feedback_photos_max">最多可附上 5 张照片。</string>
     <string name="settings_feedback_photos_failed">未能处理照片，请再试一次。</string>
+
+    <string name="memorial_title">纪念模式</string>
+    <string name="memorial_intro">纪念模式会把金库保留为长久记录。冷静期开始后停止写新日记，镜子也会暂停。</string>
+    <string name="memorial_status_none">未启用</string>
+    <string name="memorial_status_cooling">冷静期</string>
+    <string name="memorial_status_active">已启用</string>
+    <string name="memorial_need_phone">请先用手机号登录，才能启用纪念模式。</string>
+    <string name="memorial_paywall_title">需要 Author Plus 或 Pro</string>
+    <string name="memorial_paywall_body">纪念模式仅供 Author Plus／Pro 使用。免费方案不能启用。</string>
+    <string name="memorial_paywall_cta">查看方案</string>
+    <string name="memorial_continue">继续</string>
+    <string name="memorial_consequences_title">会发生什么</string>
+    <string name="memorial_consequences_cooling">确认后进入 72 小时冷静期；冷静期内可以取消。</string>
+    <string name="memorial_consequences_vault">冷静期一开始就停止写新日记；现有日记仍可阅读。</string>
+    <string name="memorial_consequences_mirror">冷静期或正式启用期间，镜子不可用。</string>
+    <string name="memorial_consequences_irreversible">冷静期结束后纪念模式保持启用；此版本没有简易还原。</string>
+    <string name="memorial_confirm_prompt">请输入 MEMORIAL 确认，然后用登录手机的短信验证码核实。</string>
+    <string name="memorial_confirm_send_otp">发送验证码</string>
+    <string name="memorial_otp_body">输入已发送到登录手机的短信验证码，以开始冷静期。</string>
+    <string name="memorial_otp_verify">验证并启用</string>
+    <string name="memorial_cooling_body">纪念模式正处于冷静期。现在取消可恢复写日记与镜子。</string>
+    <string name="memorial_cooling_cancel">取消纪念模式</string>
+    <string name="memorial_cooling_countdown">剩余 %1$d 小时 %2$d 分</string>
+    <string name="memorial_cooling_countdown_unknown">冷静期进行中</string>
+    <string name="memorial_active_body">纪念模式已启用。金库暂停新日记，镜子也不可用。</string>
+    <string name="memorial_active_no_reverse">冷静期后本版本不提供自行还原。如需协助，请稍后联系支持。</string>
+    <string name="memorial_vault_readonly">纪念模式已开启——暂停新增日记。</string>
+    <string name="memorial_mirror_unavailable_title">镜子暂停</string>
+    <string name="memorial_mirror_unavailable">纪念模式冷静期或启用期间，镜子暂停使用。</string>
+    <string name="memorial_banner_cooling">纪念模式冷静期——暂停写新日记与镜子。可随时在设置取消。</string>
+    <string name="memorial_banner_active">纪念模式已启用——金库暂停新日记；镜子不可用。</string>
+    <string name="paywall_plus_benefit4">纪念模式（Plus／Pro）</string>
+    <string name="paywall_pro_benefit4">纪念模式（Plus／Pro）</string>
 </resources>

@@ -5,6 +5,7 @@ struct DiaryListView: View {
     @EnvironmentObject private var localization: LocalizationManager
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var subscriptions: SubscriptionStore
+    @EnvironmentObject private var memorial: MemorialModeStore
 
     /// Item-based sheet for **new** entries. Edit opens from the detail screen.
     @State private var composerSession: ComposerSession?
@@ -36,14 +37,17 @@ struct DiaryListView: View {
                 DiaryDetailView(entryID: entry.id)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        composerSession = .create
-                    } label: {
-                        Image(systemName: "square.and.pencil")
-                            .foregroundStyle(VaultTheme.ink)
+                // Memorial Mode cooling/active: Vault read-only — hide compose control.
+                if !memorial.isWriteRestricted {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            composerSession = .create
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                                .foregroundStyle(VaultTheme.ink)
+                        }
+                        .accessibilityLabel(localization.text("diary.new"))
                     }
-                    .accessibilityLabel(localization.text("diary.new"))
                 }
             }
             .sheet(item: $composerSession) { _ in
@@ -190,19 +194,27 @@ struct DiaryListView: View {
                     .foregroundStyle(VaultTheme.inkMuted)
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
-                Button {
-                    composerSession = .create
-                } label: {
-                    Text(localization.text("diary.new"))
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(VaultTheme.paper)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .background(VaultTheme.ink)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                if memorial.isWriteRestricted {
+                    Text(localization.text("memorial.vault.readonly"))
+                        .font(.system(size: 15))
+                        .foregroundStyle(VaultTheme.inkMuted)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 4)
+                } else {
+                    Button {
+                        composerSession = .create
+                    } label: {
+                        Text(localization.text("diary.new"))
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(VaultTheme.paper)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 12)
+                            .background(VaultTheme.ink)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 36)

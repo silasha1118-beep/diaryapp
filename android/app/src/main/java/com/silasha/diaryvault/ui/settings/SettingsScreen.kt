@@ -102,6 +102,7 @@ private val DividerColor = Color(0xFFE8E2D8)
 fun SettingsScreen(
     viewModel: VaultViewModel,
     onOpenRecentlyDeleted: () -> Unit,
+    onOpenMemorialMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -563,7 +564,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 8. 金庫／紀念 — keep display name + memorial stub (#126); Android keeps recently-deleted drill-in.
+            // 8. 金庫／紀念 — Memorial Mode row + recently-deleted drill-in.
             SettingsCard(
                 header = localizedString(R.string.settings_section_vault),
             ) {
@@ -575,11 +576,10 @@ fun SettingsScreen(
                     )
                     SettingsDivider()
                 }
-                Text(
-                    localizedString(R.string.settings_legacy_stub),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VaultColors.inkMuted,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                SettingsNavRow(
+                    title = localizedString(R.string.memorial_title),
+                    value = "",
+                    onClick = onOpenMemorialMode,
                 )
                 SettingsDivider()
                 SettingsNavRow(

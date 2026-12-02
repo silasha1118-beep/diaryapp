@@ -73,33 +73,54 @@ struct RootView: View {
 
 struct MainTabView: View {
     @EnvironmentObject private var localization: LocalizationManager
+    @EnvironmentObject private var memorial: MemorialModeStore
     @State private var tab = 0
 
     var body: some View {
-        TabView(selection: $tab) {
-            DiaryListView()
-                .tabItem {
-                    Label(localization.text("tab.vault"), systemImage: "book.closed.fill")
-                }
-                .tag(0)
+        VStack(spacing: 0) {
+            // Brief post-login / in-session note when memorial is cooling or active.
+            if memorial.isCooling {
+                memorialBanner(localization.text("memorial.banner.cooling"))
+            } else if memorial.isActive {
+                memorialBanner(localization.text("memorial.banner.active"))
+            }
 
-            MirrorChatView()
-                .tabItem {
-                    Label(localization.text("tab.mirror"), systemImage: "circle.lefthalf.filled")
-                }
-                .tag(1)
+            TabView(selection: $tab) {
+                DiaryListView()
+                    .tabItem {
+                        Label(localization.text("tab.vault"), systemImage: "book.closed.fill")
+                    }
+                    .tag(0)
 
-            SettingsView()
-                .tabItem {
-                    Label(localization.text("tab.settings"), systemImage: "gearshape")
-                }
-                .tag(2)
+                MirrorChatView()
+                    .tabItem {
+                        Label(localization.text("tab.mirror"), systemImage: "circle.lefthalf.filled")
+                    }
+                    .tag(1)
+
+                SettingsView()
+                    .tabItem {
+                        Label(localization.text("tab.settings"), systemImage: "gearshape")
+                    }
+                    .tag(2)
+            }
+            .tint(VaultTheme.seal)
+            // Keep tab bar reachable while phone/OTP number pad is up (pad would otherwise cover Mirror).
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .onChange(of: tab) { _, _ in
+                KeyboardDismiss.resign()
+            }
         }
-        .tint(VaultTheme.seal)
-        // Keep tab bar reachable while phone/OTP number pad is up (pad would otherwise cover Mirror).
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onChange(of: tab) { _, _ in
-            KeyboardDismiss.resign()
-        }
+    }
+
+    private func memorialBanner(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 13))
+            .foregroundStyle(VaultTheme.ink)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(VaultTheme.seal.opacity(0.12))
     }
 }

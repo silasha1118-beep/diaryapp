@@ -65,6 +65,9 @@
 		A10000000000000000000048 /* FeedbackSubmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000047 /* FeedbackSubmitter.swift */; };
 		A10000000000000000000046 /* RoutingSMSAuthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000046 /* RoutingSMSAuthProvider.swift */; };
 		A10000000000000000000047 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = P10000000000000000000006 /* FirebaseFunctions */; };
+		A10000000000000000000049 /* MemorialConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000049 /* MemorialConfig.swift */; };
+		A10000000000000000000050 /* MemorialModeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000050 /* MemorialModeStore.swift */; };
+		A10000000000000000000051 /* MemorialModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000051 /* MemorialModeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -134,6 +137,9 @@
 		B10000000000000000000045 /* AliyunSmsAuthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AliyunSmsAuthProvider.swift; sourceTree = "<group>"; };
 		B10000000000000000000047 /* FeedbackSubmitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackSubmitter.swift; sourceTree = "<group>"; };
 		B10000000000000000000046 /* RoutingSMSAuthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingSMSAuthProvider.swift; sourceTree = "<group>"; };
+		B10000000000000000000049 /* MemorialConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialConfig.swift; sourceTree = "<group>"; };
+		B10000000000000000000050 /* MemorialModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialModeStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000051 /* MemorialModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialModeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -219,6 +225,7 @@
 				B10000000000000000000045 /* AliyunSmsAuthProvider.swift */,
 				B10000000000000000000046 /* RoutingSMSAuthProvider.swift */,
 				B10000000000000000000047 /* FeedbackSubmitter.swift */,
+				B10000000000000000000050 /* MemorialModeStore.swift */,
 				B10000000000000000000025 /* FirebaseAppDelegate.swift */,
 				B10000000000000000000029 /* AppleSignInCoordinator.swift */,
 				B1000000000000000000001E /* SubscriptionStore.swift */,
@@ -235,6 +242,7 @@
 				B1000000000000000000001C /* BillingConfig.swift */,
 				B10000000000000000000023 /* AuthConfig.swift */,
 				B1000000000000000000002B /* LegalConfig.swift */,
+				B10000000000000000000049 /* MemorialConfig.swift */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -323,6 +331,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000000000000000000012 /* SettingsView.swift */,
+				B10000000000000000000051 /* MemorialModeView.swift */,
 				B10000000000000000000044 /* RecentlyDeletedView.swift */,
 			);
 			path = Settings;
@@ -490,7 +499,10 @@
 				A10000000000000000000034 /* UpgradeCheckoutSheet.swift in Sources */,
 				A10000000000000000000041 /* SubscriptionDisclosureFooter.swift in Sources */,
 				A10000000000000000000012 /* SettingsView.swift in Sources */,
+				A10000000000000000000051 /* MemorialModeView.swift in Sources */,
 				A10000000000000000000044 /* RecentlyDeletedView.swift in Sources */,
+				A10000000000000000000049 /* MemorialConfig.swift in Sources */,
+				A10000000000000000000050 /* MemorialModeStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

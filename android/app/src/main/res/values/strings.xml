@@ -106,7 +106,7 @@
     <string name="settings_ai_residency">Data residency</string>
     <string name="settings_ai_footer">Working provider: xAI Grok. Add XAI_API_KEY (or DIARY_AI_API_KEY) to android/local.properties — defaults BASE_URL https://api.x.ai and model grok-4.7. No secrets in the repo.</string>
     <string name="settings_section_legacy">Legacy</string>
-    <string name="settings_legacy_stub">Memorial and legacy settings will arrive in a later release.</string>
+    <string name="settings_legacy_stub">Memorial Mode is available in Vault settings.</string>
     <string name="settings_legacy_footer">Roadmap only. Omitted from this MVP scaffold.</string>
     <string name="settings_section_vault">Vault</string>
     <string name="settings_name">Display name</string>
@@ -246,4 +246,37 @@
     <string name="settings_feedback_photos_hint">Photos %1$d / %2$d</string>
     <string name="settings_feedback_photos_max">You can attach up to 5 photos.</string>
     <string name="settings_feedback_photos_failed">Could not prepare the photos. Please try again.</string>
+
+    <string name="memorial_title">Memorial Mode</string>
+    <string name="memorial_intro">Memorial Mode keeps your vault as a lasting record. New diary writes stop and Mirror becomes unavailable after a cooling period.</string>
+    <string name="memorial_status_none">Not enabled</string>
+    <string name="memorial_status_cooling">Cooling</string>
+    <string name="memorial_status_active">Active</string>
+    <string name="memorial_need_phone">Sign in with a phone number before enabling Memorial Mode.</string>
+    <string name="memorial_paywall_title">Author Plus or Pro required</string>
+    <string name="memorial_paywall_body">Memorial Mode is available on Author Plus and Author Pro. Free plans cannot enable it.</string>
+    <string name="memorial_paywall_cta">View plans</string>
+    <string name="memorial_continue">Continue</string>
+    <string name="memorial_consequences_title">What happens</string>
+    <string name="memorial_consequences_cooling">A 72-hour cooling period starts after confirmation. You can cancel during cooling.</string>
+    <string name="memorial_consequences_vault">New diary entries stop once cooling starts. Existing entries stay readable.</string>
+    <string name="memorial_consequences_mirror">Mirror is unavailable while cooling or active.</string>
+    <string name="memorial_consequences_irreversible">After cooling ends, Memorial Mode stays active. Easy reverse is not available in this version.</string>
+    <string name="memorial_confirm_prompt">Type MEMORIAL to confirm, then verify with an SMS code sent to your login phone.</string>
+    <string name="memorial_confirm_send_otp">Send verification code</string>
+    <string name="memorial_otp_body">Enter the SMS code sent to your signed-in phone to start the cooling period.</string>
+    <string name="memorial_otp_verify">Verify and enable</string>
+    <string name="memorial_cooling_body">Memorial Mode is cooling. Cancel now to restore normal writing and Mirror.</string>
+    <string name="memorial_cooling_cancel">Cancel Memorial Mode</string>
+    <string name="memorial_cooling_countdown">%1$d h %2$d m remaining</string>
+    <string name="memorial_cooling_countdown_unknown">Cooling in progress</string>
+    <string name="memorial_active_body">Memorial Mode is active. The vault is read-only for new entries, and Mirror is unavailable.</string>
+    <string name="memorial_active_no_reverse">Self-restore after cooling is not offered in this version. Contact support if you need help later.</string>
+    <string name="memorial_vault_readonly">Memorial Mode is on — new diary entries are paused.</string>
+    <string name="memorial_mirror_unavailable_title">Mirror unavailable</string>
+    <string name="memorial_mirror_unavailable">Mirror is paused while Memorial Mode is cooling or active.</string>
+    <string name="memorial_banner_cooling">Memorial Mode cooling — new diary writes and Mirror are paused. Cancel anytime in Settings.</string>
+    <string name="memorial_banner_active">Memorial Mode active — vault is read-only for new entries; Mirror is unavailable.</string>
+    <string name="paywall_plus_benefit4">Memorial Mode (Plus/Pro)</string>
+    <string name="paywall_pro_benefit4">Memorial Mode (Plus/Pro)</string>
 </resources>

@@ -49,7 +49,7 @@
     <string name="settings_data_import_result">นำเข้าเสร็จ: เพิ่ม %1$d ข้าม %2$d (ID ซ้ำ) ในไฟล์ %3$d</string>
     <string name="settings_data_import_media_note">ล้างเมตาดาต้าสื่อ %1$d รายการ (JSON ส่งออกเป็นข้อความเท่านั้น)</string>
     <string name="settings_data_import_error">นำเข้าไฟล์นี้ไม่ได้ ใช้ JSON ที่ส่งออกจาก Diary Vault</string>
-    <string name="settings_legacy_stub">ตัวเลือกอนุสรณ์และมรดกจะมาในเวอร์ชันถัดไป</string>
+    <string name="settings_legacy_stub">โหมดอนุสรณ์เปิดได้ในการตั้งค่าคลัง</string>
     <string name="settings_feedback">ส่งความคิดเห็น</string>
     <string name="settings_feedback_title">ส่งความคิดเห็น</string>
     <string name="settings_feedback_message">เขียนความคิดเห็นหรือคำถามของคุณ เราจะติดตามโดยเร็ว</string>
@@ -63,4 +63,37 @@
     <string name="settings_feedback_photos_hint">รูปภาพ %1$d / %2$d</string>
     <string name="settings_feedback_photos_max">แนบรูปได้สูงสุด 5 รูป</string>
     <string name="settings_feedback_photos_failed">เตรียมรูปไม่สำเร็จ กรุณาลองใหม่</string>
+
+    <string name="memorial_title">โหมดอนุสรณ์</string>
+    <string name="memorial_intro">โหมดอนุสรณ์เก็บคลังไว้เป็นบันทึกถาวร หลังเริ่มช่วงพักจะหยุดเขียนไดอารี่ใหม่ และกระจกจะใช้ไม่ได้</string>
+    <string name="memorial_status_none">ยังไม่เปิด</string>
+    <string name="memorial_status_cooling">ช่วงพัก</string>
+    <string name="memorial_status_active">เปิดใช้งาน</string>
+    <string name="memorial_need_phone">กรุณาเข้าสู่ระบบด้วยเบอร์โทรก่อนเปิดโหมดอนุสรณ์</string>
+    <string name="memorial_paywall_title">ต้องใช้ Author Plus หรือ Pro</string>
+    <string name="memorial_paywall_body">โหมดอนุสรณ์ใช้ได้เฉพาะ Author Plus／Pro แผนฟรีเปิดไม่ได้</string>
+    <string name="memorial_paywall_cta">ดูแผน</string>
+    <string name="memorial_continue">ดำเนินการต่อ</string>
+    <string name="memorial_consequences_title">จะเกิดอะไรขึ้น</string>
+    <string name="memorial_consequences_cooling">หลังยืนยันจะเข้าช่วงพัก 72 ชั่วโมง และยกเลิกได้ระหว่างช่วงพัก</string>
+    <string name="memorial_consequences_vault">หยุดเขียนไดอารี่ใหม่ทันทีที่เริ่มช่วงพัก รายการเดิมยังอ่านได้</string>
+    <string name="memorial_consequences_mirror">กระจกใช้ไม่ได้ระหว่างช่วงพักหรือเมื่อเปิดใช้งาน</string>
+    <string name="memorial_consequences_irreversible">หลังช่วงพักจบ โหมดอนุสรณ์จะคงเปิด เวอร์ชันนี้ยังไม่มีการคืนง่าย ๆ</string>
+    <string name="memorial_confirm_prompt">พิมพ์ MEMORIAL เพื่อยืนยัน แล้วตรวจด้วยรหัส SMS ที่ส่งไปยังเบอร์เข้าสู่ระบบ</string>
+    <string name="memorial_confirm_send_otp">ส่งรหัสยืนยัน</string>
+    <string name="memorial_otp_body">ใส่รหัส SMS ที่ส่งไปยังเบอร์ที่เข้าสู่ระบบ เพื่อเริ่มช่วงพัก</string>
+    <string name="memorial_otp_verify">ยืนยันและเปิดใช้</string>
+    <string name="memorial_cooling_body">โหมดอนุสรณ์อยู่ในช่วงพัก ยกเลิกตอนนี้เพื่อกลับมาเขียนและใช้กระจกได้</string>
+    <string name="memorial_cooling_cancel">ยกเลิกโหมดอนุสรณ์</string>
+    <string name="memorial_cooling_countdown">เหลือ %1$d ชม. %2$d นาที</string>
+    <string name="memorial_cooling_countdown_unknown">กำลังอยู่ในช่วงพัก</string>
+    <string name="memorial_active_body">โหมดอนุสรณ์เปิดอยู่ คลังหยุดเขียนใหม่ และกระจกใช้ไม่ได้</string>
+    <string name="memorial_active_no_reverse">หลังช่วงพัก เวอร์ชันนี้ยังไม่รองรับการคืนเอง หากต้องการความช่วยเหลือ ติดต่อฝ่ายสนับสนุนภายหลัง</string>
+    <string name="memorial_vault_readonly">โหมดอนุสรณ์เปิดอยู่ — หยุดเพิ่มไดอารี่ใหม่ชั่วคราว</string>
+    <string name="memorial_mirror_unavailable_title">กระจกใช้ไม่ได้</string>
+    <string name="memorial_mirror_unavailable">กระจกหยุดชั่วคราวขณะโหมดอนุสรณ์อยู่ในช่วงพักหรือเปิดใช้งาน</string>
+    <string name="memorial_banner_cooling">โหมดอนุสรณ์ช่วงพัก — หยุดเขียนไดอารี่ใหม่และกระจก ยกเลิกได้ในการตั้งค่า</string>
+    <string name="memorial_banner_active">โหมดอนุสรณ์เปิดอยู่ — คลังหยุดเขียนใหม่ กระจกใช้ไม่ได้</string>
+    <string name="paywall_plus_benefit4">โหมดอนุสรณ์ (Plus/Pro)</string>
+    <string name="paywall_pro_benefit4">โหมดอนุสรณ์ (Plus/Pro)</string>
 </resources>
