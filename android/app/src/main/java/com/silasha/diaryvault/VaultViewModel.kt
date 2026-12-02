@@ -473,11 +473,6 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         _mirrorError.value = null
     }
 
-    fun mirrorQuotaRemaining(): Int? {
-        val ctx = getApplication<Application>()
-        return MirrorUsageGuard.remaining(ctx, isAuthorPlusEntitled, isAuthorProEntitled)
-    }
-
     fun mirrorQuotaLimit(): Int =
         MirrorUsageGuard.effectiveLimit(isAuthorPlusEntitled, isAuthorProEntitled)
 

@@ -69,9 +69,6 @@
     <string name="mirror_error_network">镜子暂时无法回复，请稍后再试。</string>
     <string name="mirror_error_decoding">镜子收到异常回复。请再试一次。</string>
     <string name="mirror_error_dismiss">关闭</string>
-    <string name="mirror_quota_remaining_lifetime">镜子生涯剩余 %1$d／%2$d 次</string>
-    <string name="mirror_quota_remaining_daily">今日镜子剩余 %1$d／%2$d 次</string>
-    <string name="mirror_quota_unlimited">今日镜子不限次数</string>
     <string name="mirror_quota_exhausted_free">免费镜子已用完（生涯 %1$d 次）。请升级 Author Plus 继续。</string>
     <string name="mirror_quota_exhausted_plus">今日镜子已用完（%1$d）。可升级 Author Pro（16 次／日），或明天再试。</string>
     <string name="mirror_quota_exhausted_pro">今日镜子已用完（%1$d）。请明天再试。</string>

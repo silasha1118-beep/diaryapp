@@ -224,10 +224,6 @@
 "mirror.placeholder" = "Say what’s on your mind…";
 "mirror.send" = "Send";
 "mirror.thinking" = "Listening…";
-"mirror.quota.remaining" = "%d of %d Mirror requests left today";
-"mirror.quota.remaining.lifetime" = "%d of %d Mirror requests left (lifetime)";
-"mirror.quota.softReminder" = "%d of %d Mirror left today — Author Plus raises the daily limit";
-"mirror.quota.unlimited" = "Mirror is unlimited today";
 "mirror.quota.exhausted.free" = "Free Mirror use is finished (%d lifetime). Upgrade to Author Plus to continue.";
 "mirror.quota.exhausted.plus" = "Today’s Mirror use is finished (%d). Upgrade to Author Pro (16/day) for more Mirror, or try again tomorrow.";
 "mirror.quota.exhausted.pro" = "Today’s Mirror use is finished (%d). Try again tomorrow.";

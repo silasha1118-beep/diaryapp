@@ -69,9 +69,6 @@
     <string name="mirror_error_network">鏡子暫時無法回覆，請稍後再試。</string>
     <string name="mirror_error_decoding">鏡子收到異常回覆。請再試一次。</string>
     <string name="mirror_error_dismiss">關閉</string>
-    <string name="mirror_quota_remaining_lifetime">鏡子終身剩餘 %1$d／%2$d 次</string>
-    <string name="mirror_quota_remaining_daily">今日鏡子剩餘 %1$d／%2$d 次</string>
-    <string name="mirror_quota_unlimited">今日鏡子不限次數</string>
     <string name="mirror_quota_exhausted_free">免費鏡子已用完（終身 %1$d 次）。請升級 Author Plus 繼續。</string>
     <string name="mirror_quota_exhausted_plus">今日鏡子已用完（%1$d）。可升級 Author Pro（16 次／日），或明天再試。</string>
     <string name="mirror_quota_exhausted_pro">今日鏡子已用完（%1$d）。請明天再試。</string>

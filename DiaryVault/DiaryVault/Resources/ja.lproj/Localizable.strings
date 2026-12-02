@@ -224,10 +224,6 @@
 "mirror.placeholder" = "いまの気持ちを書いて…";
 "mirror.send" = "送信";
 "mirror.thinking" = "聞いています…";
-"mirror.quota.remaining" = "本日のミラー残り %d／%d 回";
-"mirror.quota.remaining.lifetime" = "ミラー生涯残り %d／%d 回";
-"mirror.quota.softReminder" = "本日のミラー残り %d／%d 回——Author Plus で1日の上限が上がります";
-"mirror.quota.unlimited" = "今日のミラーは回数制限なし";
 "mirror.quota.exhausted.free" = "無料ミラーを使い切りました（生涯 %d 回）。Author Plus にアップグレードしてください。";
 "mirror.quota.exhausted.plus" = "本日のミラーは使い切りました（%d）。Author Pro（16回／日）へ、または明日またお試しください。";
 "mirror.quota.exhausted.pro" = "本日のミラーは使い切りました（%d）。明日またお試しください。";

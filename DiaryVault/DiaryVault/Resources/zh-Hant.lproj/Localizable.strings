@@ -224,10 +224,6 @@
 "mirror.placeholder" = "說說此刻在想什麼…";
 "mirror.send" = "送出";
 "mirror.thinking" = "正在傾聽…";
-"mirror.quota.remaining" = "今日鏡子還剩 %d／%d 次";
-"mirror.quota.remaining.lifetime" = "鏡子終身還剩 %d／%d 次";
-"mirror.quota.softReminder" = "今日鏡子還剩 %d／%d 次——升級 Author Plus 可提高每日額度";
-"mirror.quota.unlimited" = "今日鏡子不限次數";
 "mirror.quota.exhausted.free" = "免費鏡子已使用完畢（終身 %d 次）。升級 Author Plus 即可繼續。";
 "mirror.quota.exhausted.plus" = "今日鏡子已使用完畢（%d）。可升級 Author Pro（每日 16 次）以取得更多鏡子，或明天再試。";
 "mirror.quota.exhausted.pro" = "今日鏡子已使用完畢（%d）。請明天再試。";

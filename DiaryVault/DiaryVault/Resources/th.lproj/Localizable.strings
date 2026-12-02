@@ -224,10 +224,6 @@
 "mirror.placeholder" = "เล่าสิ่งที่คิดอยู่…";
 "mirror.send" = "ส่ง";
 "mirror.thinking" = "กำลังฟัง…";
-"mirror.quota.remaining" = "กระจกวันนี้เหลือ %d จาก %d ครั้ง";
-"mirror.quota.remaining.lifetime" = "กระจกตลอดอายุบัญชียังเหลือ %d จาก %d ครั้ง";
-"mirror.quota.softReminder" = "กระจกวันนี้เหลือ %d จาก %d ครั้ง — Author Plus เพิ่มเพดานรายวัน";
-"mirror.quota.unlimited" = "วันนี้ใช้ Mirror ได้ไม่จำกัด";
 "mirror.quota.exhausted.free" = "กระจกฟรีใช้ครบแล้ว (%d ตลอดอายุบัญชี) อัปเกรด Author Plus เพื่อใช้ต่อ";
 "mirror.quota.exhausted.plus" = "กระจกวันนี้ใช้ครบแล้ว (%d) อัปเกรด Author Pro (16/วัน) หรือลองใหม่พรุ่งนี้";
 "mirror.quota.exhausted.pro" = "กระจกวันนี้ใช้ครบแล้ว (%d) ลองใหม่พรุ่งนี้";
