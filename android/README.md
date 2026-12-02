@@ -220,12 +220,26 @@ Client uses **Google Play Billing Library 8** (`billing-ktx:8.3.0`; Kotlin **2.2
 
 App **compiles and runs without** Console products — paywall shows「价格尚未加载／Plans could not be loaded」until SKUs exist. Free vault copy never claims device-only storage (signed-in Free includes cloud sync). Client uses Play **subscription replacement** when upgrading Plus → Pro or changing period (no release stub that skips payment).
 
-**Console empty state (2026-12-02):** Play Console → 訂閱 shows「你的應用程式尚未提供任何訂閱」+ CTA「上載新的 APK」. That means **no subscription products exist yet** — restore against Play will return none until both are true:
+**Console empty 訂閱 + HKD revenue (2026-12-02):** Play home shows **收益 HKD $38** while 訂閱 lists「你的應用程式尚未提供任何訂閱」+「上載新的 APK」. That usually means the charge was a **one-time (單次) product** or a leftover test SKU — **not** one of the six subscription IDs below.
 
-1. A **billing-capable signed AAB** (this client with `billing-ktx` 8) is uploaded to an internal/closed testing track.
-2. You create the **6 Plus/Pro subscription products + base plans** below (Play often unlocks the product form only after a Billing-library build is on a track).
+Restore now queries **SUBS + INAPP**. Known one-time defaults: `com.diaryvault.author.plus` / `com.diaryvault.author.pro`. Heuristic: any owned SKU containing `.author.plus` / `.author.pro` maps to Plus/Pro. Unmapped owned SKUs are shown in the paywall error detail after 恢復購買.
 
-Until then: Settings → 查看方案／恢復購買 opens the paywall UI; Restore queries Play but finds nothing; **DEBUG** builds can still **模擬 Plus／Pro** to exercise Memorial Mode + quotas.
+#### Silas — find the product ID that produced the HKD $38 (繁中 Console)
+
+1. Play Console → 應用程式 **日記金庫** (`com.silasha.diaryvault`).
+2. **獲利 / Monetize with Play** → **收益 / Revenue** → table **依產品劃分的收益** — note **產品名稱 / SKU ID** and whether type is **單次產品** vs **訂閱**.
+3. **獲利** → **商品** → **單次產品** (One-time products) — open each row; copy **產品 ID**.
+4. **訂單管理 / Order management** (or buyer Gmail 「Google Play 訂單」`GPA.…`) → open the HKD ~38 order → copy **產品 ID / SKU**.
+5. Optional export: **財務報告** → estimated sales CSV → columns `Product type` = `one-time product`, `SKU ID`.
+
+Paste that SKU into chat (or set `DIARY_IAP_PLUS_ONETIME_PRODUCT_ID` / `DIARY_IAP_PRO_ONETIME_PRODUCT_ID` in `android/local.properties`). Then 恢復購買 can map it.
+
+For **future** recurring plans, still need:
+
+1. A **billing-capable signed AAB** on an internal/closed testing track.
+2. The **6 Plus/Pro subscription products + base plans** below.
+
+Until SKUs map: Settings → 查看方案／恢復購買 opens the paywall; **DEBUG** can **模擬 Plus／Pro** for Memorial / quotas.
 
 ### What works in the app now
 

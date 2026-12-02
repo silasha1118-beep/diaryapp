@@ -36,8 +36,9 @@ import kotlin.coroutines.resume
  * Google Play Billing purchase / restore / entitlement for Author Plus and Author Pro.
  *
  * Compiles and runs without Play Console products — empty catalog surfaces a clear
- * "products unavailable" status. Real purchases need the six subscription SKUs +
- * license testers (see android/README.md).
+ * "products unavailable" status. Restore queries **both** [BillingClient.ProductType.SUBS]
+ * and [BillingClient.ProductType.INAPP] so one-time / leftover managed products (Play
+ * revenue with an empty 訂閱 list) still map to Author Plus / Pro.
  *
  * Entitlement rank: Author Pro > Author Plus > Free.
  * Snapshots tier into SharedPreferences for quota guards.
@@ -275,7 +276,13 @@ class SubscriptionStore(
                 return
             }
             refreshEntitlementFromPurchases()
-            _statusMessage.value = if (_isSubscribed.value) "restore.success" else "restore.none"
+            _statusMessage.value = if (_isSubscribed.value) {
+                "restore.success"
+            } else {
+                "restore.none"
+            }
+            // When Play returned owned INAPP/SUBS SKUs we do not recognize, lastErrorDetail
+            // already names them so the paywall can show Silas what to paste into BillingConfig.
         } catch (e: Exception) {
             _statusMessage.value = "restore.error"
             _lastErrorDetail.value = e.message
@@ -343,8 +350,8 @@ class SubscriptionStore(
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
         // PBL 8.1+: suspended (dispute/abuse hold) must not grant entitlement.
         if (purchase.isSuspended) return
-        val catalogHit = purchase.products.any { BillingConfig.isCatalogProduct(it) }
-        if (!catalogHit) return
+        val entitlementHit = purchase.products.any { BillingConfig.isEntitlementProduct(it) }
+        if (!entitlementHit) return
         if (!purchase.isAcknowledged) {
             val params = AcknowledgePurchaseParams.newBuilder()
                 .setPurchaseToken(purchase.purchaseToken)
@@ -374,18 +381,34 @@ class SubscriptionStore(
             return
         }
 
-        val params = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.SUBS)
-            .build()
-        val result = withContext(Dispatchers.IO) {
-            billingClient.queryPurchasesAsync(params)
+        // Subscriptions + one-time managed products. Play home can show 收益 with an empty
+        // 訂閱 list when the charge was INAPP — restore must query both.
+        val purchases = mutableListOf<Purchase>()
+        val seenProductIds = linkedSetOf<String>()
+        var queryFailed = false
+        for (productType in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
+            val params = QueryPurchasesParams.newBuilder()
+                .setProductType(productType)
+                .build()
+            val result = withContext(Dispatchers.IO) {
+                billingClient.queryPurchasesAsync(params)
+            }
+            if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                Log.w(
+                    TAG,
+                    "queryPurchases($productType) failed code=${result.billingResult.responseCode} " +
+                        result.billingResult.debugMessage,
+                )
+                queryFailed = true
+                continue
+            }
+            for (purchase in result.purchasesList) {
+                purchases += purchase
+                seenProductIds += purchase.products
+            }
         }
-        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-            Log.w(
-                TAG,
-                "queryPurchases failed code=${result.billingResult.responseCode} " +
-                    result.billingResult.debugMessage,
-            )
+
+        if (purchases.isEmpty() && queryFailed) {
             applyDebugOverrideOrKeepCache()
             return
         }
@@ -394,10 +417,13 @@ class SubscriptionStore(
         var bestTier: BillingConfig.Tier = BillingConfig.Tier.FREE
         var bestPeriod = -1
         var bestToken: String? = null
+        // Only subscription tokens are used for Play subscription replacement upgrades.
+        var bestSubsToken: String? = null
 
-        for (purchase in result.purchasesList) {
+        for (purchase in purchases) {
             if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) continue
             if (purchase.isSuspended) continue
+            val isSubsPurchase = purchase.products.any { BillingConfig.isCatalogProduct(it) }
             for (productId in purchase.products) {
                 val candidate = BillingConfig.tier(productId) ?: continue
                 val period = BillingConfig.periodRank(productId)
@@ -411,19 +437,33 @@ class SubscriptionStore(
                     bestProductId = productId
                     bestPeriod = period
                     bestToken = purchase.purchaseToken
+                    bestSubsToken = if (isSubsPurchase) purchase.purchaseToken else null
                 }
             }
             // Acknowledge any unacked while scanning.
             handlePurchase(purchase)
         }
 
-        activePurchaseToken = bestToken
+        activePurchaseToken = bestSubsToken
         applyEntitlement(
             productId = bestProductId,
             tier = bestTier,
             // Play Billing client does not expose expiry on Purchase without RTDN / Play Developer API.
+            // One-time (INAPP) entitlements are treated as lifetime until refunded.
             expirationMs = null,
         )
+
+        if (bestTier == BillingConfig.Tier.FREE && seenProductIds.isNotEmpty()) {
+            val unrecognized = seenProductIds.filterNot { BillingConfig.isEntitlementProduct(it) }
+            if (unrecognized.isNotEmpty()) {
+                _lastErrorDetail.value =
+                    "Play returned owned products that are not mapped to Author Plus/Pro yet: " +
+                        unrecognized.joinToString(", ") +
+                        ". Paste the SKU from Play Console → 獲利 → 商品 → 單次產品 / 訂單, " +
+                        "or set DIARY_IAP_PLUS_ONETIME_PRODUCT_ID / DIARY_IAP_PRO_ONETIME_PRODUCT_ID."
+                Log.w(TAG, _lastErrorDetail.value ?: "")
+            }
+        }
     }
 
     private fun applyEntitlement(

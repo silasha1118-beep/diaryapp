@@ -13,6 +13,14 @@ package com.silasha.diaryvault.billing
  * - `DIARY_IAP_PRO_QUARTERLY_PRODUCT_ID`
  * - `DIARY_IAP_PRO_YEARLY_PRODUCT_ID`
  *
+ * One-time (managed / non-consumable) — Play Console may show revenue with an empty
+ * 訂閱 list when the charge was a one-time product:
+ * - `DIARY_IAP_PLUS_ONETIME_PRODUCT_ID` (default `com.diaryvault.author.plus`)
+ * - `DIARY_IAP_PRO_ONETIME_PRODUCT_ID` (default `com.diaryvault.author.pro`)
+ *
+ * [tier] also accepts heuristic IDs containing `.author.plus` / `.author.pro` so
+ * leftover test SKUs still restore once Play returns them via queryPurchases(INAPP).
+ *
  * Entitlement rank: Author Pro > Author Plus > Free.
  * Vault / Mirror quotas live in UploadQuotaConfig / AIConfig.
  *
@@ -75,6 +83,10 @@ object BillingConfig {
     const val DEFAULT_PRO_QUARTERLY_PRODUCT_ID = "com.diaryvault.author.pro.quarterly"
     const val DEFAULT_PRO_YEARLY_PRODUCT_ID = "com.diaryvault.author.pro.yearly"
 
+    /** Lifetime / one-time managed products (Play ProductType.INAPP). */
+    const val DEFAULT_PLUS_ONETIME_PRODUCT_ID = "com.diaryvault.author.plus"
+    const val DEFAULT_PRO_ONETIME_PRODUCT_ID = "com.diaryvault.author.pro"
+
     /**
      * Recommended Play Console **base plan** IDs (one auto-renewing base plan per subscription).
      * Client accepts any base-plan offerToken; these IDs keep Console setup unambiguous.
@@ -112,6 +124,12 @@ object BillingConfig {
     val proYearlyProductId: String
         get() = env("DIARY_IAP_PRO_YEARLY_PRODUCT_ID") ?: DEFAULT_PRO_YEARLY_PRODUCT_ID
 
+    val plusOnetimeProductId: String
+        get() = env("DIARY_IAP_PLUS_ONETIME_PRODUCT_ID") ?: DEFAULT_PLUS_ONETIME_PRODUCT_ID
+
+    val proOnetimeProductId: String
+        get() = env("DIARY_IAP_PRO_ONETIME_PRODUCT_ID") ?: DEFAULT_PRO_ONETIME_PRODUCT_ID
+
     /** Legacy aliases. */
     val monthlyProductId: String get() = plusMonthlyProductId
     val yearlyProductId: String get() = plusYearlyProductId
@@ -122,19 +140,37 @@ object BillingConfig {
     val proProductIds: List<String>
         get() = listOf(proMonthlyProductId, proQuarterlyProductId, proYearlyProductId)
 
+    /** Subscription SKUs shown on the paywall / queried via ProductType.SUBS. */
     val productIds: List<String>
         get() = plusProductIds + proProductIds
+
+    /** One-time managed SKUs restored via ProductType.INAPP. */
+    val onetimeProductIds: List<String>
+        get() = listOf(plusOnetimeProductId, proOnetimeProductId)
+
+    /** All known SKUs (subs + one-time). */
+    val allKnownProductIds: List<String>
+        get() = productIds + onetimeProductIds
 
     const val PLAN_NAME = "Author Plus"
     const val HIGHER_PLAN_NAME = "Author Pro"
 
-    fun isPlusProduct(productId: String): Boolean = productId in plusProductIds
+    fun isPlusProduct(productId: String): Boolean =
+        productId in plusProductIds ||
+            productId == plusOnetimeProductId ||
+            productId.contains(".author.plus", ignoreCase = true)
 
-    fun isProProduct(productId: String): Boolean = productId in proProductIds
+    fun isProProduct(productId: String): Boolean =
+        productId in proProductIds ||
+            productId == proOnetimeProductId ||
+            productId.contains(".author.pro", ignoreCase = true)
 
     fun isCatalogProduct(productId: String): Boolean = productId in productIds
 
-    /** Prefer yearly > quarterly > monthly. */
+    /** True when this SKU should grant Plus/Pro (subscription or one-time). */
+    fun isEntitlementProduct(productId: String): Boolean = tier(productId) != null
+
+    /** Prefer yearly > quarterly > monthly; one-time / unknown period → -1. */
     fun periodRank(productId: String): Int = when {
         productId.endsWith(".yearly") -> Period.YEARLY.rank
         productId.endsWith(".quarterly") -> Period.QUARTERLY.rank
