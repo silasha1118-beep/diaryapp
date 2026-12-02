@@ -128,7 +128,7 @@
     <string name="lang_ja_full">日本語</string>
     <string name="lang_th_full">ไทย</string>
     <string name="auth_tagline">寫下今日，留給未來的自己</string>
-    <string name="auth_headline">登入，讓金庫真正屬於你。</string>
+    <string name="auth_headline">輸入手機號碼，繼續寫日記。</string>
     <string name="auth_body">使用手機號碼與短訊驗證碼登入。登入後文字日記會同步到帳號。</string>
     <string name="auth_phone_label">手機號碼</string>
     <string name="auth_phone_placeholder">手機號碼</string>

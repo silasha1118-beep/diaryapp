@@ -30,7 +30,7 @@
 "onboarding.enter" = "进入金库";
 
 /* Auth — phone SMS OTP (all regions) */
-"auth.headline" = "登录，让金库真正属于你。";
+"auth.headline" = "输入手机号码，继续写日记。";
 "auth.body" = "使用手机号码与短信验证码登录（主路径）。台／港／陆／马／新／泰／日皆可——只要能收 SMS。也可直接「通过 Apple 登录」。App 不存密码。本 MVP 尚无云端同步。";
 "auth.error" = "登录未完成，请再试一次。";
 "auth.phone.label" = "手机号码";

@@ -128,7 +128,7 @@
     <string name="lang_ja_full">日本語</string>
     <string name="lang_th_full">ไทย</string>
     <string name="auth_tagline">Write today for your future self</string>
-    <string name="auth_headline">Sign in to keep your vault yours.</string>
+    <string name="auth_headline">Enter your phone number to keep writing.</string>
     <string name="auth_body">Use your phone number and a one-time SMS code. Signed-in text diaries sync to your account.</string>
     <string name="auth_phone_label">Phone number</string>
     <string name="auth_phone_placeholder">Mobile number</string>

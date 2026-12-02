@@ -30,7 +30,7 @@
 "onboarding.enter" = "進入金庫";
 
 /* Auth — phone SMS OTP (all regions) */
-"auth.headline" = "登入，讓金庫真正屬於你。";
+"auth.headline" = "輸入手機號碼，繼續寫日記。";
 "auth.body" = "使用手機號碼與簡訊驗證碼登入（主路徑）。台／港／陸／馬／新／泰／日皆可——只要能收 SMS。也可直接「透過 Apple 登入」。App 不存密碼。本 MVP 尚無雲端同步。";
 "auth.error" = "登入未完成，請再試一次。";
 "auth.phone.label" = "手機號碼";

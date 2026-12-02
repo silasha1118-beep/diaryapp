@@ -30,7 +30,7 @@
 "onboarding.enter" = "Enter vault";
 
 /* Auth — phone SMS OTP (all regions) */
-"auth.headline" = "Sign in to keep your vault yours.";
+"auth.headline" = "Enter your phone number to keep writing.";
 "auth.body" = "Use your phone number and a one-time SMS code (primary). Works in Taiwan, Hong Kong, Mainland China, Malaysia, Singapore, Thailand, and Japan — any phone that can receive SMS. You can also Sign in with Apple below. No password is stored. Cloud sync is not in this MVP.";
 "auth.error" = "Sign in could not finish. Try again.";
 "auth.phone.label" = "Phone number";
