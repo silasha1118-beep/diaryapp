@@ -62,7 +62,7 @@
 		A1000000000000000000003A /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = P10000000000000000000005 /* FirebaseStorage */; };
 		A1000000000000000000003B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003B /* InfoPlist.strings */; };
 		A10000000000000000000045 /* AliyunSmsAuthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000045 /* AliyunSmsAuthProvider.swift */; };
-		A10000000000000000000047 /* FeedbackSubmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000047 /* FeedbackSubmitter.swift */; };
+		A10000000000000000000048 /* FeedbackSubmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000047 /* FeedbackSubmitter.swift */; };
 		A10000000000000000000046 /* RoutingSMSAuthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000046 /* RoutingSMSAuthProvider.swift */; };
 		A10000000000000000000047 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = P10000000000000000000006 /* FirebaseFunctions */; };
 /* End PBXBuildFile section */
@@ -470,7 +470,7 @@
 				A10000000000000000000024 /* SMSAuthProvider.swift in Sources */,
 				A10000000000000000000045 /* AliyunSmsAuthProvider.swift in Sources */,
 				A10000000000000000000046 /* RoutingSMSAuthProvider.swift in Sources */,
-				A10000000000000000000047 /* FeedbackSubmitter.swift in Sources */,
+				A10000000000000000000048 /* FeedbackSubmitter.swift in Sources */,
 				A10000000000000000000025 /* FirebaseAppDelegate.swift in Sources */,
 				A10000000000000000000029 /* AppleSignInCoordinator.swift in Sources */,
 				A1000000000000000000001E /* SubscriptionStore.swift in Sources */,
