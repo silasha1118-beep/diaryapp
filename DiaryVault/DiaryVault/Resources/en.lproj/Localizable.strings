@@ -35,7 +35,7 @@
 "auth.error" = "Sign in could not finish. Try again.";
 "auth.phone.label" = "Phone number";
 "auth.phone.region" = "Region";
-"auth.phone.placeholder" = "Mobile number (no country code)";
+"auth.phone.placeholder" = "Mobile number";
 "auth.phone.send" = "Send verification code";
 "auth.phone.resend" = "Resend code";
 "auth.phone.resend.cooldown" = "Resend code (%ds)";

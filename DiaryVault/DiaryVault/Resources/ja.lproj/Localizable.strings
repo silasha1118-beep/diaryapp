@@ -35,7 +35,7 @@
 "auth.error" = "サインインを完了できませんでした。もう一度お試しください。";
 "auth.phone.label" = "電話番号";
 "auth.phone.region" = "地域";
-"auth.phone.placeholder" = "携帯番号（国番号なし）";
+"auth.phone.placeholder" = "携帯番号";
 "auth.phone.send" = "確認コードを送信";
 "auth.phone.resend" = "コードを再送信";
 "auth.phone.resend.cooldown" = "再送信（%d秒）";
