@@ -394,3 +394,17 @@
 "paywall.pro.benefit4" = "メモリアルモード（Plus／Pro）";
 "memorial.banner.cooling" = "メモリアルモード クーリング中 — 新規日記とミラーは一時停止。設定から取消できます。";
 "memorial.banner.active" = "メモリアルモード有効 — 新規日記は停止、ミラーは利用不可。";
+"memorial.find.title" = "メモリアルを探す";
+"memorial.find.intro" = "電話番号でその人のメモリアル会話スペースを開けます。日記原文は見えず、共有のメモリアル会話のみです。";
+"memorial.find.phone.placeholder" = "電話番号";
+"memorial.find.submit" = "検索";
+"memorial.find.searching" = "検索中…";
+"memorial.find.notFound" = "この番号の有効なメモリアルは見つかりません。";
+"memorial.find.needSignIn" = "メモリアルを探すにはサインインしてください。";
+"memorial.find.error" = "検索できませんでした。もう一度お試しください。";
+"memorial.guest.title" = "メモリアル";
+"memorial.guest.intro" = "メモリアル会話スペースです。日記は非公開のまま — ここで思い出の存在と話してください。";
+"memorial.guest.loading" = "メモリアルを開いています…";
+"memorial.guest.thinking" = "聞いています…";
+"memorial.guest.send" = "送信";
+"memorial.guest.error" = "送信できませんでした。もう一度お試しください。";

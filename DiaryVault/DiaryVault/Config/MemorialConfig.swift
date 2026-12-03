@@ -22,6 +22,11 @@ enum MemorialConfig {
     static let cancelCallable = "cancelMemorialMode"
     static let finalizeCallable = "finalizeMemorialModeIfDue"
 
+    /// Guest memorial social space (asia-east1).
+    static let lookupCallable = "lookupMemorialByPhone"
+    static let openChatCallable = "openMemorialChat"
+    static let sendChatCallable = "sendMemorialChatMessage"
+
     /// Same region as Aliyun / feedback callables.
     static let functionsRegion = "asia-east1"
 

@@ -50,6 +50,13 @@ export {
   finalizeMemorialModeIfDue,
 } from "./memorialMode";
 
+// Memorial social space — guest phone lookup + server AI chat (no diary to clients).
+export {
+  lookupMemorialByPhone,
+  openMemorialChat,
+  sendMemorialChatMessage,
+} from "./memorialChat";
+
 admin.initializeApp();
 
 const CHINA_E164 = /^\+86(1\d{10})$/;

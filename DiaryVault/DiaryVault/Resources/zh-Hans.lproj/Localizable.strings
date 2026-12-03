@@ -394,3 +394,17 @@
 "paywall.pro.benefit4" = "纪念模式（Plus／Pro）";
 "memorial.banner.cooling" = "纪念模式冷静期——暂停写新日记与镜子。可随时在设置取消。";
 "memorial.banner.active" = "纪念模式已启用——金库暂停新日记；镜子不可用。";
+"memorial.find.title" = "寻找纪念";
+"memorial.find.intro" = "输入电话号码，进入该人的纪念对话空间。你不会看到对方的日记原文——只有合并后的纪念对话。";
+"memorial.find.phone.placeholder" = "电话号码";
+"memorial.find.submit" = "搜索";
+"memorial.find.searching" = "搜索中…";
+"memorial.find.notFound" = "找不到此号码的已启用纪念空间。";
+"memorial.find.needSignIn" = "请先登录，才能搜索纪念空间。";
+"memorial.find.error" = "暂时无法搜索，请稍后再试。";
+"memorial.guest.title" = "纪念空间";
+"memorial.guest.intro" = "这是纪念对话空间。日记原文保持私密——在此与对方的纪念存在对话。";
+"memorial.guest.loading" = "正在打开纪念空间…";
+"memorial.guest.thinking" = "正在聆听…";
+"memorial.guest.send" = "发送";
+"memorial.guest.error" = "发送失败，请再试一次。";
