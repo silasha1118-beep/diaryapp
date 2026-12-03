@@ -15,6 +15,7 @@
     <string name="settings_vault_restore_footer">削除した日記はボールトから隠れます。30日以内ならこの一覧から復元できます。</string>
     <string name="tab_vault">ボールト</string>
     <string name="tab_mirror">ミラー</string>
+    <string name="tab_memorial">メモリアル</string>
     <string name="tab_settings">設定</string>
     <string name="onboarding_welcome_headline">あなた自身の日記ボールト。</string>
     <string name="onboarding_welcome_body">あなただけが書く言葉を残しましょう。やさしいミラーが少しずつあなたの言葉を学び、問いかけて映し返します——何をすべきかは教えません。</string>
@@ -77,7 +78,7 @@
     <string name="memorial_consequences_title">どうなるか</string>
     <string name="memorial_consequences_cooling">確認後、72時間のクーリングが始まります。クーリング中は取消できます。</string>
     <string name="memorial_consequences_vault">クーリング開始と同時に新規日記は停止。既存の日記は読めます。</string>
-    <string name="memorial_consequences_mirror">クーリング中および有効中はミラーを使えません。</string>
+    <string name="memorial_consequences_mirror">クーリング中および有効中は、ボールトとミラーが1つのメモリアルページに統合されます。</string>
     <string name="memorial_consequences_irreversible">クーリング終了後は有効のまま。この版では簡単な復元はありません。</string>
     <string name="memorial_confirm_prompt">MEMORIAL と入力して確認し、ログイン中の電話へ送る SMS で検証します。</string>
     <string name="memorial_confirm_send_otp">確認コードを送信</string>
@@ -92,8 +93,12 @@
     <string name="memorial_vault_readonly">メモリアルモード中 — 新規日記は一時停止です。</string>
     <string name="memorial_mirror_unavailable_title">ミラー利用不可</string>
     <string name="memorial_mirror_unavailable">メモリアルモードのクーリング中または有効中はミラーを使えません。</string>
-    <string name="memorial_banner_cooling">メモリアルモード クーリング中 — 新規日記とミラーは一時停止。設定から取消できます。</string>
-    <string name="memorial_banner_active">メモリアルモード有効 — 新規日記は停止、ミラーは利用不可。</string>
+    <string name="memorial_banner_cooling">メモリアルモード クーリング中 — ボールトとミラーはメモリアルページに統合。取消でタブを復元できます。</string>
+    <string name="memorial_banner_active">メモリアルモード有効 — ボールトとミラーはメモリアルページのままです。</string>
+    <string name="memorial_author_title">メモリアル</string>
+    <string name="memorial_author_intro">ボールトとミラーはこのメモリアル空間に統合されています。ここで思い出の存在と話せます。クーリング中は取消すると通常のタブに戻ります。</string>
+    <string name="memorial_author_cooling_hint">クーリング中 — 取消するとボールトとミラーのタブが戻ります。</string>
+    <string name="memorial_author_active_hint">メモリアルモード有効 — ボールトとミラーはこの空間に統合されたままです。</string>
     <string name="memorial_find_title">メモリアルを探す</string>
     <string name="memorial_find_intro">電話番号でその人のメモリアル会話スペースを開けます。日記原文は見えず、共有のメモリアル会話のみです。</string>
     <string name="memorial_find_phone_placeholder">電話番号</string>

@@ -76,39 +76,72 @@ struct MainTabView: View {
     @EnvironmentObject private var memorial: MemorialModeStore
     @State private var tab = 0
 
+    private var memorialShell: Bool {
+        memorial.isCooling || memorial.isActive
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            // Brief post-login / in-session note when memorial is cooling or active.
-            if memorial.isCooling {
-                memorialBanner(localization.text("memorial.banner.cooling"))
-            } else if memorial.isActive {
-                memorialBanner(localization.text("memorial.banner.active"))
+            // Memorial shell embeds its own status strip — skip the legacy top banner.
+            if !memorialShell {
+                if memorial.isCooling {
+                    memorialBanner(localization.text("memorial.banner.cooling"))
+                } else if memorial.isActive {
+                    memorialBanner(localization.text("memorial.banner.active"))
+                }
             }
 
-            TabView(selection: $tab) {
-                DiaryListView()
-                    .tabItem {
-                        Label(localization.text("tab.vault"), systemImage: "book.closed.fill")
-                    }
-                    .tag(0)
+            Group {
+                if memorialShell {
+                    TabView(selection: $tab) {
+                        NavigationStack {
+                            AuthorMemorialView()
+                        }
+                        .tabItem {
+                            Label(localization.text("tab.memorial"), systemImage: "heart")
+                        }
+                        .tag(0)
 
-                MirrorChatView()
-                    .tabItem {
-                        Label(localization.text("tab.mirror"), systemImage: "circle.lefthalf.filled")
+                        SettingsView()
+                            .tabItem {
+                                Label(localization.text("tab.settings"), systemImage: "gearshape")
+                            }
+                            .tag(1)
                     }
-                    .tag(1)
+                } else {
+                    TabView(selection: $tab) {
+                        DiaryListView()
+                            .tabItem {
+                                Label(localization.text("tab.vault"), systemImage: "book.closed.fill")
+                            }
+                            .tag(0)
 
-                SettingsView()
-                    .tabItem {
-                        Label(localization.text("tab.settings"), systemImage: "gearshape")
+                        MirrorChatView()
+                            .tabItem {
+                                Label(localization.text("tab.mirror"), systemImage: "circle.lefthalf.filled")
+                            }
+                            .tag(1)
+
+                        SettingsView()
+                            .tabItem {
+                                Label(localization.text("tab.settings"), systemImage: "gearshape")
+                            }
+                            .tag(2)
                     }
-                    .tag(2)
+                }
             }
             .tint(VaultTheme.seal)
             // Keep tab bar reachable while phone/OTP number pad is up (pad would otherwise cover Mirror).
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .onChange(of: tab) { _, _ in
                 KeyboardDismiss.resign()
+            }
+            .onChange(of: memorialShell) { _, isMemorial in
+                if isMemorial {
+                    if tab > 1 { tab = 1 }
+                } else if tab > 2 {
+                    tab = 2
+                }
             }
         }
     }

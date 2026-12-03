@@ -11,6 +11,7 @@
     <string name="diary_swipe_hint">向左滑後點「刪除」</string>
     <string name="tab_vault">金庫</string>
     <string name="tab_mirror">鏡子</string>
+    <string name="tab_memorial">紀念</string>
     <string name="tab_settings">設定</string>
     <string name="onboarding_welcome_headline">屬於你自己的日記金庫。</string>
     <string name="onboarding_welcome_body">寫下只屬於你的文字。一面溫柔的鏡子會漸漸學會你的語氣——以反映與提問相伴，而不是教你該怎麼做。</string>
@@ -262,7 +263,7 @@
     <string name="memorial_consequences_title">會發生甚麼</string>
     <string name="memorial_consequences_cooling">確認後進入 72 小時冷靜期；冷靜期內可以取消。</string>
     <string name="memorial_consequences_vault">冷靜期一開始就停止寫新日記；現有日記仍可閱讀。</string>
-    <string name="memorial_consequences_mirror">冷靜期或正式啟用期間，鏡子不可用。</string>
+    <string name="memorial_consequences_mirror">冷靜期或正式啟用期間，金庫與鏡子會合併成單一紀念頁。</string>
     <string name="memorial_consequences_irreversible">冷靜期結束後紀念模式維持啟用；此版本沒有簡易還原。</string>
     <string name="memorial_confirm_prompt">請輸入 MEMORIAL 確認，然後以登入手機的短訊驗證碼核實。</string>
     <string name="memorial_confirm_send_otp">傳送驗證碼</string>
@@ -277,8 +278,12 @@
     <string name="memorial_vault_readonly">紀念模式已開啟——暫停新增日記。</string>
     <string name="memorial_mirror_unavailable_title">鏡子暫停</string>
     <string name="memorial_mirror_unavailable">紀念模式冷靜期或啟用期間，鏡子暫停使用。</string>
-    <string name="memorial_banner_cooling">紀念模式冷靜期——暫停寫新日記與鏡子。可隨時在設定取消。</string>
-    <string name="memorial_banner_active">紀念模式已啟用——金庫暫停新日記；鏡子不可用。</string>
+    <string name="memorial_banner_cooling">紀念模式冷靜期——金庫與鏡子合併為紀念頁。取消即可還原分頁。</string>
+    <string name="memorial_banner_active">紀念模式已啟用——金庫與鏡子維持合併為紀念頁。</string>
+    <string name="memorial_author_title">紀念空間</string>
+    <string name="memorial_author_intro">金庫與鏡子已合併為紀念空間。可在此與紀念存在對話；冷靜期內可取消，還原平時的金庫與鏡子分頁。</string>
+    <string name="memorial_author_cooling_hint">冷靜期中——取消後會還原金庫與鏡子分頁。</string>
+    <string name="memorial_author_active_hint">紀念模式已啟用——金庫與鏡子合併為此空間。</string>
     <string name="memorial_find_title">尋找紀念</string>
     <string name="memorial_find_intro">輸入電話號碼，進入該人的紀念對話空間。你不會看到對方的日記原文——只有合併後的紀念對話。</string>
     <string name="memorial_find_phone_placeholder">電話號碼</string>

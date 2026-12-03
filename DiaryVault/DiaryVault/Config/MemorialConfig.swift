@@ -6,7 +6,7 @@ import Foundation
 /// - A: author self-activate only (OTP + double confirm)
 /// - B: Plus / Pro only (Free → paywall)
 /// - C: 72-hour cooling; cancel/restore during cooling
-/// - D1: Mirror fully unavailable while cooling or active
+/// - Author cooling|active: Vault+Mirror tabs → single memorial page; cancel → restore
 enum MemorialConfig {
     /// Cooling window after activate confirm (matches Cloud Function `MEMORIAL_COOLING_MS`).
     static let coolingDuration: TimeInterval = 72 * 60 * 60
@@ -26,6 +26,10 @@ enum MemorialConfig {
     static let lookupCallable = "lookupMemorialByPhone"
     static let openChatCallable = "openMemorialChat"
     static let sendChatCallable = "sendMemorialChatMessage"
+
+    /// Author own memorial space (cooling|active) — dedicated __author__ thread.
+    static let openAuthorSpaceCallable = "openAuthorMemorialSpace"
+    static let sendAuthorMessageCallable = "sendAuthorMemorialMessage"
 
     /// Same region as Aliyun / feedback callables.
     static let functionsRegion = "asia-east1"

@@ -15,6 +15,7 @@
 /* Tabs */
 "tab.vault" = "金库";
 "tab.mirror" = "镜子";
+"tab.memorial" = "纪念";
 "tab.settings" = "设置";
 
 /* Onboarding */
@@ -374,7 +375,7 @@
 "memorial.consequences.title" = "会发生什么";
 "memorial.consequences.cooling" = "确认后进入 72 小时冷静期；冷静期内可以取消。";
 "memorial.consequences.vault" = "冷静期一开始就停止写新日记；现有日记仍可阅读。";
-"memorial.consequences.mirror" = "冷静期或正式启用期间，镜子不可用。";
+"memorial.consequences.mirror" = "冷静期或正式启用期间，金库与镜子会合并为单一纪念页。";
 "memorial.consequences.irreversible" = "冷静期结束后纪念模式保持启用；此版本没有简易还原。";
 "memorial.confirm.prompt" = "请输入 MEMORIAL 确认，然后用登录手机的短信验证码核实。";
 "memorial.confirm.sendOtp" = "发送验证码";
@@ -392,8 +393,12 @@
 "settings.legacy.stub" = "纪念模式可在金库设置中启用。";
 "paywall.plus.benefit4" = "纪念模式（Plus／Pro）";
 "paywall.pro.benefit4" = "纪念模式（Plus／Pro）";
-"memorial.banner.cooling" = "纪念模式冷静期——暂停写新日记与镜子。可随时在设置取消。";
-"memorial.banner.active" = "纪念模式已启用——金库暂停新日记；镜子不可用。";
+"memorial.banner.cooling" = "纪念模式冷静期——金库与镜子合并为纪念页。取消即可还原分页。";
+"memorial.banner.active" = "纪念模式已启用——金库与镜子维持合并为纪念页。";
+"memorial.author.title" = "纪念空间";
+"memorial.author.intro" = "金库与镜子已合并为纪念空间。可在此与纪念存在对话；冷静期内可取消，还原平时的金库与镜子分页。";
+"memorial.author.coolingHint" = "冷静期中——取消后会还原金库与镜子分页。";
+"memorial.author.activeHint" = "纪念模式已启用——金库与镜子合并为此空间。";
 "memorial.find.title" = "寻找纪念";
 "memorial.find.intro" = "输入电话号码，进入该人的纪念对话空间。你不会看到对方的日记原文——只有合并后的纪念对话。";
 "memorial.find.phone.placeholder" = "电话号码";

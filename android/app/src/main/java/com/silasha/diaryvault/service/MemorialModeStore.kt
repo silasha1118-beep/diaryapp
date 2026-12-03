@@ -30,10 +30,11 @@ data class MemorialState(
     val coolingEndsAtMs: Long? = null,
     val restoredAtMs: Long? = null,
 ) {
-    /** D1 + Vault: cooling and active block new diary writes and Mirror. */
+    /** Cooling|active: block new diary writes; tab shell swaps Vault+Mirror → memorial page. */
     val isWriteRestricted: Boolean
         get() = status == MemorialStatus.COOLING || status == MemorialStatus.ACTIVE
 
+    /** Legacy Mirror-tab gate; memorial shell replaces those tabs while restricted. */
     val isMirrorUnavailable: Boolean get() = isWriteRestricted
     val isCooling: Boolean get() = status == MemorialStatus.COOLING
     val isActive: Boolean get() = status == MemorialStatus.ACTIVE

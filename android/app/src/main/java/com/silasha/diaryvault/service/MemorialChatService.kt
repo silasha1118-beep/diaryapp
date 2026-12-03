@@ -65,6 +65,18 @@ object MemorialChatService {
         )
     }
 
+    /** Author own memorial page — uses openAuthorMemorialSpace (__author__ thread). */
+    suspend fun openAuthorSpace(): MemorialChatSession {
+        val data = call(MemorialConfig.OPEN_AUTHOR_SPACE_CALLABLE, emptyMap<String, Any>())
+        val authorUid = data["authorUid"] as? String
+            ?: throw MemorialChatException.NotFound
+        return MemorialChatSession(
+            authorUid = authorUid,
+            displayName = data["displayName"] as? String,
+            messages = parseMessages(data["messages"]),
+        )
+    }
+
     suspend fun sendMessage(authorUid: String, text: String): Pair<MemorialChatMessage, MemorialChatMessage> {
         val data = call(
             MemorialConfig.SEND_CHAT_CALLABLE,
@@ -73,6 +85,19 @@ object MemorialChatService {
                 "text" to text,
             ),
         )
+        return parseSendPair(data)
+    }
+
+    /** Author own memorial page send — sendAuthorMemorialMessage. */
+    suspend fun sendAuthorMessage(text: String): Pair<MemorialChatMessage, MemorialChatMessage> {
+        val data = call(
+            MemorialConfig.SEND_AUTHOR_MESSAGE_CALLABLE,
+            mapOf("text" to text),
+        )
+        return parseSendPair(data)
+    }
+
+    private fun parseSendPair(data: Map<*, *>): Pair<MemorialChatMessage, MemorialChatMessage> {
         val visitor = parseMessage(data["visitorMessage"])
             ?: throw MemorialChatException.Underlying("Missing visitor message")
         val memorial = parseMessage(data["memorialMessage"])

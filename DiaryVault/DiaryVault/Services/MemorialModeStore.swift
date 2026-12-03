@@ -21,12 +21,12 @@ final class MemorialModeStore: ObservableObject {
     @Published private(set) var isBusy: Bool = false
     @Published private(set) var lastError: String?
 
-    /// D1 + Vault write restriction: cooling and active both block new diary writes and Mirror.
+    /// Cooling|active: block new diary writes; tab shell swaps Vault+Mirror → memorial page.
     var isWriteRestricted: Bool {
         status == .cooling || status == .active
     }
 
-    /// D1: Mirror tab shows unavailable while cooling or active.
+    /// Legacy Mirror-tab gate; memorial shell replaces those tabs while restricted.
     var isMirrorUnavailable: Bool { isWriteRestricted }
 
     var isCooling: Bool { status == .cooling }

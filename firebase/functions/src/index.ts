@@ -51,10 +51,13 @@ export {
 } from "./memorialMode";
 
 // Memorial social space — guest phone lookup + server AI chat (no diary to clients).
+// Author own-space open/send uses dedicated __author__ thread (not guest self-open).
 export {
   lookupMemorialByPhone,
   openMemorialChat,
   sendMemorialChatMessage,
+  openAuthorMemorialSpace,
+  sendAuthorMemorialMessage,
 } from "./memorialChat";
 
 admin.initializeApp();

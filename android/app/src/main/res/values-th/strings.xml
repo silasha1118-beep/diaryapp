@@ -15,6 +15,7 @@
     <string name="settings_vault_restore_footer">รายการที่ลบจะถูกซ่อนจากห้องเก็บ กู้คืนได้จากรายการนี้ภายใน 30 วัน</string>
     <string name="tab_vault">ห้องเก็บ</string>
     <string name="tab_mirror">กระจก</string>
+    <string name="tab_memorial">อนุสรณ์</string>
     <string name="tab_settings">การตั้งค่า</string>
     <string name="onboarding_welcome_headline">ห้องเก็บไดอารีของตัวคุณเอง</string>
     <string name="onboarding_welcome_body">เขียนสิ่งที่คุณเท่านั้นจะเขียน กระจกที่อ่อนโยนจะค่อย ๆ เรียนรู้คำของคุณ — สะท้อนกลับด้วยคำถาม โดยไม่บอกว่าคุณควรทำอะไร</string>
@@ -77,7 +78,7 @@
     <string name="memorial_consequences_title">จะเกิดอะไรขึ้น</string>
     <string name="memorial_consequences_cooling">หลังยืนยันจะเข้าช่วงพัก 72 ชั่วโมง และยกเลิกได้ระหว่างช่วงพัก</string>
     <string name="memorial_consequences_vault">หยุดเขียนไดอารี่ใหม่ทันทีที่เริ่มช่วงพัก รายการเดิมยังอ่านได้</string>
-    <string name="memorial_consequences_mirror">กระจกใช้ไม่ได้ระหว่างช่วงพักหรือเมื่อเปิดใช้งาน</string>
+    <string name="memorial_consequences_mirror">ระหว่างช่วงพักหรือเมื่อเปิดใช้งาน ห้องเก็บกับกระจกจะรวมเป็นหน้าอนุสรณ์เดียว</string>
     <string name="memorial_consequences_irreversible">หลังช่วงพักจบ โหมดอนุสรณ์จะคงเปิด เวอร์ชันนี้ยังไม่มีการคืนง่าย ๆ</string>
     <string name="memorial_confirm_prompt">พิมพ์ MEMORIAL เพื่อยืนยัน แล้วตรวจด้วยรหัส SMS ที่ส่งไปยังเบอร์เข้าสู่ระบบ</string>
     <string name="memorial_confirm_send_otp">ส่งรหัสยืนยัน</string>
@@ -92,8 +93,12 @@
     <string name="memorial_vault_readonly">โหมดอนุสรณ์เปิดอยู่ — หยุดเพิ่มไดอารี่ใหม่ชั่วคราว</string>
     <string name="memorial_mirror_unavailable_title">กระจกใช้ไม่ได้</string>
     <string name="memorial_mirror_unavailable">กระจกหยุดชั่วคราวขณะโหมดอนุสรณ์อยู่ในช่วงพักหรือเปิดใช้งาน</string>
-    <string name="memorial_banner_cooling">โหมดอนุสรณ์ช่วงพัก — หยุดเขียนไดอารี่ใหม่และกระจก ยกเลิกได้ในการตั้งค่า</string>
-    <string name="memorial_banner_active">โหมดอนุสรณ์เปิดอยู่ — คลังหยุดเขียนใหม่ กระจกใช้ไม่ได้</string>
+    <string name="memorial_banner_cooling">โหมดอนุสรณ์ช่วงพัก — ห้องเก็บกับกระจกรวมเป็นหน้าอนุสรณ์ ยกเลิกเพื่อคืนแท็บ</string>
+    <string name="memorial_banner_active">โหมดอนุสรณ์เปิดอยู่ — ห้องเก็บกับกระจกยังรวมเป็นหน้าอนุสรณ์</string>
+    <string name="memorial_author_title">อนุสรณ์</string>
+    <string name="memorial_author_intro">ห้องเก็บกับกระจกรวมเป็นพื้นที่อนุสรณ์นี้แล้ว สนทนากับตัวตนที่ระลึกถึงที่นี่ ช่วงพักสามารถยกเลิกเพื่อคืนแท็บปกติ</string>
+    <string name="memorial_author_cooling_hint">ช่วงพัก — ยกเลิกเพื่อคืนแท็บห้องเก็บและกระจก</string>
+    <string name="memorial_author_active_hint">โหมดอนุสรณ์เปิดอยู่ — ห้องเก็บกับกระจกรวมที่นี่</string>
     <string name="memorial_find_title">ค้นหาอนุสรณ์</string>
     <string name="memorial_find_intro">ใส่เบอร์โทรเพื่อเข้าสู่พื้นที่สนทนาอนุสรณ์ของบุคคลนั้น คุณจะไม่เห็นไดอารี่ต้นฉบับ — มีเพียงบทสนทนาอนุสรณ์ที่รวมกัน</string>
     <string name="memorial_find_phone_placeholder">เบอร์โทรศัพท์</string>

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +46,7 @@ import com.silasha.diaryvault.service.MemorialStatus
 import com.silasha.diaryvault.ui.auth.PhoneOTPLoginScreen
 import com.silasha.diaryvault.ui.components.localizedString
 import com.silasha.diaryvault.ui.diary.DiaryNavHost
+import com.silasha.diaryvault.ui.memorial.AuthorMemorialScreen
 import com.silasha.diaryvault.ui.mirror.MirrorTabScreen
 import com.silasha.diaryvault.ui.onboarding.OnboardingScreen
 import com.silasha.diaryvault.ui.settings.SettingsNavHost
@@ -79,11 +81,23 @@ private fun MainTabs(viewModel: VaultViewModel) {
     // Once Mirror has been opened, keep it composed (iOS TabView parity) so draft /
     // list scroll survive leaving the tab. Message text also persists via MirrorChatStore.
     var mirrorOpened by rememberSaveable { mutableStateOf(false) }
-    val mirrorSelected = tab == 1
-    val keepMirrorComposed = mirrorOpened || mirrorSelected
     val memorial by viewModel.memorialState.collectAsState()
+    val memorialShell = memorial.status == MemorialStatus.COOLING ||
+        memorial.status == MemorialStatus.ACTIVE
+    // Memorial shell: 0 = Memorial page, 1 = Settings.
+    // Normal shell: 0 = Vault, 1 = Mirror, 2 = Settings.
+    val mirrorSelected = !memorialShell && tab == 1
+    val keepMirrorComposed = !memorialShell && (mirrorOpened || mirrorSelected)
     LaunchedEffect(mirrorSelected) {
         if (mirrorSelected) mirrorOpened = true
+    }
+    LaunchedEffect(memorialShell) {
+        // Clamp selection when swapping between 2-tab memorial and 3-tab normal shells.
+        if (memorialShell) {
+            if (tab > 1) tab = 1
+        } else if (tab > 2) {
+            tab = 2
+        }
     }
     // Hide tab bar while IME is open so nested imePadding (Mirror composer, etc.)
     // is not stacked on top of NavigationBar height (large empty gap above keyboard).
@@ -99,27 +113,44 @@ private fun MainTabs(viewModel: VaultViewModel) {
                 if (!imeVisible) {
                     // NavigationBarDefaults.windowInsets pads above system nav buttons.
                     NavigationBar(containerColor = VaultColors.paper.copy(alpha = 0.94f)) {
-                        NavigationBarItem(
-                            selected = tab == 0,
-                            onClick = { tab = 0 },
-                            icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
-                            label = { Text(localizedString(R.string.tab_vault)) },
-                            colors = navColors(),
-                        )
-                        NavigationBarItem(
-                            selected = tab == 1,
-                            onClick = { tab = 1 },
-                            icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                            label = { Text(localizedString(R.string.tab_mirror)) },
-                            colors = navColors(),
-                        )
-                        NavigationBarItem(
-                            selected = tab == 2,
-                            onClick = { tab = 2 },
-                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                            label = { Text(localizedString(R.string.tab_settings)) },
-                            colors = navColors(),
-                        )
+                        if (memorialShell) {
+                            NavigationBarItem(
+                                selected = tab == 0,
+                                onClick = { tab = 0 },
+                                icon = { Icon(Icons.Default.FavoriteBorder, contentDescription = null) },
+                                label = { Text(localizedString(R.string.tab_memorial)) },
+                                colors = navColors(),
+                            )
+                            NavigationBarItem(
+                                selected = tab == 1,
+                                onClick = { tab = 1 },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text(localizedString(R.string.tab_settings)) },
+                                colors = navColors(),
+                            )
+                        } else {
+                            NavigationBarItem(
+                                selected = tab == 0,
+                                onClick = { tab = 0 },
+                                icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
+                                label = { Text(localizedString(R.string.tab_vault)) },
+                                colors = navColors(),
+                            )
+                            NavigationBarItem(
+                                selected = tab == 1,
+                                onClick = { tab = 1 },
+                                icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
+                                label = { Text(localizedString(R.string.tab_mirror)) },
+                                colors = navColors(),
+                            )
+                            NavigationBarItem(
+                                selected = tab == 2,
+                                onClick = { tab = 2 },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text(localizedString(R.string.tab_settings)) },
+                                colors = navColors(),
+                            )
+                        }
                     }
                 }
             },
@@ -127,22 +158,21 @@ private fun MainTabs(viewModel: VaultViewModel) {
             // Banner sits above child tabs that own their own statusBarsPadding. When the
             // banner is visible it claims the status-bar inset; only the tab Box consumes
             // that inset so Vault / Mirror / Settings top chrome is not double-padded.
-            val showMemorialBanner = memorial.status == MemorialStatus.COOLING ||
-                memorial.status == MemorialStatus.ACTIVE
+            // Memorial shell embeds its own status strip — skip the legacy top banner.
+            val showMemorialBanner = !memorialShell &&
+                (memorial.status == MemorialStatus.COOLING ||
+                    memorial.status == MemorialStatus.ACTIVE)
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(padding),
             ) {
-                // Brief in-session note when memorial is cooling or active.
-                when (memorial.status) {
-                    MemorialStatus.COOLING -> MemorialStatusBanner(
-                        localizedString(R.string.memorial_banner_cooling),
-                    )
-                    MemorialStatus.ACTIVE -> MemorialStatusBanner(
-                        localizedString(R.string.memorial_banner_active),
-                    )
-                    MemorialStatus.NONE -> Unit
+                when {
+                    showMemorialBanner && memorial.status == MemorialStatus.COOLING ->
+                        MemorialStatusBanner(localizedString(R.string.memorial_banner_cooling))
+                    showMemorialBanner && memorial.status == MemorialStatus.ACTIVE ->
+                        MemorialStatusBanner(localizedString(R.string.memorial_banner_active))
+                    else -> Unit
                 }
                 Box(
                     Modifier
@@ -168,9 +198,16 @@ private fun MainTabs(viewModel: VaultViewModel) {
                             MirrorTabScreen(viewModel, Modifier.fillMaxSize())
                         }
                     }
-                    when (tab) {
-                        0 -> DiaryNavHost(viewModel, Modifier.fillMaxSize())
-                        2 -> SettingsNavHost(viewModel, Modifier.fillMaxSize())
+                    if (memorialShell) {
+                        when (tab) {
+                            0 -> AuthorMemorialScreen(viewModel, Modifier.fillMaxSize())
+                            1 -> SettingsNavHost(viewModel, Modifier.fillMaxSize())
+                        }
+                    } else {
+                        when (tab) {
+                            0 -> DiaryNavHost(viewModel, Modifier.fillMaxSize())
+                            2 -> SettingsNavHost(viewModel, Modifier.fillMaxSize())
+                        }
                     }
                 }
             }
