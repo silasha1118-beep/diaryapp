@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings「尋找紀念」— phone search → open guest memorial chat when active.
+/// Settings「尋找紀念」— phone search → open guest memorial chat when cooling or active.
 struct FindMemorialView: View {
     @EnvironmentObject private var localization: LocalizationManager
     @EnvironmentObject private var account: AccountSession

@@ -99,7 +99,7 @@
     <string name="memorial_find_phone_placeholder">เบอร์โทรศัพท์</string>
     <string name="memorial_find_submit">ค้นหา</string>
     <string name="memorial_find_searching">กำลังค้นหา…</string>
-    <string name="memorial_find_not_found">ไม่พบอนุสรณ์ที่เปิดใช้งานสำหรับเบอร์นี้</string>
+    <string name="memorial_find_not_found">ไม่พบอนุสรณ์สำหรับเบอร์นี้</string>
     <string name="memorial_find_need_sign_in">กรุณาเข้าสู่ระบบก่อนค้นหาอนุสรณ์</string>
     <string name="memorial_find_error">ค้นหาไม่ได้ในตอนนี้ ลองอีกครั้ง</string>
     <string name="memorial_guest_title">อนุสรณ์</string>

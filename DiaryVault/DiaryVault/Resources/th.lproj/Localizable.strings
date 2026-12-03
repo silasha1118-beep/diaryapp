@@ -399,7 +399,7 @@
 "memorial.find.phone.placeholder" = "เบอร์โทรศัพท์";
 "memorial.find.submit" = "ค้นหา";
 "memorial.find.searching" = "กำลังค้นหา…";
-"memorial.find.notFound" = "ไม่พบอนุสรณ์ที่เปิดใช้งานสำหรับเบอร์นี้";
+"memorial.find.notFound" = "ไม่พบอนุสรณ์สำหรับเบอร์นี้";
 "memorial.find.needSignIn" = "กรุณาเข้าสู่ระบบก่อนค้นหาอนุสรณ์";
 "memorial.find.error" = "ค้นหาไม่ได้ในตอนนี้ ลองอีกครั้ง";
 "memorial.guest.title" = "อนุสรณ์";

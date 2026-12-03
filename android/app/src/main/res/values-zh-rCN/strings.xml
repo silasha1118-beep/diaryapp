@@ -284,7 +284,7 @@
     <string name="memorial_find_phone_placeholder">电话号码</string>
     <string name="memorial_find_submit">搜索</string>
     <string name="memorial_find_searching">搜索中…</string>
-    <string name="memorial_find_not_found">找不到此号码的已启用纪念空间。</string>
+    <string name="memorial_find_not_found">找不到此号码的纪念空间。</string>
     <string name="memorial_find_need_sign_in">请先登录，才能搜索纪念空间。</string>
     <string name="memorial_find_error">暂时无法搜索，请稍后再试。</string>
     <string name="memorial_guest_title">纪念空间</string>

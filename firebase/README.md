@@ -110,7 +110,10 @@ Response includes `fromWasOrphan`, `orphanDisposition`, `movedEntries`, `skipped
 
 Callables (`asia-east1`): `lookupMemorialByPhone`, `openMemorialChat`, `sendMemorialChatMessage`.
 
+Guest phone lookup succeeds when the author’s `memorialStatus` is **`cooling` or `active`**. Cancel (`none`) clears `memorialPhoneIndex/{digits}` and lookup fails. Auth `phoneIndex` is unrelated and stays for login.
+
 ```
+memorialPhoneIndex/{digits}                               // guest discovery map (Admin write; cleared on cancel)
 memorialSpaces/{authorUid}/threads/{visitorUid}           // thread meta (Admin write)
 memorialSpaces/{authorUid}/threads/{visitorUid}/messages/{id}  // visitor|memorial turns
 memorialSpaces/{authorUid}/memory/main                    // distilled visitor memory (Admin only)

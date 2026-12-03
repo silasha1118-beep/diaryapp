@@ -400,7 +400,7 @@
 "memorial.find.phone.placeholder" = "Phone number";
 "memorial.find.submit" = "Search";
 "memorial.find.searching" = "Searching…";
-"memorial.find.notFound" = "No active memorial found for this number.";
+"memorial.find.notFound" = "No memorial found for this number.";
 "memorial.find.needSignIn" = "Sign in to search for a memorial.";
 "memorial.find.error" = "Could not search right now. Try again.";
 "memorial.guest.title" = "Memorial";

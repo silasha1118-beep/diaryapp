@@ -11,6 +11,8 @@ data class MemorialLookupResult(
     val authorUid: String,
     val displayName: String?,
     val phoneMasked: String?,
+    /** Server memorialStatus: cooling | active when discoverable. */
+    val memorialStatus: String? = null,
 )
 
 data class MemorialChatMessage(
@@ -47,6 +49,7 @@ object MemorialChatService {
             authorUid = authorUid,
             displayName = data["displayName"] as? String,
             phoneMasked = data["phoneMasked"] as? String,
+            memorialStatus = data["memorialStatus"] as? String,
         )
     }
 

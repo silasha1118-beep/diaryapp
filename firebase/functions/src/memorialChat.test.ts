@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { buildMemorialSystemPrompt } from "./memorialChat";
+import {
+  buildMemorialSystemPrompt,
+  isDiscoverableMemorialStatus,
+} from "./memorialChat";
 
 function testPromptKeepsDiaryPrivateAndMemorialVoice() {
   const prompt = buildMemorialSystemPrompt({
@@ -15,5 +18,12 @@ function testPromptKeepsDiaryPrivateAndMemorialVoice() {
   assert.doesNotMatch(prompt, /living-author Mirror companion for guests/i);
 }
 
+function testDiscoverableStatusesIncludeCoolingAndActive() {
+  assert.equal(isDiscoverableMemorialStatus("cooling"), true);
+  assert.equal(isDiscoverableMemorialStatus("active"), true);
+  assert.equal(isDiscoverableMemorialStatus("none"), false);
+}
+
 testPromptKeepsDiaryPrivateAndMemorialVoice();
+testDiscoverableStatusesIncludeCoolingAndActive();
 console.log("memorialChat.test.ts: ok");

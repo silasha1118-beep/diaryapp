@@ -19,6 +19,8 @@ struct MemorialLookupResult: Equatable {
     let authorUid: String
     let displayName: String?
     let phoneMasked: String?
+    /// Server memorialStatus: cooling | active when discoverable.
+    let memorialStatus: String?
 }
 
 struct MemorialChatSession: Equatable {
@@ -37,7 +39,8 @@ enum MemorialChatService {
         return MemorialLookupResult(
             authorUid: authorUid,
             displayName: data["displayName"] as? String,
-            phoneMasked: data["phoneMasked"] as? String
+            phoneMasked: data["phoneMasked"] as? String,
+            memorialStatus: data["memorialStatus"] as? String
         )
     }
 
