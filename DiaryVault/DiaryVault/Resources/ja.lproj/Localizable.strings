@@ -259,6 +259,12 @@
 "settings.account.link.phone.success" = "電話をこのアカウントに連携しました。";
 "settings.account.link.phone.alreadyInUse" = "この電話番号は別のアカウントに既に紐づいており、上書きできません。";
 "settings.account.link.phone.alreadyLinked" = "このアカウントには既に電話が連携されています。";
+"settings.account.change.phone.title" = "電話番号を変更";
+"settings.account.change.phone.banner" = "新しい番号を入力してください。SMS コードを送り、同じアカウントの電話を更新します。";
+"settings.account.change.phone.current" = "現在：%@";
+"settings.account.change.phone.send" = "確認コードを送信";
+"settings.account.change.phone.action" = "確認して電話を更新";
+"settings.account.change.phone.success" = "このアカウントの電話番号を更新しました。";
 "settings.account.link.apple.title" = "Apple を連携";
 "settings.account.link.apple.banner" = "現在電話でサインインしています。Apple を連携すると、どちらでも同じボールトを開けます。";
 "settings.account.link.apple.success" = "Apple をこのアカウントに連携しました。";

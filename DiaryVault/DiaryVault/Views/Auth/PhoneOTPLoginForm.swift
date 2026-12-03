@@ -10,10 +10,11 @@ struct PhoneOTPLoginForm: View {
         case settings
     }
 
-    /// Sign-in creates a session; link attaches phone to the current Firebase UID.
+    /// Sign-in creates a session; link attaches phone; change replaces phone on the same UID.
     enum Mode {
         case signIn
         case link
+        case change
     }
 
     @EnvironmentObject private var localization: LocalizationManager
@@ -49,12 +50,24 @@ struct PhoneOTPLoginForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: chrome == .gate ? 20 : 10) {
-            // Settings link section already shows title/banner — avoid duplicating login-looking chrome.
-            if mode == .link && chrome != .settings {
-                Text(localization.text("settings.account.link.phone.title"))
+            // Settings link/change section already shows title/banner — avoid duplicating login chrome.
+            if (mode == .link || mode == .change) && chrome != .settings {
+                Text(
+                    localization.text(
+                        mode == .change
+                            ? "settings.account.change.phone.title"
+                            : "settings.account.link.phone.title"
+                    )
+                )
                     .font(.system(size: chrome == .gate ? 15 : 14, weight: .semibold))
                     .foregroundStyle(VaultTheme.ink)
-                Text(localization.text("settings.account.link.phone.note"))
+                Text(
+                    localization.text(
+                        mode == .change
+                            ? "settings.account.change.phone.banner"
+                            : "settings.account.link.phone.note"
+                    )
+                )
                     .font(.system(size: 12))
                     .foregroundStyle(VaultTheme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -191,7 +204,9 @@ struct PhoneOTPLoginForm: View {
                     Text(
                         mode == .link
                             ? localization.text("settings.account.link.phone.action")
-                            : localization.text("auth.otp.verify")
+                            : mode == .change
+                                ? localization.text("settings.account.change.phone.action")
+                                : localization.text("auth.otp.verify")
                     )
                         .font(.system(size: 16, weight: .semibold))
                 }
@@ -246,16 +261,19 @@ struct PhoneOTPLoginForm: View {
 
     private var sendOrResendLabel: String {
         if session == nil {
-            return localization.text(
-                mode == .link
-                    ? "settings.account.link.phone.send"
-                    : "auth.phone.send"
-            )
+            switch mode {
+            case .link:
+                return localization.text("settings.account.link.phone.send")
+            case .change:
+                return localization.text("settings.account.change.phone.send")
+            case .signIn:
+                return localization.text("auth.phone.send")
+            }
         }
         if resendSecondsRemaining > 0 {
             return String(
                 format: localization.text(
-                    mode == .link
+                    (mode == .link || mode == .change)
                         ? "settings.account.link.phone.resend.cooldown"
                         : "auth.phone.resend.cooldown"
                 ),
@@ -263,7 +281,7 @@ struct PhoneOTPLoginForm: View {
             )
         }
         return localization.text(
-            mode == .link
+            (mode == .link || mode == .change)
                 ? "settings.account.link.phone.resend"
                 : "auth.phone.resend"
         )
@@ -329,6 +347,12 @@ struct PhoneOTPLoginForm: View {
                     displayName: appState.displayName.isEmpty ? nil : appState.displayName
                 )
                 infoMessage = localization.text("settings.account.link.phone.success")
+            case .change:
+                _ = try await sms().changePhone(code: otpCode, session: session)
+                await account.refreshAfterProviderLink(
+                    displayName: appState.displayName.isEmpty ? nil : appState.displayName
+                )
+                infoMessage = localization.text("settings.account.change.phone.success")
             }
             nationalNumber = ""
             otpCode = ""

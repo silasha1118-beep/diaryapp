@@ -30,7 +30,11 @@ import {
 } from "./aliyunSms";
 import { createOtpSession, generateOtpCode, verifyOtpSession } from "./otpStore";
 import { FUNCTIONS_REGION } from "./globalOptions";
-import { canonicalizeE164, resolveAuthUserForPhone } from "./phoneIdentity";
+import {
+  canonicalizeE164,
+  rebindPhoneToCurrentUid,
+  resolveAuthUserForPhone,
+} from "./phoneIdentity";
 
 // Operator Vault admin (password → custom token). Re-exported for deploy.
 // globalOptions is imported first above AND inside adminVault so region sticks.
@@ -172,6 +176,63 @@ export const verifyAliyunSmsOtp = onCall(
 
     return {
       customToken,
+      uid,
+      phoneE164,
+      stub: outcome.stub,
+    };
+  },
+);
+
+/**
+ * After Settings link / change-phone OTP for +86: verify session and attach the
+ * number to `request.auth.uid` (Admin SDK). Does **not** mint a custom token —
+ * avoids swapping the signed-in vault UID. Conflicts fail with already-exists.
+ *
+ * Response: `{ uid, phoneE164, stub? }`
+ */
+export const bindAliyunPhoneToCurrentUser = onCall(
+  {
+    region: FUNCTIONS_REGION,
+    enforceAppCheck: false,
+    secrets: [...aliyunSmsSecrets],
+  },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) {
+      throw new HttpsError("unauthenticated", "Sign in before linking or changing phone");
+    }
+
+    const sessionId =
+      typeof request.data?.sessionId === "string" ? request.data.sessionId.trim() : "";
+    const code = typeof request.data?.code === "string" ? request.data.code.trim() : "";
+    if (!sessionId || !/^\d{4,8}$/.test(code)) {
+      throw new HttpsError("invalid-argument", "sessionId and numeric code are required");
+    }
+
+    const outcome = await verifyOtpSession(sessionId, code);
+    if (!outcome.ok) {
+      switch (outcome.reason) {
+        case "invalid":
+          throw new HttpsError("invalid-argument", "Invalid verification code");
+        case "expired":
+        case "consumed":
+        case "not_found":
+          throw new HttpsError(
+            "failed-precondition",
+            "Verification session expired. Request a new code.",
+          );
+        case "rate_limited":
+          throw new HttpsError("resource-exhausted", "Too many attempts; try again later");
+        default:
+          throw new HttpsError("internal", "Verification failed");
+      }
+    }
+
+    // Ensure the verified number is still a mainland +86 mobile (send already gated).
+    assertChinaMobile(outcome.phoneE164);
+
+    const { phoneE164 } = await rebindPhoneToCurrentUid(uid, outcome.phoneE164);
+    return {
       uid,
       phoneE164,
       stub: outcome.stub,

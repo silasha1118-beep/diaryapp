@@ -118,4 +118,27 @@
     <string name="paywall_pro_benefit4">โหมดอนุสรณ์ (Plus/Pro)</string>
     <string name="settings_billing_active_pro">Author Pro</string>
     <string name="settings_billing_period_none">—</string>
+    <string name="auth_phone_sent">ส่งรหัสแล้ว ตรวจสอบข้อความของคุณ</string>
+    <string name="settings_account_linked_phone">เชื่อมโทรศัพท์แล้ว</string>
+    <string name="settings_account_linked_yes">ใช่</string>
+    <string name="settings_account_linked_no">ไม่</string>
+    <string name="settings_section_link_phone">เชื่อมโทรศัพท์</string>
+    <string name="settings_link_phone_banner">ลิงก์เบอร์โทรเพื่อเปิดห้องเก็บเดียวกันด้วยรหัส SMS บนอุปกรณ์ใดก็ได้</string>
+    <string name="settings_link_phone_send">ส่งรหัสยืนยันสำหรับเชื่อมบัญชี</string>
+    <string name="settings_link_phone_resend">ส่งรหัสเชื่อมบัญชีอีกครั้ง</string>
+    <string name="settings_link_phone_resend_cooldown">ส่งรหัสเชื่อมบัญชีอีกครั้ง (%1$d วินาที)</string>
+    <string name="settings_link_phone_action">ยืนยันและเชื่อมโทรศัพท์</string>
+    <string name="settings_link_phone_note">เราจะยืนยันเบอร์และเก็บไว้ในบัญชีเดียวกัน</string>
+    <string name="settings_link_phone_success">เชื่อมโทรศัพท์กับบัญชีนี้แล้ว</string>
+    <string name="settings_link_phone_already_in_use">เบอร์นี้ผูกกับบัญชีอื่นแล้ว เขียนทับโดยตรงไม่ได้</string>
+    <string name="settings_link_phone_already_linked">บัญชีนี้เชื่อมโทรศัพท์อยู่แล้ว</string>
+    <string name="settings_link_phone_need_signed_in">กรุณาเข้าสู่ระบบก่อนเชื่อมหรือเปลี่ยนเบอร์โทร</string>
+    <string name="settings_link_phone_merge_guidance">ถ้าต้องการรวมข้อมูลทั้งสองฝั่ง ให้เลือกว่าจะเก็บบัญชีไหนเป็นหลัก แล้วส่งออก/นำเข้าไดอารี่เอง แอปจะไม่เขียนทับบัญชีอื่นเงียบๆ</string>
+    <string name="settings_change_phone_title">เปลี่ยนเบอร์โทร</string>
+    <string name="settings_change_phone_banner">ใส่เบอร์ใหม่ เราจะส่งรหัส SMS แล้วอัปเดตเบอร์บนบัญชีเดียวกัน</string>
+    <string name="settings_change_phone_current">ปัจจุบัน: %1$s</string>
+    <string name="settings_change_phone_send">ส่งรหัสยืนยัน</string>
+    <string name="settings_change_phone_action">ยืนยันและอัปเดตเบอร์</string>
+    <string name="settings_change_phone_success">อัปเดตเบอร์โทรของบัญชีนี้แล้ว</string>
+    <string name="settings_change_phone_unlinked">ยังไม่เชื่อม</string>
 </resources>

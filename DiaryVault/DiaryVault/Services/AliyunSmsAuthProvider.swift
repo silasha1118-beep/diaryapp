@@ -131,13 +131,60 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
     }
 
     /// Custom-token verify signs in as the phone user and would swap UID — not safe for Settings link.
+    /// Real Aliyun sessions call `bindAliyunPhoneToCurrentUser` so the vault UID stays put.
     func linkPhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
         if session.path == .firebase {
             return try await firebaseFallback.linkPhone(code: code, session: session)
         }
-        throw SMSAuthError.notConfigured(
-            "Linking a mainland +86 number to an existing account via Aliyun is not supported. Sign in with +86, or link a non-+86 number with Firebase Phone Auth."
-        )
+        return try await bindPhoneToCurrentUser(code: code, session: session)
+    }
+
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        if session.path == .firebase {
+            return try await firebaseFallback.changePhone(code: code, session: session)
+        }
+        return try await bindPhoneToCurrentUser(code: code, session: session)
+    }
+
+    private func bindPhoneToCurrentUser(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 4, trimmed.allSatisfy(\.isNumber) else {
+            throw SMSAuthError.invalidCode
+        }
+        FirebaseBootstrap.configureIfNeeded()
+        guard FirebaseApp.app() != nil else {
+            throw SMSAuthError.notConfigured(
+                "Firebase is not configured. Add GoogleService-Info.plist to the DiaryVault target."
+            )
+        }
+        guard let user = Auth.auth().currentUser else {
+            throw SMSAuthError.notSignedInForLink
+        }
+        let expectedUID = user.uid
+
+        do {
+            let data = try await call(
+                "bindAliyunPhoneToCurrentUser",
+                payload: [
+                    "sessionId": session.verificationID,
+                    "code": trimmed,
+                ]
+            )
+            let phone = (data["phoneE164"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            try await user.reload()
+            guard let refreshed = Auth.auth().currentUser, refreshed.uid == expectedUID else {
+                throw SMSAuthError.underlying("Phone bind changed UID unexpectedly.")
+            }
+            return SMSAuthUser(
+                userID: refreshed.uid,
+                phoneE164: refreshed.phoneNumber
+                    ?? (phone?.isEmpty == false ? phone! : session.phoneE164)
+            )
+        } catch let error as SMSAuthError {
+            throw error
+        } catch {
+            throw mapFunctionsError(error)
+        }
     }
 
     private func sendViaFirebaseFallback(phoneE164: String, reason: String?) async throws -> SMSCodeSession {
@@ -183,6 +230,10 @@ final class AliyunSmsAuthProvider: SMSAuthProviding, @unchecked Sendable {
                     return .invalidCode
                 }
                 return .invalidPhone
+            case .alreadyExists:
+                return .credentialAlreadyInUse
+            case .unauthenticated:
+                return .notSignedInForLink
             case .resourceExhausted:
                 return .rateLimited
             case .failedPrecondition:

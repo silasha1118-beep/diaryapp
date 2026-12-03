@@ -100,6 +100,15 @@ sealed class SMSAuthError(message: String) : Exception(message) {
     data object EmptyVerificationId : SMSAuthError(
         "Verification did not complete — no verification id from Firebase.",
     )
+    /** Must already be signed in before linkPhone / changePhone. */
+    data object NotSignedInForLink : SMSAuthError("Sign in before linking a phone number")
+    /** New number already belongs to a different Firebase Auth user — do not overwrite. */
+    data object CredentialAlreadyInUse : SMSAuthError(
+        "This phone number is already linked to another account",
+    )
+    data object ProviderAlreadyLinked : SMSAuthError(
+        "Phone is already linked to this account",
+    )
     data class Underlying(val detail: String) : SMSAuthError(detail)
 }
 
@@ -117,6 +126,18 @@ interface SMSAuthProviding {
     ): SMSCodeSession
 
     suspend fun verify(code: String, session: SMSCodeSession): SMSAuthUser
+
+    /**
+     * Links the verified phone credential to `FirebaseAuth.currentUser` (same UID).
+     * Not [verify] / sign-in — used by Settings first-time「連結手機」.
+     */
+    suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser
+
+    /**
+     * Replaces the signed-in user's phone with the verified number (same UID).
+     * Settings「已連結手機」change flow — not a fresh sign-in.
+     */
+    suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser
 
     /** Drop force-resend token / pending auto credential (e.g. user changed number). */
     fun clearSendState() {}
@@ -203,6 +224,15 @@ class StubSMSAuthProvider : SMSAuthProviding {
             userID = "phone-" + session.phoneE164.filter { it.isDigit() },
             phoneE164 = session.phoneE164,
         )
+    }
+
+    override suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        // Local stub has no Firebase user to attach to — treat as verify for DEBUG smoke.
+        return verify(code, session)
+    }
+
+    override suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        return verify(code, session)
     }
 }
 
@@ -756,6 +786,89 @@ class FirebasePhoneSMSAuthProvider(
         )
     }
 
+    override suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        val user = FirebaseAuth.getInstance().currentUser
+            ?: throw SMSAuthError.NotSignedInForLink
+        val expectedUid = user.uid
+        val credential = phoneCredentialForSession(code, session)
+        return try {
+            val result = user.linkWithCredential(credential).await()
+            val linked = result.user
+                ?: throw SMSAuthError.Underlying("Firebase Auth returned no user after link")
+            if (linked.uid != expectedUid) {
+                throw SMSAuthError.Underlying("Account link changed UID unexpectedly.")
+            }
+            prefs().edit().remove(KEY_VERIFICATION_ID).apply()
+            SMSAuthUser(
+                userID = linked.uid,
+                phoneE164 = linked.phoneNumber ?: session.phoneE164,
+            )
+        } catch (e: SMSAuthError) {
+            throw e
+        } catch (e: Exception) {
+            throw mapFirebaseError(e, linking = true)
+        }
+    }
+
+    override suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        val user = FirebaseAuth.getInstance().currentUser
+            ?: throw SMSAuthError.NotSignedInForLink
+        val expectedUid = user.uid
+        val credential = phoneCredentialForSession(code, session)
+        return try {
+            user.updatePhoneNumber(credential).await()
+            user.reload().await()
+            val refreshed = FirebaseAuth.getInstance().currentUser
+                ?: throw SMSAuthError.Underlying("Firebase Auth user missing after phone update")
+            if (refreshed.uid != expectedUid) {
+                throw SMSAuthError.Underlying("Phone update changed UID unexpectedly.")
+            }
+            prefs().edit().remove(KEY_VERIFICATION_ID).apply()
+            SMSAuthUser(
+                userID = refreshed.uid,
+                phoneE164 = refreshed.phoneNumber ?: session.phoneE164,
+            )
+        } catch (e: SMSAuthError) {
+            throw e
+        } catch (e: Exception) {
+            throw mapFirebaseError(e, linking = true)
+        }
+    }
+
+    /**
+     * Build a [PhoneAuthCredential] from typed OTP / pending auto credential for the
+     * same [session] that [sendCode] produced — shared by verify / link / change.
+     */
+    private suspend fun phoneCredentialForSession(
+        code: String,
+        session: SMSCodeSession,
+    ): PhoneAuthCredential {
+        val trimmed = PhoneNumberNormalizer.normalizeOtpDigits(code)
+        if (session.autoVerified) {
+            return pendingAutoCredential.getAndSet(null)
+                ?: throw SMSAuthError.Underlying("Auto-verification expired. Request a new code.")
+        }
+        val pending = pendingAutoCredential.getAndSet(null)
+        if (pending != null) {
+            val autoCode = pending.smsCode?.let { PhoneNumberNormalizer.normalizeOtpDigits(it) }
+            when {
+                autoCode != null && autoCode == trimmed -> return pending
+                autoCode == null -> return pending
+                else -> Unit
+            }
+        }
+        if (trimmed.length < 4 || trimmed.any { it !in '0'..'9' }) throw SMSAuthError.InvalidCode()
+        val fromSession = session.verificationID.trim()
+        val verificationID = when {
+            fromSession.isNotEmpty() && fromSession != "auto" -> fromSession
+            else -> prefs().getString(KEY_VERIFICATION_ID, "").orEmpty().trim()
+        }
+        if (verificationID.isEmpty() || verificationID == "auto") {
+            throw SMSAuthError.Underlying("Missing verification session. Request a new code.")
+        }
+        return PhoneAuthProvider.getCredential(verificationID, trimmed)
+    }
+
     private fun applySMSLanguageCode() {
         val stored = appContext.getSharedPreferences("diary_vault_prefs", Context.MODE_PRIVATE)
             .getString("appLanguage", "")
@@ -773,7 +886,7 @@ class FirebasePhoneSMSAuthProvider(
     private fun prefs() =
         appContext.getSharedPreferences("diary.firebase.auth", Context.MODE_PRIVATE)
 
-    private fun mapFirebaseError(error: Exception): SMSAuthError {
+    private fun mapFirebaseError(error: Exception, linking: Boolean = false): SMSAuthError {
         val message = error.message.orEmpty()
         val lowered = message.lowercase()
         val code = when (error) {
@@ -783,7 +896,7 @@ class FirebasePhoneSMSAuthProvider(
         Log.e(
             TAG,
             "mapFirebaseError code=$code class=${error.javaClass.simpleName} msg=$message " +
-                "project=${FirebaseBootstrap.projectId}",
+                "linking=$linking project=${FirebaseBootstrap.projectId}",
         )
 
         if (error is FirebaseTooManyRequestsException) return SMSAuthError.RateLimited
@@ -793,6 +906,13 @@ class FirebasePhoneSMSAuthProvider(
         // previously shown as「驗證碼不符」with a misleading Console test-list hint.
 
         when {
+            code.contains("CREDENTIAL_ALREADY_IN_USE", ignoreCase = true) ||
+                lowered.contains("credential is already associated") ||
+                lowered.contains("already in use") ->
+                return SMSAuthError.CredentialAlreadyInUse
+            code.contains("PROVIDER_ALREADY_LINKED", ignoreCase = true) ||
+                lowered.contains("provider is already linked") ->
+                return SMSAuthError.ProviderAlreadyLinked
             code.contains("INVALID_PHONE", ignoreCase = true) ||
                 lowered.contains("invalid format") ||
                 lowered.contains("invalid phone") -> return SMSAuthError.InvalidPhone
@@ -841,7 +961,11 @@ class FirebasePhoneSMSAuthProvider(
                     return SMSAuthError.BillingRequired
                 }
                 return SMSAuthError.NotConfigured(
-                    "Phone sign-in is disabled. Enable Authentication → Sign-in method → Phone.",
+                    if (linking) {
+                        "Phone linking is disabled. Enable Authentication → Sign-in method → Phone."
+                    } else {
+                        "Phone sign-in is disabled. Enable Authentication → Sign-in method → Phone."
+                    },
                 )
             }
             code.contains("MISSING_ACTIVITY", ignoreCase = true) ||
@@ -923,6 +1047,14 @@ class TwilioReadySMSAuthProvider : SMSAuthProviding {
     }
 
     override suspend fun verify(code: String, session: SMSCodeSession): SMSAuthUser {
+        throw SMSAuthError.NotConfigured("Twilio Verify client is not linked.")
+    }
+
+    override suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        throw SMSAuthError.NotConfigured("Twilio Verify client is not linked.")
+    }
+
+    override suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser {
         throw SMSAuthError.NotConfigured("Twilio Verify client is not linked.")
     }
 }

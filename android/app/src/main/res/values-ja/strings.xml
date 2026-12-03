@@ -118,4 +118,27 @@
     <string name="paywall_pro_benefit4">メモリアルモード（Plus／Pro）</string>
     <string name="settings_billing_active_pro">Author Pro</string>
     <string name="settings_billing_period_none">—</string>
+    <string name="auth_phone_sent">コードを送信しました。メッセージを確認してください。</string>
+    <string name="settings_account_linked_phone">電話を連携済み</string>
+    <string name="settings_account_linked_yes">はい</string>
+    <string name="settings_account_linked_no">いいえ</string>
+    <string name="settings_section_link_phone">電話を連携</string>
+    <string name="settings_link_phone_banner">電話番号を連携すると、SMS コードでどの端末からでも同じボールトを開けます。</string>
+    <string name="settings_link_phone_send">連携用確認コードを送信</string>
+    <string name="settings_link_phone_resend">連携用コードを再送信</string>
+    <string name="settings_link_phone_resend_cooldown">連携用コードを再送信（%1$d秒）</string>
+    <string name="settings_link_phone_action">確認して電話を連携</string>
+    <string name="settings_link_phone_note">番号を確認し、同じアカウントに残します。</string>
+    <string name="settings_link_phone_success">電話をこのアカウントに連携しました。</string>
+    <string name="settings_link_phone_already_in_use">この電話番号は別のアカウントに既に紐づいており、上書きできません。</string>
+    <string name="settings_link_phone_already_linked">このアカウントには既に電話が連携されています。</string>
+    <string name="settings_link_phone_need_signed_in">電話の連携・変更の前にサインインしてください。</string>
+    <string name="settings_link_phone_merge_guidance">両方のデータをまとめたい場合は、残すアカウントを決め、日記を手動でエクスポート／インポートしてください。他方のアカウントを自動で上書きしません。</string>
+    <string name="settings_change_phone_title">電話番号を変更</string>
+    <string name="settings_change_phone_banner">新しい番号を入力してください。SMS コードを送り、同じアカウントの電話を更新します。</string>
+    <string name="settings_change_phone_current">現在：%1$s</string>
+    <string name="settings_change_phone_send">確認コードを送信</string>
+    <string name="settings_change_phone_action">確認して電話を更新</string>
+    <string name="settings_change_phone_success">このアカウントの電話番号を更新しました。</string>
+    <string name="settings_change_phone_unlinked">未連携</string>
 </resources>

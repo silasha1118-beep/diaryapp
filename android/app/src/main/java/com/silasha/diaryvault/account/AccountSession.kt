@@ -164,6 +164,31 @@ class AccountSession(context: Context) {
     }
 
     /**
+     * After `linkWithCredential` / `updatePhoneNumber` / Aliyun bind succeeds —
+     * reload Auth user, refresh session flags, upsert `users/{uid}` (iOS parity).
+     */
+    suspend fun refreshAfterProviderLink(displayName: String? = null) {
+        if (!FirebaseBootstrap.isConfigured) return
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        try {
+            user.reload().await()
+        } catch (e: Exception) {
+            Log.w(TAG, "Auth reload after link failed: ${e.message}")
+        }
+        val refreshed = FirebaseAuth.getInstance().currentUser ?: return
+        val name = displayName ?: this.displayName ?: refreshed.displayName
+        applyFirebaseUser(refreshed)
+        if (!name.isNullOrBlank()) {
+            this.displayName = name
+        }
+        try {
+            DiaryCloudSync.upsertUserProfile(refreshed.uid, displayName = name)
+        } catch (e: Exception) {
+            Log.w(TAG, "User profile upsert after link failed: ${e.message}")
+        }
+    }
+
+    /**
      * Persists display name to local session, Firebase Auth profile, and
      * `users/{uid}.displayName` — same contract as iOS `AccountSession.updateDisplayName`.
      */

@@ -104,7 +104,9 @@ firebase deploy --only functions
 
 `firebase.json` predeploy uses a relative `npm --prefix ./functions run build` path so PowerShell works (no `$RESOURCE_DIR`).
 
-Confirm in Console → Functions that `sendAliyunSmsOtp` and `verifyAliyunSmsOtp` are in **`asia-east1`**.
+Confirm in Console → Functions that `sendAliyunSmsOtp`, `verifyAliyunSmsOtp`, and `bindAliyunPhoneToCurrentUser` are in **`asia-east1`**.
+
+`bindAliyunPhoneToCurrentUser` is for Settings **link / change phone** on an already-signed-in account (+86). It verifies the OTP session and rebinds Auth `phoneNumber` onto `request.auth.uid` without minting a custom token (so the vault UID does not swap). Numbers already owned by another Auth user fail with `already-exists` — no silent merge.
 
 ### Rotate a secret later
 

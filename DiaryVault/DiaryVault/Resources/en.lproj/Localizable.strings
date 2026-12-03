@@ -260,6 +260,12 @@
 "settings.account.link.phone.success" = "Phone linked to this account.";
 "settings.account.link.phone.alreadyInUse" = "This phone number already belongs to another account and cannot be overwritten.";
 "settings.account.link.phone.alreadyLinked" = "Phone is already linked to this account.";
+"settings.account.change.phone.title" = "Change phone number";
+"settings.account.change.phone.banner" = "Enter a new number. We’ll send an SMS code, then update the phone on this same account.";
+"settings.account.change.phone.current" = "Current: %@";
+"settings.account.change.phone.send" = "Send verification code";
+"settings.account.change.phone.action" = "Verify and update phone";
+"settings.account.change.phone.success" = "Phone number updated on this account.";
 "settings.account.link.apple.title" = "Link Apple";
 "settings.account.link.apple.banner" = "You signed in with phone. Link Apple so you can open the same vault either way.";
 "settings.account.link.apple.success" = "Apple linked to this account.";

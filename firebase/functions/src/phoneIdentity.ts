@@ -118,3 +118,74 @@ export async function readPhoneIndex(
   if (!data?.uid || !data.phoneE164) return null;
   return { uid: data.uid, phoneE164: data.phoneE164 };
 }
+
+/**
+ * Bind a verified +86 E.164 onto an already-signed-in Auth UID (link or change phone).
+ * Never mints a custom token — preserves the caller's vault root `users/{uid}`.
+ * Fails closed when the number already belongs to a different Auth user (no silent merge).
+ */
+export async function rebindPhoneToCurrentUid(
+  uid: string,
+  phoneRaw: string,
+): Promise<{ phoneE164: string; previousPhoneE164: string | null }> {
+  const phoneE164 = canonicalizeE164(phoneRaw);
+  const auth = admin.auth();
+
+  let previousPhoneE164: string | null = null;
+  try {
+    const current = await auth.getUser(uid);
+    previousPhoneE164 = current.phoneNumber ? canonicalizeE164(current.phoneNumber) : null;
+  } catch (err: unknown) {
+    if (authErrorCode(err) === "auth/user-not-found") {
+      throw new HttpsError("unauthenticated", "Signed-in Auth user no longer exists");
+    }
+    console.error("getUser failed in rebindPhoneToCurrentUid", err);
+    throw new HttpsError("internal", "Failed to load Auth user");
+  }
+
+  if (previousPhoneE164 === phoneE164) {
+    await writePhoneIndex(phoneE164, uid);
+    return { phoneE164, previousPhoneE164 };
+  }
+
+  try {
+    const owner = await auth.getUserByPhoneNumber(phoneE164);
+    if (owner.uid !== uid) {
+      throw new HttpsError(
+        "already-exists",
+        "This phone number is already linked to another account",
+      );
+    }
+  } catch (err: unknown) {
+    if (err instanceof HttpsError) throw err;
+    if (authErrorCode(err) !== "auth/user-not-found") {
+      console.error("getUserByPhoneNumber failed in rebindPhoneToCurrentUid", err);
+      throw new HttpsError("internal", "Failed to check phone ownership");
+    }
+  }
+
+  try {
+    await auth.updateUser(uid, { phoneNumber: phoneE164 });
+  } catch (err: unknown) {
+    const code = authErrorCode(err);
+    if (code === "auth/phone-number-already-exists") {
+      throw new HttpsError(
+        "already-exists",
+        "This phone number is already linked to another account",
+      );
+    }
+    console.error("updateUser phoneNumber failed", err);
+    throw new HttpsError("internal", "Failed to update phone number on Auth user");
+  }
+
+  if (previousPhoneE164 && previousPhoneE164 !== phoneE164) {
+    const oldDigits = asciiDigitsOnly(previousPhoneE164);
+    try {
+      await admin.firestore().collection(PHONE_INDEX).doc(oldDigits).delete();
+    } catch (err: unknown) {
+      console.warn("phoneIndex delete for previous number failed", err);
+    }
+  }
+  await writePhoneIndex(phoneE164, uid);
+  return { phoneE164, previousPhoneE164 };
+}

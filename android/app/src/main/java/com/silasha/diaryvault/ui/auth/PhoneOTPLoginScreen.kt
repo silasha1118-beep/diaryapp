@@ -85,6 +85,10 @@ fun PhoneOTPLoginScreen(viewModel: VaultViewModel) {
             }
 
     var resendCooldown by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        // Gate is always sign-in — clear any leftover Settings link/change intent.
+        viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.SignIn)
+    }
     LaunchedEffect(session?.verificationID) {
         if (session != null) {
             resendCooldown = 60

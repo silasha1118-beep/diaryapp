@@ -259,6 +259,12 @@
 "settings.account.link.phone.success" = "手机已连接到此账号。";
 "settings.account.link.phone.alreadyInUse" = "这个手机号码已属于另一个账号，无法直接覆盖。";
 "settings.account.link.phone.alreadyLinked" = "此账号已连接手机。";
+"settings.account.change.phone.title" = "更改手机号码";
+"settings.account.change.phone.banner" = "输入新号码。我们会发送短信验证码，然后更新此账号上的手机。";
+"settings.account.change.phone.current" = "目前：%@";
+"settings.account.change.phone.send" = "发送验证码";
+"settings.account.change.phone.action" = "验证并更新手机";
+"settings.account.change.phone.success" = "此账号的手机号码已更新。";
 "settings.account.link.apple.title" = "连接 Apple";
 "settings.account.link.apple.banner" = "你目前以手机登录。绑定 Apple 后，可用任一方式打开同一金库。";
 "settings.account.link.apple.success" = "Apple 已连接到此账号。";

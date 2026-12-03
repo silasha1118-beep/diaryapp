@@ -259,6 +259,12 @@
 "settings.account.link.phone.success" = "手機已連結到此帳號。";
 "settings.account.link.phone.alreadyInUse" = "這個手機號碼已屬於另一個帳號，無法直接覆寫。";
 "settings.account.link.phone.alreadyLinked" = "此帳號已連結手機。";
+"settings.account.change.phone.title" = "更改手機號碼";
+"settings.account.change.phone.banner" = "輸入新號碼。我們會發送短訊驗證碼，然後更新此帳號上的手機。";
+"settings.account.change.phone.current" = "目前：%@";
+"settings.account.change.phone.send" = "傳送驗證碼";
+"settings.account.change.phone.action" = "驗證並更新手機";
+"settings.account.change.phone.success" = "此帳號的手機號碼已更新。";
 "settings.account.link.apple.title" = "連結 Apple";
 "settings.account.link.apple.banner" = "你目前以手機登入。連結 Apple 後，可用任一方式開啟同一金庫。";
 "settings.account.link.apple.success" = "Apple 已連結到此帳號。";

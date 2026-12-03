@@ -61,6 +61,34 @@ class RoutingSMSAuthProvider(
         }
     }
 
+    override suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        val normalizedCode = PhoneNumberNormalizer.normalizeOtpDigits(code)
+        return when (session.path) {
+            SmsAuthPath.FIREBASE -> other.linkPhone(normalizedCode, session)
+            SmsAuthPath.ALIYUN, SmsAuthPath.STUB -> {
+                if (session.phoneE164.let { isChinaMainland(it) }) {
+                    chinaMainland.linkPhone(normalizedCode, session)
+                } else {
+                    other.linkPhone(normalizedCode, session)
+                }
+            }
+        }
+    }
+
+    override suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        val normalizedCode = PhoneNumberNormalizer.normalizeOtpDigits(code)
+        return when (session.path) {
+            SmsAuthPath.FIREBASE -> other.changePhone(normalizedCode, session)
+            SmsAuthPath.ALIYUN, SmsAuthPath.STUB -> {
+                if (session.phoneE164.let { isChinaMainland(it) }) {
+                    chinaMainland.changePhone(normalizedCode, session)
+                } else {
+                    other.changePhone(normalizedCode, session)
+                }
+            }
+        }
+    }
+
     override fun clearSendState() {
         chinaMainland.clearSendState()
         other.clearSendState()

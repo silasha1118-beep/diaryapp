@@ -32,6 +32,8 @@ struct SettingsView: View {
     /// Draft for Settings「名稱」dialog — Confirm commits via `updateDisplayName` (#149).
     @State private var nameDraft: String = ""
     @State private var showNameEdit = false
+    /// Change linked phone — sheet with dial + OTP (mirrors name-row affordance).
+    @State private var showChangePhone = false
     /// Settings「意見提供」— sheet (multiline + optional photos); submit via Cloud Function (no address in UI).
     @State private var showFeedbackSheet = false
     @State private var feedbackDraft: String = ""
@@ -136,6 +138,46 @@ struct SettingsView: View {
                 }
                 Button(localization.text("common.cancel"), role: .cancel) {}
             }
+            .sheet(isPresented: $showChangePhone) {
+                NavigationStack {
+                    Form {
+                        Section {
+                            Text(
+                                String(
+                                    format: localization.text("settings.account.change.phone.current"),
+                                    resolvedLinkedPhoneLabel
+                                )
+                            )
+                            .font(.system(size: 14))
+                            .foregroundStyle(VaultTheme.inkMuted)
+                            Text(localization.text("settings.account.change.phone.banner"))
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(VaultTheme.seal)
+                                .fixedSize(horizontal: false, vertical: true)
+                            PhoneOTPLoginForm(chrome: .settings, mode: .change) {
+                                showChangePhone = false
+                            }
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        } header: {
+                            Text(localization.text("settings.account.change.phone.title"))
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(VaultBackground())
+                    .navigationTitle(localization.text("settings.account.change.phone.title"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(localization.text("common.cancel")) {
+                                showChangePhone = false
+                            }
+                        }
+                    }
+                }
+                .environmentObject(localization)
+                .environmentObject(account)
+                .environmentObject(appState)
+            }
             .sheet(isPresented: $showFeedbackSheet) {
                 FeedbackSheet(
                     draft: $feedbackDraft,
@@ -209,15 +251,31 @@ struct SettingsView: View {
                         .foregroundStyle(VaultTheme.inkMuted)
                 }
                 if account.hasLiveFirebaseAuth {
-                    LabeledContent(localization.text("settings.account.linked.phone")) {
-                        Text(
-                            account.hasLinkedPhone
-                                ? localization.text("settings.account.linked.yes")
-                                : localization.text("settings.account.linked.no")
-                        )
-                        .foregroundStyle(
-                            account.hasLinkedPhone ? VaultTheme.inkMuted : VaultTheme.seal
-                        )
+                    if account.hasLinkedPhone {
+                        Button {
+                            showChangePhone = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(localization.text("settings.account.linked.phone"))
+                                    .foregroundStyle(VaultTheme.ink)
+                                Spacer(minLength: 8)
+                                Text(resolvedLinkedPhoneLabel)
+                                    .foregroundStyle(VaultTheme.inkMuted)
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(VaultTheme.inkMuted.opacity(0.55))
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(localization.text("common.edit"))
+                    } else {
+                        LabeledContent(localization.text("settings.account.linked.phone")) {
+                            Text(localization.text("settings.account.linked.no"))
+                                .foregroundStyle(VaultTheme.seal)
+                        }
                     }
                     LabeledContent(localization.text("settings.account.linked.apple")) {
                         Text(
@@ -717,6 +775,19 @@ struct SettingsView: View {
         let fromAccount = (account.fullName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !fromAccount.isEmpty { return fromAccount }
         return localization.text("auth.displayName.placeholder")
+    }
+
+    private var resolvedLinkedPhoneLabel: String {
+        if let phone = account.phoneE164?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !phone.isEmpty {
+            return PhoneNumberNormalizer.maskedDisplay(phone)
+        }
+        if let authPhone = AuthPhoneFallback.currentPhoneNumber()?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !authPhone.isEmpty {
+            return PhoneNumberNormalizer.maskedDisplay(authPhone)
+        }
+        return localization.text("settings.account.linked.yes")
     }
 
     private func syncNameDraftFromState() {
