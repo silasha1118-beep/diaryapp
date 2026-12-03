@@ -284,7 +284,7 @@
     <string name="memorial_find_phone_placeholder">Phone number</string>
     <string name="memorial_find_submit">Search</string>
     <string name="memorial_find_searching">Searching…</string>
-    <string name="memorial_find_not_found">No active memorial found for this number.</string>
+    <string name="memorial_find_not_found">No memorial found for this number.</string>
     <string name="memorial_find_need_sign_in">Sign in to search for a memorial.</string>
     <string name="memorial_find_error">Could not search right now. Try again.</string>
     <string name="memorial_guest_title">Memorial</string>

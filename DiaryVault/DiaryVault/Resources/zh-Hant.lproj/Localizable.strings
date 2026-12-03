@@ -399,7 +399,7 @@
 "memorial.find.phone.placeholder" = "電話號碼";
 "memorial.find.submit" = "搜尋";
 "memorial.find.searching" = "搜尋中…";
-"memorial.find.notFound" = "找不到此號碼的已啟用紀念空間。";
+"memorial.find.notFound" = "找不到此號碼的紀念空間。";
 "memorial.find.needSignIn" = "請先登入，才可搜尋紀念空間。";
 "memorial.find.error" = "暫時無法搜尋，請稍後再試。";
 "memorial.guest.title" = "紀念空間";

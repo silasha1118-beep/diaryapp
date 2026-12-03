@@ -99,7 +99,7 @@
     <string name="memorial_find_phone_placeholder">電話番号</string>
     <string name="memorial_find_submit">検索</string>
     <string name="memorial_find_searching">検索中…</string>
-    <string name="memorial_find_not_found">この番号の有効なメモリアルは見つかりません。</string>
+    <string name="memorial_find_not_found">この番号のメモリアルは見つかりません。</string>
     <string name="memorial_find_need_sign_in">メモリアルを探すにはサインインしてください。</string>
     <string name="memorial_find_error">検索できませんでした。もう一度お試しください。</string>
     <string name="memorial_guest_title">メモリアル</string>

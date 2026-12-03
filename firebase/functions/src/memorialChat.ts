@@ -1,8 +1,9 @@
 /**
  * Memorial social space v1 — guest phone lookup + memorial chat (server AI).
  *
- * Guests discover an author by phone only when memorialStatus == "active".
- * Diary entries are read Admin-side for prompt grounding and NEVER returned to clients.
+ * Guests discover an author by phone when memorialStatus is "cooling" or "active"
+ * (cancelled / "none" → not found). Diary entries are read Admin-side for prompt
+ * grounding and NEVER returned to clients.
  * Visitor threads + memorial memory live under memorialSpaces/{authorUid}/…
  *
  * Secrets (production):
@@ -58,6 +59,13 @@ function readStatus(data: Record<string, unknown> | undefined): MemorialStatus {
   return "none";
 }
 
+/** Guest discovery + chat: cooling and active only; none (cancelled) is hidden. */
+export function isDiscoverableMemorialStatus(
+  status: MemorialStatus,
+): status is "cooling" | "active" {
+  return status === "cooling" || status === "active";
+}
+
 function assertNonEmptyText(raw: unknown): string {
   if (typeof raw !== "string") {
     throw new HttpsError("invalid-argument", "text is required");
@@ -107,20 +115,22 @@ async function resolveExistingUidForPhone(phoneRaw: string): Promise<{
   return null;
 }
 
-async function loadActiveMemorialAuthor(authorUid: string): Promise<{
+async function loadDiscoverableMemorialAuthor(authorUid: string): Promise<{
   displayName: string;
+  memorialStatus: "cooling" | "active";
 }> {
   const snap = await admin.firestore().collection("users").doc(authorUid).get();
   if (!snap.exists) {
     throw new HttpsError("not-found", "Memorial space not available");
   }
   const data = snap.data() as Record<string, unknown> | undefined;
-  if (readStatus(data) !== "active") {
+  const status = readStatus(data);
+  if (!isDiscoverableMemorialStatus(status)) {
     throw new HttpsError("not-found", "Memorial space not available");
   }
   const displayName =
     typeof data?.displayName === "string" ? data.displayName.trim() : "";
-  return { displayName };
+  return { displayName, memorialStatus: status };
 }
 
 function truncate(text: string, limit: number): string {
@@ -417,7 +427,8 @@ async function callMemorialModel(input: {
 }
 
 /**
- * Guest discovers memorial space by phone (E.164). Only succeeds when active.
+ * Guest discovers memorial space by phone (E.164).
+ * Succeeds when memorialStatus is cooling or active; fails for none/cancelled.
  * Does not reveal whether the number exists vs not memorial — same not-found.
  */
 export const lookupMemorialByPhone = onCall(
@@ -449,7 +460,9 @@ export const lookupMemorialByPhone = onCall(
       );
     }
 
-    const { displayName } = await loadActiveMemorialAuthor(resolved.uid);
+    const { displayName, memorialStatus } = await loadDiscoverableMemorialAuthor(
+      resolved.uid,
+    );
     const digits = asciiDigitsOnly(resolved.phoneE164);
     const masked =
       digits.length > 4
@@ -460,7 +473,7 @@ export const lookupMemorialByPhone = onCall(
       authorUid: resolved.uid,
       displayName: displayName || null,
       phoneMasked: masked,
-      memorialStatus: "active" as const,
+      memorialStatus,
     };
   },
 );
@@ -480,12 +493,14 @@ export const openMemorialChat = onCall(
         "Cannot open your own memorial space as a guest",
       );
     }
-    const { displayName } = await loadActiveMemorialAuthor(authorUid);
+    const { displayName, memorialStatus } =
+      await loadDiscoverableMemorialAuthor(authorUid);
     await ensureThread(authorUid, visitorUid);
     const messages = await listMessages(authorUid, visitorUid);
     return {
       authorUid,
       displayName: displayName || null,
+      memorialStatus,
       messages,
     };
   },
@@ -513,7 +528,8 @@ export const sendMemorialChatMessage = onCall(
       );
     }
 
-    const { displayName } = await loadActiveMemorialAuthor(authorUid);
+    const { displayName, memorialStatus } =
+      await loadDiscoverableMemorialAuthor(authorUid);
     await ensureThread(authorUid, visitorUid);
 
     const visitorMessage = await writeMessage(
@@ -563,6 +579,7 @@ export const sendMemorialChatMessage = onCall(
     return {
       authorUid,
       displayName: displayName || null,
+      memorialStatus,
       visitorMessage,
       memorialMessage,
     };

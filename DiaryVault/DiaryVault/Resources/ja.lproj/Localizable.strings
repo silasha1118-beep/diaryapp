@@ -399,7 +399,7 @@
 "memorial.find.phone.placeholder" = "電話番号";
 "memorial.find.submit" = "検索";
 "memorial.find.searching" = "検索中…";
-"memorial.find.notFound" = "この番号の有効なメモリアルは見つかりません。";
+"memorial.find.notFound" = "この番号のメモリアルは見つかりません。";
 "memorial.find.needSignIn" = "メモリアルを探すにはサインインしてください。";
 "memorial.find.error" = "検索できませんでした。もう一度お試しください。";
 "memorial.guest.title" = "メモリアル";

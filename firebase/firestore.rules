@@ -11,6 +11,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // aliyunOtpSessions/{id} — Admin SDK only (Cloud Functions). No client match → deny.
     // phoneIndex/{digits} — Admin SDK only (E.164 → uid map for Aliyun / merge). No client match → deny.
+    // memorialPhoneIndex/{digits} — Admin SDK only (guest「尋找紀念」map; cleared on cancel). No client match → deny.
     // appFeedback/{id} — Admin SDK only (Settings feedback → Gmail). No client match → deny.
     // memorialSpaces/{authorUid}/memory/** — Admin SDK only (distilled visitor memory). No client match → deny.
 
