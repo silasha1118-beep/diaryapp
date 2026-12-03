@@ -394,3 +394,17 @@
 "paywall.pro.benefit4" = "紀念模式（Plus／Pro）";
 "memorial.banner.cooling" = "紀念模式冷靜期——暫停寫新日記與鏡子。可隨時在設定取消。";
 "memorial.banner.active" = "紀念模式已啟用——金庫暫停新日記；鏡子不可用。";
+"memorial.find.title" = "尋找紀念";
+"memorial.find.intro" = "輸入電話號碼，進入該人的紀念對話空間。你不會看到對方的日記原文——只有合併後的紀念對話。";
+"memorial.find.phone.placeholder" = "電話號碼";
+"memorial.find.submit" = "搜尋";
+"memorial.find.searching" = "搜尋中…";
+"memorial.find.notFound" = "找不到此號碼的已啟用紀念空間。";
+"memorial.find.needSignIn" = "請先登入，才可搜尋紀念空間。";
+"memorial.find.error" = "暫時無法搜尋，請稍後再試。";
+"memorial.guest.title" = "紀念空間";
+"memorial.guest.intro" = "這是紀念對話空間。日記原文保持私密——在此與對方的紀念存在對話。";
+"memorial.guest.loading" = "正在開啟紀念空間…";
+"memorial.guest.thinking" = "正在聆聽…";
+"memorial.guest.send" = "傳送";
+"memorial.guest.error" = "傳送失敗，請再試一次。";

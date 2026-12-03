@@ -279,6 +279,20 @@
     <string name="memorial_mirror_unavailable">纪念模式冷静期或启用期间，镜子暂停使用。</string>
     <string name="memorial_banner_cooling">纪念模式冷静期——暂停写新日记与镜子。可随时在设置取消。</string>
     <string name="memorial_banner_active">纪念模式已启用——金库暂停新日记；镜子不可用。</string>
+    <string name="memorial_find_title">寻找纪念</string>
+    <string name="memorial_find_intro">输入电话号码，进入该人的纪念对话空间。你不会看到对方的日记原文——只有合并后的纪念对话。</string>
+    <string name="memorial_find_phone_placeholder">电话号码</string>
+    <string name="memorial_find_submit">搜索</string>
+    <string name="memorial_find_searching">搜索中…</string>
+    <string name="memorial_find_not_found">找不到此号码的已启用纪念空间。</string>
+    <string name="memorial_find_need_sign_in">请先登录，才能搜索纪念空间。</string>
+    <string name="memorial_find_error">暂时无法搜索，请稍后再试。</string>
+    <string name="memorial_guest_title">纪念空间</string>
+    <string name="memorial_guest_intro">这是纪念对话空间。日记原文保持私密——在此与对方的纪念存在对话。</string>
+    <string name="memorial_guest_loading">正在打开纪念空间…</string>
+    <string name="memorial_guest_thinking">正在聆听…</string>
+    <string name="memorial_guest_send">发送</string>
+    <string name="memorial_guest_error">发送失败，请再试一次。</string>
     <string name="paywall_plus_benefit4">纪念模式（Plus／Pro）</string>
     <string name="paywall_pro_benefit4">纪念模式（Plus／Pro）</string>
 

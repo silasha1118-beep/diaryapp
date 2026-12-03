@@ -12,6 +12,7 @@ service cloud.firestore {
     // aliyunOtpSessions/{id} — Admin SDK only (Cloud Functions). No client match → deny.
     // phoneIndex/{digits} — Admin SDK only (E.164 → uid map for Aliyun / merge). No client match → deny.
     // appFeedback/{id} — Admin SDK only (Settings feedback → Gmail). No client match → deny.
+    // memorialSpaces/{authorUid}/memory/** — Admin SDK only (distilled visitor memory). No client match → deny.
 
     function signedIn() {
       return request.auth != null;
@@ -68,6 +69,14 @@ service cloud.firestore {
         || memorialCoolingToActiveOk();
     }
 
+    // When memorial is cooling or active, author cannot create new diary entries
+    // (matches client write stop; Admin SDK / Console still bypass).
+    function authorMemorialBlocksNewEntries(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && memorialStatus(get(/databases/$(database)/documents/users/$(userId)).data)
+          in ['cooling', 'active'];
+    }
+
     // Profile doc path = Firebase Auth UID. ownerUid must match; identity fields
     // (phoneNumber, appleUserId, displayName, authProviders) are optional extras
     // for Console lookup — never replace the path key with phone/Apple id.
@@ -84,6 +93,7 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
 
       // Diary entries. entryId MUST stay the DiaryEntry UUID (not phone+datetime).
+      // Guests never get read access — memorial chat uses callables only.
       // Optional: label, bodyPreview, status ("active"|"deleted"), hasMedia,
       // moodTag, deleted, deletedAt, attachments[], sourcePlatform ("ios"|"android").
       // contentType is "text" or "multimedia". Soft-delete only — no hard delete.
@@ -91,7 +101,19 @@ service cloud.firestore {
       match /entries/{entryId} {
         allow read: if isOwner(userId) || isVaultAdmin();
 
-        allow create, update: if isOwner(userId)
+        allow create: if isOwner(userId)
+          && !authorMemorialBlocksNewEntries(userId)
+          && request.resource.data.ownerUid == userId
+          && request.resource.data.id == entryId
+          && request.resource.data.keys().hasAll([
+            'id', 'title', 'body', 'createdAt', 'updatedAt',
+            'ownerUid', 'schemaVersion', 'contentType'
+          ])
+          && request.resource.data.schemaVersion is int
+          && request.resource.data.contentType is string
+          && entrySoftDeleteFieldsOk();
+
+        allow update: if isOwner(userId)
           && request.resource.data.ownerUid == userId
           && request.resource.data.id == entryId
           && request.resource.data.keys().hasAll([
@@ -104,6 +126,29 @@ service cloud.firestore {
 
         // Forever retention: clients must soft-delete via update (deleted/deletedAt).
         allow delete: if false;
+      }
+    }
+
+    // Memorial social space — guest chat threads. Message writes are Admin SDK
+    // (Cloud Functions) only so AI replies cannot be spoofed from clients.
+    // Guests may read their own thread meta + messages; author may read all
+    // threads under their space. memory/** has no client match → deny.
+    match /memorialSpaces/{authorUid} {
+      allow read: if isOwner(authorUid) || isVaultAdmin();
+      allow write: if false;
+
+      match /threads/{visitorUid} {
+        allow read: if isOwner(authorUid)
+          || isOwner(visitorUid)
+          || isVaultAdmin();
+        allow write: if false;
+
+        match /messages/{messageId} {
+          allow read: if isOwner(authorUid)
+            || isOwner(visitorUid)
+            || isVaultAdmin();
+          allow write: if false;
+        }
       }
     }
   }

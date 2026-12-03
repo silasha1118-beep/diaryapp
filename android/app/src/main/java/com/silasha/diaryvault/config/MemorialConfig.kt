@@ -22,6 +22,11 @@ object MemorialConfig {
     const val CANCEL_CALLABLE = "cancelMemorialMode"
     const val FINALIZE_CALLABLE = "finalizeMemorialModeIfDue"
 
+    /** Guest memorial social space (asia-east1). */
+    const val LOOKUP_CALLABLE = "lookupMemorialByPhone"
+    const val OPEN_CHAT_CALLABLE = "openMemorialChat"
+    const val SEND_CHAT_CALLABLE = "sendMemorialChatMessage"
+
     const val FUNCTIONS_REGION = "asia-east1"
 
     /** Phrase the author must type on the second confirm step (language-agnostic). */

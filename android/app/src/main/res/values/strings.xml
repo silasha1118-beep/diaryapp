@@ -279,6 +279,20 @@
     <string name="memorial_mirror_unavailable">Mirror is paused while Memorial Mode is cooling or active.</string>
     <string name="memorial_banner_cooling">Memorial Mode cooling — new diary writes and Mirror are paused. Cancel anytime in Settings.</string>
     <string name="memorial_banner_active">Memorial Mode active — vault is read-only for new entries; Mirror is unavailable.</string>
+    <string name="memorial_find_title">Find a memorial</string>
+    <string name="memorial_find_intro">Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.</string>
+    <string name="memorial_find_phone_placeholder">Phone number</string>
+    <string name="memorial_find_submit">Search</string>
+    <string name="memorial_find_searching">Searching…</string>
+    <string name="memorial_find_not_found">No active memorial found for this number.</string>
+    <string name="memorial_find_need_sign_in">Sign in to search for a memorial.</string>
+    <string name="memorial_find_error">Could not search right now. Try again.</string>
+    <string name="memorial_guest_title">Memorial</string>
+    <string name="memorial_guest_intro">This is a memorial chat space. Diary entries stay private — speak with the remembered presence here.</string>
+    <string name="memorial_guest_loading">Opening memorial space…</string>
+    <string name="memorial_guest_thinking">Listening…</string>
+    <string name="memorial_guest_send">Send</string>
+    <string name="memorial_guest_error">Could not send. Try again.</string>
     <string name="paywall_plus_benefit4">Memorial Mode (Plus/Pro)</string>
     <string name="paywall_pro_benefit4">Memorial Mode (Plus/Pro)</string>
 

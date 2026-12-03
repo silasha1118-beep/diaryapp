@@ -395,3 +395,17 @@
 "paywall.pro.benefit4" = "Memorial Mode (Plus/Pro)";
 "memorial.banner.cooling" = "Memorial Mode cooling — new diary writes and Mirror are paused. Cancel anytime in Settings.";
 "memorial.banner.active" = "Memorial Mode active — vault is read-only for new entries; Mirror is unavailable.";
+"memorial.find.title" = "Find a memorial";
+"memorial.find.intro" = "Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.";
+"memorial.find.phone.placeholder" = "Phone number";
+"memorial.find.submit" = "Search";
+"memorial.find.searching" = "Searching…";
+"memorial.find.notFound" = "No active memorial found for this number.";
+"memorial.find.needSignIn" = "Sign in to search for a memorial.";
+"memorial.find.error" = "Could not search right now. Try again.";
+"memorial.guest.title" = "Memorial";
+"memorial.guest.intro" = "This is a memorial chat space. Diary entries stay private — speak with the remembered presence here.";
+"memorial.guest.loading" = "Opening memorial space…";
+"memorial.guest.thinking" = "Listening…";
+"memorial.guest.send" = "Send";
+"memorial.guest.error" = "Could not send. Try again.";

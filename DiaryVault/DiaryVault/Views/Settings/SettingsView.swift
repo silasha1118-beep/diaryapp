@@ -464,6 +464,12 @@ struct SettingsView: View {
                 }
             }
             NavigationLink {
+                FindMemorialView()
+            } label: {
+                Text(localization.text("memorial.find.title"))
+                    .foregroundStyle(VaultTheme.ink)
+            }
+            NavigationLink {
                 RecentlyDeletedView()
             } label: {
                 HStack {

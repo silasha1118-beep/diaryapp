@@ -106,6 +106,18 @@ Response includes `fromWasOrphan`, `orphanDisposition`, `movedEntries`, `skipped
 
 **Rules:** Creating the database in production mode starts deny-all — paste [`firestore.rules`](firestore.rules) and **Publish**, or every write fails.
 
+## Memorial social space (guest chat)
+
+Callables (`asia-east1`): `lookupMemorialByPhone`, `openMemorialChat`, `sendMemorialChatMessage`.
+
+```
+memorialSpaces/{authorUid}/threads/{visitorUid}           // thread meta (Admin write)
+memorialSpaces/{authorUid}/threads/{visitorUid}/messages/{id}  // visitor|memorial turns
+memorialSpaces/{authorUid}/memory/main                    // distilled visitor memory (Admin only)
+```
+
+Guests never read `users/{authorUid}/entries`. Diary grounding stays inside `sendMemorialChatMessage` (requires `XAI_API_KEY` secret). Cooling/active authors cannot create new entries (rules).
+
 ## Admin / Vault-like viewer
 
 - **In-repo viewer:** [`admin/`](admin/) — **operator password** (OTP-free, all Auth accounts) via Cloud Functions `mintAdminVaultSession` + claim `vaultAdmin`, or alternate customer phone OTP (one account). Media: Storage `getDownloadURL` for image / voice / video on each entry. Soft-delete filters: All / Active / Deleted. Setup: [`admin/README.md`](admin/README.md).

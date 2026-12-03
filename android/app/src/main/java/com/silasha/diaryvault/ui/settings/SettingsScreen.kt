@@ -107,6 +107,7 @@ fun SettingsScreen(
     viewModel: VaultViewModel,
     onOpenRecentlyDeleted: () -> Unit,
     onOpenMemorialMode: () -> Unit,
+    onOpenFindMemorial: () -> Unit,
     onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -597,6 +598,12 @@ fun SettingsScreen(
                     title = localizedString(R.string.memorial_title),
                     value = "",
                     onClick = onOpenMemorialMode,
+                )
+                SettingsDivider()
+                SettingsNavRow(
+                    title = localizedString(R.string.memorial_find_title),
+                    value = "",
+                    onClick = onOpenFindMemorial,
                 )
                 SettingsDivider()
                 SettingsNavRow(

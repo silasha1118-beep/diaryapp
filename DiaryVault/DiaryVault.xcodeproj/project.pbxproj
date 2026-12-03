@@ -68,6 +68,9 @@
 		A10000000000000000000049 /* MemorialConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000049 /* MemorialConfig.swift */; };
 		A10000000000000000000050 /* MemorialModeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000050 /* MemorialModeStore.swift */; };
 		A10000000000000000000051 /* MemorialModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000051 /* MemorialModeView.swift */; };
+		A10000000000000000000052 /* MemorialChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000052 /* MemorialChatService.swift */; };
+		A10000000000000000000053 /* FindMemorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000053 /* FindMemorialView.swift */; };
+		A10000000000000000000054 /* MemorialGuestChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000054 /* MemorialGuestChatView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -140,6 +143,9 @@
 		B10000000000000000000049 /* MemorialConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialConfig.swift; sourceTree = "<group>"; };
 		B10000000000000000000050 /* MemorialModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialModeStore.swift; sourceTree = "<group>"; };
 		B10000000000000000000051 /* MemorialModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialModeView.swift; sourceTree = "<group>"; };
+		B10000000000000000000052 /* MemorialChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialChatService.swift; sourceTree = "<group>"; };
+		B10000000000000000000053 /* FindMemorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMemorialView.swift; sourceTree = "<group>"; };
+		B10000000000000000000054 /* MemorialGuestChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialGuestChatView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -226,6 +232,7 @@
 				B10000000000000000000046 /* RoutingSMSAuthProvider.swift */,
 				B10000000000000000000047 /* FeedbackSubmitter.swift */,
 				B10000000000000000000050 /* MemorialModeStore.swift */,
+				B10000000000000000000052 /* MemorialChatService.swift */,
 				B10000000000000000000025 /* FirebaseAppDelegate.swift */,
 				B10000000000000000000029 /* AppleSignInCoordinator.swift */,
 				B1000000000000000000001E /* SubscriptionStore.swift */,
@@ -332,6 +339,8 @@
 			children = (
 				B10000000000000000000012 /* SettingsView.swift */,
 				B10000000000000000000051 /* MemorialModeView.swift */,
+				B10000000000000000000053 /* FindMemorialView.swift */,
+				B10000000000000000000054 /* MemorialGuestChatView.swift */,
 				B10000000000000000000044 /* RecentlyDeletedView.swift */,
 			);
 			path = Settings;
@@ -500,9 +509,12 @@
 				A10000000000000000000041 /* SubscriptionDisclosureFooter.swift in Sources */,
 				A10000000000000000000012 /* SettingsView.swift in Sources */,
 				A10000000000000000000051 /* MemorialModeView.swift in Sources */,
+				A10000000000000000000053 /* FindMemorialView.swift in Sources */,
+				A10000000000000000000054 /* MemorialGuestChatView.swift in Sources */,
 				A10000000000000000000044 /* RecentlyDeletedView.swift in Sources */,
 				A10000000000000000000049 /* MemorialConfig.swift in Sources */,
 				A10000000000000000000050 /* MemorialModeStore.swift in Sources */,
+				A10000000000000000000052 /* MemorialChatService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
