@@ -8,10 +8,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -121,6 +124,11 @@ private fun MainTabs(viewModel: VaultViewModel) {
                 }
             },
         ) { padding ->
+            // Banner sits above child tabs that own their own statusBarsPadding. When the
+            // banner is visible it claims the status-bar inset; only the tab Box consumes
+            // that inset so Vault / Mirror / Settings top chrome is not double-padded.
+            val showMemorialBanner = memorial.status == MemorialStatus.COOLING ||
+                memorial.status == MemorialStatus.ACTIVE
             Column(
                 Modifier
                     .fillMaxSize()
@@ -136,7 +144,18 @@ private fun MainTabs(viewModel: VaultViewModel) {
                     )
                     MemorialStatus.NONE -> Unit
                 }
-                Box(Modifier.weight(1f).fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .then(
+                            if (showMemorialBanner) {
+                                Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
                     if (keepMirrorComposed) {
                         Box(
                             Modifier
@@ -167,7 +186,9 @@ private fun MemorialStatusBanner(text: String) {
         color = VaultColors.ink,
         modifier = Modifier
             .fillMaxWidth()
+            // Tint may draw under the status bar; pad text below clock/battery (edge-to-edge).
             .background(VaultColors.seal.copy(alpha = 0.12f))
+            .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }
