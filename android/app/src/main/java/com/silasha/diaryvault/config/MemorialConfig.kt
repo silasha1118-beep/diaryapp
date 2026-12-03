@@ -27,7 +27,7 @@ object MemorialConfig {
     const val OPEN_CHAT_CALLABLE = "openMemorialChat"
     const val SEND_CHAT_CALLABLE = "sendMemorialChatMessage"
 
-    /** Author own memorial space (cooling|active) — dedicated __author__ thread. */
+    /** Author own memorial space (cooling|active) — dedicated author-self thread. */
     const val OPEN_AUTHOR_SPACE_CALLABLE = "openAuthorMemorialSpace"
     const val SEND_AUTHOR_MESSAGE_CALLABLE = "sendAuthorMemorialMessage"
 

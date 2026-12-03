@@ -99,6 +99,7 @@
     <string name="memorial_author_intro">ボールトとミラーはこのメモリアル空間に統合されています。ここで思い出の存在と話せます。クーリング中は取消すると通常のタブに戻ります。</string>
     <string name="memorial_author_cooling_hint">クーリング中 — 取消するとボールトとミラーのタブが戻ります。</string>
     <string name="memorial_author_active_hint">メモリアルモード有効 — ボールトとミラーはこの空間に統合されたままです。</string>
+    <string name="memorial_author_open_failed">メモリアル空間を開けませんでした。もう一度お試しください。</string>
     <string name="memorial_find_title">メモリアルを探す</string>
     <string name="memorial_find_intro">電話番号でその人のメモリアル会話スペースを開けます。日記原文は見えず、共有のメモリアル会話のみです。</string>
     <string name="memorial_find_phone_placeholder">電話番号</string>

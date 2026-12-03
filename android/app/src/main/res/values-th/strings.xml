@@ -99,6 +99,7 @@
     <string name="memorial_author_intro">ห้องเก็บกับกระจกรวมเป็นพื้นที่อนุสรณ์นี้แล้ว สนทนากับตัวตนที่ระลึกถึงที่นี่ ช่วงพักสามารถยกเลิกเพื่อคืนแท็บปกติ</string>
     <string name="memorial_author_cooling_hint">ช่วงพัก — ยกเลิกเพื่อคืนแท็บห้องเก็บและกระจก</string>
     <string name="memorial_author_active_hint">โหมดอนุสรณ์เปิดอยู่ — ห้องเก็บกับกระจกรวมที่นี่</string>
+    <string name="memorial_author_open_failed">เปิดพื้นที่อนุสรณ์ไม่ได้ ลองอีกครั้ง</string>
     <string name="memorial_find_title">ค้นหาอนุสรณ์</string>
     <string name="memorial_find_intro">ใส่เบอร์โทรเพื่อเข้าสู่พื้นที่สนทนาอนุสรณ์ของบุคคลนั้น คุณจะไม่เห็นไดอารี่ต้นฉบับ — มีเพียงบทสนทนาอนุสรณ์ที่รวมกัน</string>
     <string name="memorial_find_phone_placeholder">เบอร์โทรศัพท์</string>

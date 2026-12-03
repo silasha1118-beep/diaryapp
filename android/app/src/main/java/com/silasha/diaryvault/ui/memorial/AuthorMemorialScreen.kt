@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
+import com.silasha.diaryvault.service.MemorialChatErrors
 import com.silasha.diaryvault.service.MemorialChatException
 import com.silasha.diaryvault.service.MemorialChatMessage
 import com.silasha.diaryvault.service.MemorialChatRole
@@ -101,7 +102,10 @@ fun AuthorMemorialScreen(
         } catch (_: MemorialChatException.NotFound) {
             error = context.getString(R.string.memorial_find_not_found)
         } catch (e: Exception) {
-            error = e.message ?: context.getString(R.string.memorial_guest_error)
+            error = MemorialChatErrors.displayMessage(
+                e,
+                context.getString(R.string.memorial_author_open_failed),
+            )
         } finally {
             loading = false
         }
@@ -279,8 +283,10 @@ fun AuthorMemorialScreen(
                                 messages.add(memorialMsg)
                             } catch (e: Exception) {
                                 draft = text
-                                error = e.message
-                                    ?: context.getString(R.string.memorial_guest_error)
+                                error = MemorialChatErrors.displayMessage(
+                                    e,
+                                    context.getString(R.string.memorial_guest_error),
+                                )
                             } finally {
                                 sending = false
                             }

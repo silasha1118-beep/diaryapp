@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.auth.PhoneNumberNormalizer
+import com.silasha.diaryvault.service.MemorialChatErrors
 import com.silasha.diaryvault.service.MemorialChatException
 import com.silasha.diaryvault.service.MemorialChatService
 import com.silasha.diaryvault.ui.components.AuthDialPhoneRow
@@ -149,12 +150,15 @@ fun FindMemorialScreen(
                         } catch (_: MemorialChatException.NotSignedIn) {
                             error = activity.getString(R.string.memorial_find_need_sign_in)
                         } catch (e: MemorialChatException.Precondition) {
-                            error = e.detail.ifBlank {
-                                activity.getString(R.string.memorial_find_not_found)
-                            }
+                            error = MemorialChatErrors.displayMessage(
+                                e,
+                                activity.getString(R.string.memorial_find_not_found),
+                            )
                         } catch (e: Exception) {
-                            error = e.message
-                                ?: activity.getString(R.string.memorial_find_error)
+                            error = MemorialChatErrors.displayMessage(
+                                e,
+                                activity.getString(R.string.memorial_find_error),
+                            )
                         } finally {
                             busy = false
                         }

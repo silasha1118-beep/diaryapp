@@ -284,6 +284,7 @@
     <string name="memorial_author_intro">Vault and Mirror are merged into this memorial space. Speak with your memorial presence here. During cooling you can cancel to restore the usual tabs.</string>
     <string name="memorial_author_cooling_hint">Cooling — cancel to restore Vault and Mirror tabs.</string>
     <string name="memorial_author_active_hint">Memorial Mode is active — Vault and Mirror stay merged here.</string>
+    <string name="memorial_author_open_failed">Couldn\'t open memorial space. Try again.</string>
     <string name="memorial_find_title">Find a memorial</string>
     <string name="memorial_find_intro">Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.</string>
     <string name="memorial_find_phone_placeholder">Phone number</string>

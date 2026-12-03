@@ -27,7 +27,7 @@ enum MemorialConfig {
     static let openChatCallable = "openMemorialChat"
     static let sendChatCallable = "sendMemorialChatMessage"
 
-    /// Author own memorial space (cooling|active) — dedicated __author__ thread.
+    /// Author own memorial space (cooling|active) — dedicated author-self thread.
     static let openAuthorSpaceCallable = "openAuthorMemorialSpace"
     static let sendAuthorMessageCallable = "sendAuthorMemorialMessage"
 

@@ -29,6 +29,48 @@ struct MemorialChatSession: Equatable {
     let messages: [MemorialChatMessage]
 }
 
+/// Maps Functions / transport failures to copy-safe strings.
+/// Never surfaces raw Firebase enum names like INTERNAL / UNAVAILABLE.
+enum MemorialChatErrors {
+    private static let opaqueCodes: Set<String> = [
+        "INTERNAL",
+        "UNAVAILABLE",
+        "UNKNOWN",
+        "DEADLINE_EXCEEDED",
+        "ABORTED",
+        "DATA_LOSS",
+        "UNIMPLEMENTED",
+        "RESOURCE_EXHAUSTED",
+        "CANCELLED",
+        "CANCELED",
+        "PERMISSION_DENIED",
+        "ALREADY_EXISTS",
+        "OUT_OF_RANGE",
+        "OK",
+        "NONE",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "INVALID_ARGUMENT",
+        "FAILED_PRECONDITION",
+    ]
+
+    static func isOpaqueFirebaseMessage(_ message: String?) -> Bool {
+        let trimmed = (message ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return true }
+        return opaqueCodes.contains(trimmed.uppercased())
+    }
+
+    static func displayMessage(error: Error, fallback: String) -> String {
+        let msg = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        return isOpaqueFirebaseMessage(msg) ? fallback : msg
+    }
+
+    static func detailOrEmpty(_ message: String?) -> String {
+        let msg = (message ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return isOpaqueFirebaseMessage(msg) ? "" : msg
+    }
+}
+
 /// Guest memorial social space — Cloud Functions only (no diary reads on client).
 enum MemorialChatService {
     static func lookupByPhone(phoneE164: String) async throws -> MemorialLookupResult {
@@ -53,7 +95,7 @@ enum MemorialChatService {
         )
     }
 
-    /// Author own memorial page — uses openAuthorMemorialSpace (__author__ thread).
+    /// Author own memorial page — uses openAuthorMemorialSpace (author-self thread).
     static func openAuthorSpace() async throws -> MemorialChatSession {
         let data = try await call(MemorialConfig.openAuthorSpaceCallable, payload: [:])
         guard let authorUid = data["authorUid"] as? String, !authorUid.isEmpty else {
@@ -138,20 +180,23 @@ enum MemorialChatService {
         let ns = error as NSError
         if ns.domain == FunctionsErrorDomain {
             let code = FunctionsErrorCode(rawValue: ns.code)
+            let detail = MemorialChatErrors.detailOrEmpty(ns.localizedDescription)
             switch code {
             case .unauthenticated:
                 return MemorialChatError.notSignedIn
             case .notFound:
                 return MemorialChatError.notFound
             case .failedPrecondition:
-                return MemorialChatError.precondition(ns.localizedDescription)
+                return MemorialChatError.precondition(detail)
             case .invalidArgument:
-                return MemorialChatError.invalid(ns.localizedDescription)
+                return MemorialChatError.invalid(detail)
             default:
-                return MemorialChatError.underlying(ns.localizedDescription)
+                return MemorialChatError.underlying(detail)
             }
         }
-        return MemorialChatError.underlying(error.localizedDescription)
+        return MemorialChatError.underlying(
+            MemorialChatErrors.detailOrEmpty(error.localizedDescription)
+        )
     }
 }
 

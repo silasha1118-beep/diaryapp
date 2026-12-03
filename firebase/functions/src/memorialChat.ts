@@ -28,8 +28,12 @@ import {
 export const xaiApiKeySecret = defineSecret("XAI_API_KEY");
 
 const SPACES = "memorialSpaces";
-/** Dedicated thread for the living author's own memorial-space chat (not a guest). */
-export const AUTHOR_THREAD_ID = "__author__";
+/**
+ * Dedicated thread for the living author's own memorial-space chat (not a guest).
+ * Must NOT match Firestore's reserved document-id pattern `__.*__` (e.g. `__author__`
+ * is rejected → unhandled Admin SDK error → callable `internal` / empty message).
+ */
+export const AUTHOR_THREAD_ID = "author-self";
 const MAX_DIARY_EXCERPTS = 8;
 const MAX_ENTRY_BODY_CHARS = 600;
 const MAX_MEMORY_NOTES = 40;
@@ -593,7 +597,7 @@ export const sendMemorialChatMessage = onCall(
 );
 
 /**
- * Author's own memorial space (cooling|active): open the dedicated __author__ thread.
+ * Author's own memorial space (cooling|active): open the dedicated author-self thread.
  * Guests must keep using openMemorialChat (self is rejected there).
  */
 export const openAuthorMemorialSpace = onCall(
@@ -605,14 +609,23 @@ export const openAuthorMemorialSpace = onCall(
     const authorUid = assertSignedIn(request.auth?.uid);
     const { displayName, memorialStatus } =
       await loadDiscoverableMemorialAuthor(authorUid);
-    await ensureThread(authorUid, AUTHOR_THREAD_ID);
-    const messages = await listMessages(authorUid, AUTHOR_THREAD_ID);
-    return {
-      authorUid,
-      displayName: displayName || null,
-      memorialStatus,
-      messages,
-    };
+    try {
+      await ensureThread(authorUid, AUTHOR_THREAD_ID);
+      const messages = await listMessages(authorUid, AUTHOR_THREAD_ID);
+      return {
+        authorUid,
+        displayName: displayName || null,
+        memorialStatus,
+        messages,
+      };
+    } catch (err) {
+      if (err instanceof HttpsError) throw err;
+      console.error("openAuthorMemorialSpace thread failed", err);
+      throw new HttpsError(
+        "internal",
+        "Failed to open author memorial space",
+      );
+    }
   },
 );
 
@@ -631,58 +644,67 @@ export const sendAuthorMemorialMessage = onCall(
     const text = assertNonEmptyText(request.data?.text);
     const { displayName, memorialStatus } =
       await loadDiscoverableMemorialAuthor(authorUid);
-    await ensureThread(authorUid, AUTHOR_THREAD_ID);
+    try {
+      await ensureThread(authorUid, AUTHOR_THREAD_ID);
 
-    const visitorMessage = await writeMessage(
-      authorUid,
-      AUTHOR_THREAD_ID,
-      "visitor",
-      text,
-    );
+      const visitorMessage = await writeMessage(
+        authorUid,
+        AUTHOR_THREAD_ID,
+        "visitor",
+        text,
+      );
 
-    const [diaryExcerpts, memoryNotes, prior] = await Promise.all([
-      loadDiaryExcerpts(authorUid),
-      loadMemoryNotes(authorUid),
-      listMessages(authorUid, AUTHOR_THREAD_ID, 40),
-    ]);
+      const [diaryExcerpts, memoryNotes, prior] = await Promise.all([
+        loadDiaryExcerpts(authorUid),
+        loadMemoryNotes(authorUid),
+        listMessages(authorUid, AUTHOR_THREAD_ID, 40),
+      ]);
 
-    const system = buildMemorialSystemPrompt({
-      displayName,
-      diaryExcerpts,
-      memoryNotes,
-    });
+      const system = buildMemorialSystemPrompt({
+        displayName,
+        diaryExcerpts,
+        memoryNotes,
+      });
 
-    const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
-    for (const msg of prior) {
-      if (msg.id === visitorMessage.id) continue;
-      if (msg.role === "visitor") {
-        turns.push({ role: "user", content: msg.text });
-      } else {
-        turns.push({ role: "assistant", content: msg.text });
+      const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
+      for (const msg of prior) {
+        if (msg.id === visitorMessage.id) continue;
+        if (msg.role === "visitor") {
+          turns.push({ role: "user", content: msg.text });
+        } else {
+          turns.push({ role: "assistant", content: msg.text });
+        }
       }
+      const clipped = turns.slice(-MAX_CONVERSATION_TURNS);
+
+      const replyText = await callMemorialModel({
+        system,
+        turns: clipped,
+        userText: text,
+      });
+
+      const memorialMessage = await writeMessage(
+        authorUid,
+        AUTHOR_THREAD_ID,
+        "memorial",
+        replyText,
+      );
+      await appendMemoryNote(authorUid, AUTHOR_THREAD_ID, text, replyText);
+
+      return {
+        authorUid,
+        displayName: displayName || null,
+        memorialStatus,
+        visitorMessage,
+        memorialMessage,
+      };
+    } catch (err) {
+      if (err instanceof HttpsError) throw err;
+      console.error("sendAuthorMemorialMessage failed", err);
+      throw new HttpsError(
+        "internal",
+        "Failed to send author memorial message",
+      );
     }
-    const clipped = turns.slice(-MAX_CONVERSATION_TURNS);
-
-    const replyText = await callMemorialModel({
-      system,
-      turns: clipped,
-      userText: text,
-    });
-
-    const memorialMessage = await writeMessage(
-      authorUid,
-      AUTHOR_THREAD_ID,
-      "memorial",
-      replyText,
-    );
-    await appendMemoryNote(authorUid, AUTHOR_THREAD_ID, text, replyText);
-
-    return {
-      authorUid,
-      displayName: displayName || null,
-      memorialStatus,
-      visitorMessage,
-      memorialMessage,
-    };
   },
 );
