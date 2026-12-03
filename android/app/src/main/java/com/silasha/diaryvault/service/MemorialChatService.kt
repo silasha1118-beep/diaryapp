@@ -4,7 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.silasha.diaryvault.config.MemorialConfig
-import com.silasha.diaryvault.firebase.FirebaseBootstrap
+import com.silasha.diaryvault.config.FirebaseBootstrap
 import kotlinx.coroutines.tasks.await
 
 data class MemorialLookupResult(
