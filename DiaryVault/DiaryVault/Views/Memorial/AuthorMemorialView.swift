@@ -217,9 +217,10 @@ struct AuthorMemorialView: View {
         } catch MemorialChatError.notFound {
             errorText = localization.text("memorial.find.notFound")
         } catch {
-            errorText = error.localizedDescription.isEmpty
-                ? localization.text("memorial.guest.error")
-                : error.localizedDescription
+            errorText = MemorialChatErrors.displayMessage(
+                error: error,
+                fallback: localization.text("memorial.author.openFailed")
+            )
         }
     }
 
@@ -237,9 +238,10 @@ struct AuthorMemorialView: View {
             messages.append(memorialMsg)
         } catch {
             draft = text
-            errorText = error.localizedDescription.isEmpty
-                ? localization.text("memorial.guest.error")
-                : error.localizedDescription
+            errorText = MemorialChatErrors.displayMessage(
+                error: error,
+                fallback: localization.text("memorial.guest.error")
+            )
         }
     }
 

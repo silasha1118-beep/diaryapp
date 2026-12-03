@@ -34,6 +34,51 @@ data class MemorialChatSession(
 )
 
 /**
+ * Maps Functions / transport failures to copy-safe strings.
+ * Never surfaces raw Firebase enum names like INTERNAL / UNAVAILABLE.
+ */
+object MemorialChatErrors {
+    private val OPAQUE_CODES = setOf(
+        "INTERNAL",
+        "UNAVAILABLE",
+        "UNKNOWN",
+        "DEADLINE_EXCEEDED",
+        "ABORTED",
+        "DATA_LOSS",
+        "UNIMPLEMENTED",
+        "RESOURCE_EXHAUSTED",
+        "CANCELLED",
+        "CANCELED",
+        "PERMISSION_DENIED",
+        "ALREADY_EXISTS",
+        "OUT_OF_RANGE",
+        "OK",
+        "NONE",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "INVALID_ARGUMENT",
+        "FAILED_PRECONDITION",
+    )
+
+    fun isOpaqueFirebaseMessage(message: String?): Boolean {
+        val trimmed = message?.trim().orEmpty()
+        if (trimmed.isEmpty()) return true
+        return OPAQUE_CODES.any { it.equals(trimmed, ignoreCase = true) }
+    }
+
+    /** Prefer a human detail; otherwise [fallback] (localized by the caller). */
+    fun displayMessage(error: Throwable, fallback: String): String {
+        val msg = error.message?.trim().orEmpty()
+        return if (isOpaqueFirebaseMessage(msg)) fallback else msg
+    }
+
+    fun detailOrEmpty(message: String?): String {
+        val msg = message?.trim().orEmpty()
+        return if (isOpaqueFirebaseMessage(msg)) "" else msg
+    }
+}
+
+/**
  * Guest memorial social space — Cloud Functions only.
  * Never reads `users/{author}/entries` from the client.
  */
@@ -65,7 +110,7 @@ object MemorialChatService {
         )
     }
 
-    /** Author own memorial page — uses openAuthorMemorialSpace (__author__ thread). */
+    /** Author own memorial page — uses openAuthorMemorialSpace (author-self thread). */
     suspend fun openAuthorSpace(): MemorialChatSession {
         val data = call(MemorialConfig.OPEN_AUTHOR_SPACE_CALLABLE, emptyMap<String, Any>())
         val authorUid = data["authorUid"] as? String
@@ -140,17 +185,20 @@ object MemorialChatService {
     private fun mapError(error: Exception): MemorialChatException {
         if (error is MemorialChatException) return error
         if (error is FirebaseFunctionsException) {
+            val detail = MemorialChatErrors.detailOrEmpty(error.message)
             return when (error.code) {
                 FirebaseFunctionsException.Code.UNAUTHENTICATED -> MemorialChatException.NotSignedIn
                 FirebaseFunctionsException.Code.NOT_FOUND -> MemorialChatException.NotFound
                 FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                    MemorialChatException.Precondition(error.message ?: error.code.name)
+                    MemorialChatException.Precondition(detail)
                 FirebaseFunctionsException.Code.INVALID_ARGUMENT ->
-                    MemorialChatException.Invalid(error.message ?: error.code.name)
-                else -> MemorialChatException.Underlying(error.message ?: error.code.name)
+                    MemorialChatException.Invalid(detail)
+                else -> MemorialChatException.Underlying(detail)
             }
         }
-        return MemorialChatException.Underlying(error.message ?: error.toString())
+        return MemorialChatException.Underlying(
+            MemorialChatErrors.detailOrEmpty(error.message),
+        )
     }
 }
 

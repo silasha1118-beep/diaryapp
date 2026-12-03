@@ -399,6 +399,7 @@
 "memorial.author.intro" = "金庫與鏡子已合併為紀念空間。可在此與紀念存在對話；冷靜期內可取消，還原平時的金庫與鏡子分頁。";
 "memorial.author.coolingHint" = "冷靜期中——取消後會還原金庫與鏡子分頁。";
 "memorial.author.activeHint" = "紀念模式已啟用——金庫與鏡子合併為此空間。";
+"memorial.author.openFailed" = "開唔到紀念空間，請再試一次。";
 "memorial.find.title" = "尋找紀念";
 "memorial.find.intro" = "輸入電話號碼，進入該人的紀念對話空間。你不會看到對方的日記原文——只有合併後的紀念對話。";
 "memorial.find.phone.placeholder" = "電話號碼";

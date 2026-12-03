@@ -25,12 +25,14 @@ function testDiscoverableStatusesIncludeCoolingAndActive() {
   assert.equal(isDiscoverableMemorialStatus("none"), false);
 }
 
-function testAuthorThreadIdIsStableAndNotAUidShape() {
-  assert.equal(AUTHOR_THREAD_ID, "__author__");
+function testAuthorThreadIdIsStableAndFirestoreSafe() {
+  assert.equal(AUTHOR_THREAD_ID, "author-self");
+  // Firestore rejects document IDs matching __.*__ (reserved).
+  assert.doesNotMatch(AUTHOR_THREAD_ID, /^__.*__$/);
   assert.doesNotMatch(AUTHOR_THREAD_ID, /^[A-Za-z0-9]{20,}$/);
 }
 
 testPromptKeepsDiaryPrivateAndMemorialVoice();
 testDiscoverableStatusesIncludeCoolingAndActive();
-testAuthorThreadIdIsStableAndNotAUidShape();
+testAuthorThreadIdIsStableAndFirestoreSafe();
 console.log("memorialChat.test.ts: ok");

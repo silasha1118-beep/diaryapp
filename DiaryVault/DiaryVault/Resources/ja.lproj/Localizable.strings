@@ -399,6 +399,7 @@
 "memorial.author.intro" = "ボールトとミラーはこのメモリアル空間に統合されています。ここで思い出の存在と話せます。クーリング中は取消すると通常のタブに戻ります。";
 "memorial.author.coolingHint" = "クーリング中 — 取消するとボールトとミラーのタブが戻ります。";
 "memorial.author.activeHint" = "メモリアルモード有効 — ボールトとミラーはこの空間に統合されたままです。";
+"memorial.author.openFailed" = "メモリアル空間を開けませんでした。もう一度お試しください。";
 "memorial.find.title" = "メモリアルを探す";
 "memorial.find.intro" = "電話番号でその人のメモリアル会話スペースを開けます。日記原文は見えず、共有のメモリアル会話のみです。";
 "memorial.find.phone.placeholder" = "電話番号";

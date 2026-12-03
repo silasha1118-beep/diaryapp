@@ -400,6 +400,7 @@
 "memorial.author.intro" = "Vault and Mirror are merged into this memorial space. Speak with your memorial presence here. During cooling you can cancel to restore the usual tabs.";
 "memorial.author.coolingHint" = "Cooling — cancel to restore Vault and Mirror tabs.";
 "memorial.author.activeHint" = "Memorial Mode is active — Vault and Mirror stay merged here.";
+"memorial.author.openFailed" = "Couldn't open memorial space. Try again.";
 "memorial.find.title" = "Find a memorial";
 "memorial.find.intro" = "Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.";
 "memorial.find.phone.placeholder" = "Phone number";
