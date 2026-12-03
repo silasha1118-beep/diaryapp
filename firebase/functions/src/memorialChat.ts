@@ -28,6 +28,8 @@ import {
 export const xaiApiKeySecret = defineSecret("XAI_API_KEY");
 
 const SPACES = "memorialSpaces";
+/** Dedicated thread for the living author's own memorial-space chat (not a guest). */
+export const AUTHOR_THREAD_ID = "__author__";
 const MAX_DIARY_EXCERPTS = 8;
 const MAX_ENTRY_BODY_CHARS = 600;
 const MAX_MEMORY_NOTES = 40;
@@ -246,8 +248,12 @@ async function appendMemoryNote(
   visitorText: string,
   replyText: string,
 ): Promise<void> {
+  const who =
+    visitorUid === AUTHOR_THREAD_ID
+      ? "author(self)"
+      : `visitor(${visitorUid.slice(0, 6)}…)`;
   const note = truncate(
-    `visitor(${visitorUid.slice(0, 6)}…): ${visitorText} → memorial: ${replyText}`,
+    `${who}: ${visitorText} → memorial: ${replyText}`,
     280,
   );
   const ref = admin
@@ -575,6 +581,101 @@ export const sendMemorialChatMessage = onCall(
       replyText,
     );
     await appendMemoryNote(authorUid, visitorUid, text, replyText);
+
+    return {
+      authorUid,
+      displayName: displayName || null,
+      memorialStatus,
+      visitorMessage,
+      memorialMessage,
+    };
+  },
+);
+
+/**
+ * Author's own memorial space (cooling|active): open the dedicated __author__ thread.
+ * Guests must keep using openMemorialChat (self is rejected there).
+ */
+export const openAuthorMemorialSpace = onCall(
+  {
+    region: FUNCTIONS_REGION,
+    enforceAppCheck: false,
+  },
+  async (request) => {
+    const authorUid = assertSignedIn(request.auth?.uid);
+    const { displayName, memorialStatus } =
+      await loadDiscoverableMemorialAuthor(authorUid);
+    await ensureThread(authorUid, AUTHOR_THREAD_ID);
+    const messages = await listMessages(authorUid, AUTHOR_THREAD_ID);
+    return {
+      authorUid,
+      displayName: displayName || null,
+      memorialStatus,
+      messages,
+    };
+  },
+);
+
+/**
+ * Author sends in own memorial space → memorial reply + memory (same pipeline as guests).
+ */
+export const sendAuthorMemorialMessage = onCall(
+  {
+    region: FUNCTIONS_REGION,
+    enforceAppCheck: false,
+    secrets: [xaiApiKeySecret],
+    timeoutSeconds: 120,
+  },
+  async (request) => {
+    const authorUid = assertSignedIn(request.auth?.uid);
+    const text = assertNonEmptyText(request.data?.text);
+    const { displayName, memorialStatus } =
+      await loadDiscoverableMemorialAuthor(authorUid);
+    await ensureThread(authorUid, AUTHOR_THREAD_ID);
+
+    const visitorMessage = await writeMessage(
+      authorUid,
+      AUTHOR_THREAD_ID,
+      "visitor",
+      text,
+    );
+
+    const [diaryExcerpts, memoryNotes, prior] = await Promise.all([
+      loadDiaryExcerpts(authorUid),
+      loadMemoryNotes(authorUid),
+      listMessages(authorUid, AUTHOR_THREAD_ID, 40),
+    ]);
+
+    const system = buildMemorialSystemPrompt({
+      displayName,
+      diaryExcerpts,
+      memoryNotes,
+    });
+
+    const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
+    for (const msg of prior) {
+      if (msg.id === visitorMessage.id) continue;
+      if (msg.role === "visitor") {
+        turns.push({ role: "user", content: msg.text });
+      } else {
+        turns.push({ role: "assistant", content: msg.text });
+      }
+    }
+    const clipped = turns.slice(-MAX_CONVERSATION_TURNS);
+
+    const replyText = await callMemorialModel({
+      system,
+      turns: clipped,
+      userText: text,
+    });
+
+    const memorialMessage = await writeMessage(
+      authorUid,
+      AUTHOR_THREAD_ID,
+      "memorial",
+      replyText,
+    );
+    await appendMemoryNote(authorUid, AUTHOR_THREAD_ID, text, replyText);
 
     return {
       authorUid,

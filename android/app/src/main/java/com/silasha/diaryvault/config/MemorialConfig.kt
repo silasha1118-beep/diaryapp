@@ -7,7 +7,7 @@ package com.silasha.diaryvault.config
  * - A: author self-activate only (OTP + double confirm)
  * - B: Plus / Pro only (Free → paywall)
  * - C: 72-hour cooling; cancel/restore during cooling
- * - D1: Mirror fully unavailable while cooling or active
+ * - Author cooling|active: Vault+Mirror tabs → single memorial page; cancel → restore
  */
 object MemorialConfig {
     /** Cooling window after activate confirm (matches Cloud Function `MEMORIAL_COOLING_MS`). */
@@ -26,6 +26,10 @@ object MemorialConfig {
     const val LOOKUP_CALLABLE = "lookupMemorialByPhone"
     const val OPEN_CHAT_CALLABLE = "openMemorialChat"
     const val SEND_CHAT_CALLABLE = "sendMemorialChatMessage"
+
+    /** Author own memorial space (cooling|active) — dedicated __author__ thread. */
+    const val OPEN_AUTHOR_SPACE_CALLABLE = "openAuthorMemorialSpace"
+    const val SEND_AUTHOR_MESSAGE_CALLABLE = "sendAuthorMemorialMessage"
 
     const val FUNCTIONS_REGION = "asia-east1"
 

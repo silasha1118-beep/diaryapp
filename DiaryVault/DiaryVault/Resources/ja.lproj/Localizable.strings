@@ -15,6 +15,7 @@
 /* Tabs */
 "tab.vault" = "ボールト";
 "tab.mirror" = "ミラー";
+"tab.memorial" = "メモリアル";
 "tab.settings" = "設定";
 
 /* Onboarding */
@@ -374,7 +375,7 @@
 "memorial.consequences.title" = "どうなるか";
 "memorial.consequences.cooling" = "確認後、72時間のクーリングが始まります。クーリング中は取消できます。";
 "memorial.consequences.vault" = "クーリング開始と同時に新規日記は停止。既存の日記は読めます。";
-"memorial.consequences.mirror" = "クーリング中および有効中はミラーを使えません。";
+"memorial.consequences.mirror" = "クーリング中および有効中は、ボールトとミラーが1つのメモリアルページに統合されます。";
 "memorial.consequences.irreversible" = "クーリング終了後は有効のまま。この版では簡単な復元はありません。";
 "memorial.confirm.prompt" = "MEMORIAL と入力して確認し、ログイン中の電話へ送る SMS で検証します。";
 "memorial.confirm.sendOtp" = "確認コードを送信";
@@ -392,8 +393,12 @@
 "settings.legacy.stub" = "メモリアルモードは金庫設定から利用できます。";
 "paywall.plus.benefit4" = "メモリアルモード（Plus／Pro）";
 "paywall.pro.benefit4" = "メモリアルモード（Plus／Pro）";
-"memorial.banner.cooling" = "メモリアルモード クーリング中 — 新規日記とミラーは一時停止。設定から取消できます。";
-"memorial.banner.active" = "メモリアルモード有効 — 新規日記は停止、ミラーは利用不可。";
+"memorial.banner.cooling" = "メモリアルモード クーリング中 — ボールトとミラーはメモリアルページに統合。取消でタブを復元できます。";
+"memorial.banner.active" = "メモリアルモード有効 — ボールトとミラーはメモリアルページのままです。";
+"memorial.author.title" = "メモリアル";
+"memorial.author.intro" = "ボールトとミラーはこのメモリアル空間に統合されています。ここで思い出の存在と話せます。クーリング中は取消すると通常のタブに戻ります。";
+"memorial.author.coolingHint" = "クーリング中 — 取消するとボールトとミラーのタブが戻ります。";
+"memorial.author.activeHint" = "メモリアルモード有効 — ボールトとミラーはこの空間に統合されたままです。";
 "memorial.find.title" = "メモリアルを探す";
 "memorial.find.intro" = "電話番号でその人のメモリアル会話スペースを開けます。日記原文は見えず、共有のメモリアル会話のみです。";
 "memorial.find.phone.placeholder" = "電話番号";

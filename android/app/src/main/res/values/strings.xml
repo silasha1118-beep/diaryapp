@@ -11,6 +11,7 @@
     <string name="diary_swipe_hint">Swipe left, then tap Delete</string>
     <string name="tab_vault">Vault</string>
     <string name="tab_mirror">Mirror</string>
+    <string name="tab_memorial">Memorial</string>
     <string name="tab_settings">Settings</string>
     <string name="onboarding_welcome_headline">Your own diary vault.</string>
     <string name="onboarding_welcome_body">Write what only you would write. Over time, a gentle mirror learns your words — reflecting them back with questions, never prescribing what you should do.</string>
@@ -262,7 +263,7 @@
     <string name="memorial_consequences_title">What happens</string>
     <string name="memorial_consequences_cooling">A 72-hour cooling period starts after confirmation. You can cancel during cooling.</string>
     <string name="memorial_consequences_vault">New diary entries stop once cooling starts. Existing entries stay readable.</string>
-    <string name="memorial_consequences_mirror">Mirror is unavailable while cooling or active.</string>
+    <string name="memorial_consequences_mirror">While cooling or active, Vault and Mirror merge into one memorial page.</string>
     <string name="memorial_consequences_irreversible">After cooling ends, Memorial Mode stays active. Easy reverse is not available in this version.</string>
     <string name="memorial_confirm_prompt">Type MEMORIAL to confirm, then verify with an SMS code sent to your login phone.</string>
     <string name="memorial_confirm_send_otp">Send verification code</string>
@@ -277,8 +278,12 @@
     <string name="memorial_vault_readonly">Memorial Mode is on — new diary entries are paused.</string>
     <string name="memorial_mirror_unavailable_title">Mirror unavailable</string>
     <string name="memorial_mirror_unavailable">Mirror is paused while Memorial Mode is cooling or active.</string>
-    <string name="memorial_banner_cooling">Memorial Mode cooling — new diary writes and Mirror are paused. Cancel anytime in Settings.</string>
-    <string name="memorial_banner_active">Memorial Mode active — vault is read-only for new entries; Mirror is unavailable.</string>
+    <string name="memorial_banner_cooling">Memorial Mode cooling — Vault and Mirror merge into the memorial page. Cancel anytime to restore tabs.</string>
+    <string name="memorial_banner_active">Memorial Mode active — Vault and Mirror stay merged as the memorial page.</string>
+    <string name="memorial_author_title">Memorial</string>
+    <string name="memorial_author_intro">Vault and Mirror are merged into this memorial space. Speak with your memorial presence here. During cooling you can cancel to restore the usual tabs.</string>
+    <string name="memorial_author_cooling_hint">Cooling — cancel to restore Vault and Mirror tabs.</string>
+    <string name="memorial_author_active_hint">Memorial Mode is active — Vault and Mirror stay merged here.</string>
     <string name="memorial_find_title">Find a memorial</string>
     <string name="memorial_find_intro">Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.</string>
     <string name="memorial_find_phone_placeholder">Phone number</string>

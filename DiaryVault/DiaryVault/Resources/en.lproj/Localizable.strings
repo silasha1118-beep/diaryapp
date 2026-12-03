@@ -15,6 +15,7 @@
 /* Tabs */
 "tab.vault" = "Vault";
 "tab.mirror" = "Mirror";
+"tab.memorial" = "Memorial";
 "tab.settings" = "Settings";
 
 /* Onboarding */
@@ -375,7 +376,7 @@
 "memorial.consequences.title" = "What happens";
 "memorial.consequences.cooling" = "A 72-hour cooling period starts after confirmation. You can cancel during cooling.";
 "memorial.consequences.vault" = "New diary entries stop once cooling starts. Existing entries stay readable.";
-"memorial.consequences.mirror" = "Mirror is unavailable while cooling or active.";
+"memorial.consequences.mirror" = "While cooling or active, Vault and Mirror merge into one memorial page.";
 "memorial.consequences.irreversible" = "After cooling ends, Memorial Mode stays active. Easy reverse is not available in this version.";
 "memorial.confirm.prompt" = "Type MEMORIAL to confirm, then verify with an SMS code sent to your login phone.";
 "memorial.confirm.sendOtp" = "Send verification code";
@@ -393,8 +394,12 @@
 "settings.legacy.stub" = "Memorial Mode is available in Vault settings.";
 "paywall.plus.benefit4" = "Memorial Mode (Plus/Pro)";
 "paywall.pro.benefit4" = "Memorial Mode (Plus/Pro)";
-"memorial.banner.cooling" = "Memorial Mode cooling — new diary writes and Mirror are paused. Cancel anytime in Settings.";
-"memorial.banner.active" = "Memorial Mode active — vault is read-only for new entries; Mirror is unavailable.";
+"memorial.banner.cooling" = "Memorial Mode cooling — Vault and Mirror merge into the memorial page. Cancel anytime to restore tabs.";
+"memorial.banner.active" = "Memorial Mode active — Vault and Mirror stay merged as the memorial page.";
+"memorial.author.title" = "Memorial";
+"memorial.author.intro" = "Vault and Mirror are merged into this memorial space. Speak with your memorial presence here. During cooling you can cancel to restore the usual tabs.";
+"memorial.author.coolingHint" = "Cooling — cancel to restore Vault and Mirror tabs.";
+"memorial.author.activeHint" = "Memorial Mode is active — Vault and Mirror stay merged here.";
 "memorial.find.title" = "Find a memorial";
 "memorial.find.intro" = "Enter a phone number to open that person’s memorial chat space. You will not see their diary entries — only the shared memorial conversation.";
 "memorial.find.phone.placeholder" = "Phone number";

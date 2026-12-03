@@ -71,6 +71,7 @@
 		A10000000000000000000052 /* MemorialChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000052 /* MemorialChatService.swift */; };
 		A10000000000000000000053 /* FindMemorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000053 /* FindMemorialView.swift */; };
 		A10000000000000000000054 /* MemorialGuestChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000054 /* MemorialGuestChatView.swift */; };
+		A10000000000000000000055 /* AuthorMemorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000055 /* AuthorMemorialView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -146,6 +147,7 @@
 		B10000000000000000000052 /* MemorialChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialChatService.swift; sourceTree = "<group>"; };
 		B10000000000000000000053 /* FindMemorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMemorialView.swift; sourceTree = "<group>"; };
 		B10000000000000000000054 /* MemorialGuestChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorialGuestChatView.swift; sourceTree = "<group>"; };
+		B10000000000000000000055 /* AuthorMemorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorMemorialView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -271,10 +273,19 @@
 				E1000000000000000000000E /* Auth */,
 				E1000000000000000000000A /* Diary */,
 				E1000000000000000000000B /* Mirror */,
+				E10000000000000000000010 /* Memorial */,
 				E1000000000000000000000F /* Paywall */,
 				E1000000000000000000000C /* Settings */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000010 /* Memorial */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000055 /* AuthorMemorialView.swift */,
+			);
+			path = Memorial;
 			sourceTree = "<group>";
 		};
 		E10000000000000000000008 /* Resources */ = {
@@ -511,6 +522,7 @@
 				A10000000000000000000051 /* MemorialModeView.swift in Sources */,
 				A10000000000000000000053 /* FindMemorialView.swift in Sources */,
 				A10000000000000000000054 /* MemorialGuestChatView.swift in Sources */,
+				A10000000000000000000055 /* AuthorMemorialView.swift in Sources */,
 				A10000000000000000000044 /* RecentlyDeletedView.swift in Sources */,
 				A10000000000000000000049 /* MemorialConfig.swift in Sources */,
 				A10000000000000000000050 /* MemorialModeStore.swift in Sources */,

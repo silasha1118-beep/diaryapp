@@ -53,11 +53,37 @@ enum MemorialChatService {
         )
     }
 
+    /// Author own memorial page — uses openAuthorMemorialSpace (__author__ thread).
+    static func openAuthorSpace() async throws -> MemorialChatSession {
+        let data = try await call(MemorialConfig.openAuthorSpaceCallable, payload: [:])
+        guard let authorUid = data["authorUid"] as? String, !authorUid.isEmpty else {
+            throw MemorialChatError.notFound
+        }
+        return MemorialChatSession(
+            authorUid: authorUid,
+            displayName: data["displayName"] as? String,
+            messages: parseMessages(data["messages"])
+        )
+    }
+
     static func sendMessage(authorUid: String, text: String) async throws -> (MemorialChatMessage, MemorialChatMessage) {
         let data = try await call(
             MemorialConfig.sendChatCallable,
             payload: ["authorUid": authorUid, "text": text]
         )
+        return try parseSendPair(data)
+    }
+
+    /// Author own memorial page send — sendAuthorMemorialMessage.
+    static func sendAuthorMessage(text: String) async throws -> (MemorialChatMessage, MemorialChatMessage) {
+        let data = try await call(
+            MemorialConfig.sendAuthorMessageCallable,
+            payload: ["text": text]
+        )
+        return try parseSendPair(data)
+    }
+
+    private static func parseSendPair(_ data: [String: Any]) throws -> (MemorialChatMessage, MemorialChatMessage) {
         guard let visitor = parseMessage(data["visitorMessage"]),
               let memorial = parseMessage(data["memorialMessage"]) else {
             throw MemorialChatError.underlying("Missing memorial reply")
