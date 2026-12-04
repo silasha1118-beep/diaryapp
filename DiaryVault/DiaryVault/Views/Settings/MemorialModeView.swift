@@ -318,7 +318,7 @@ struct MemorialModeView: View {
 }
 
 /// Prefer Auth.currentUser.phoneNumber when session prefs are stale.
-private enum AuthPhoneFallback {
+enum AuthPhoneFallback {
     static func currentPhoneNumber() -> String? {
         FirebaseBootstrap.configureIfNeeded()
         return Auth.auth().currentUser?.phoneNumber
