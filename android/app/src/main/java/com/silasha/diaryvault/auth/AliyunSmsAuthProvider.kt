@@ -148,6 +148,69 @@ class AliyunSmsAuthProvider(
         }
     }
 
+    /**
+     * Firebase-path sessions (Aliyun → Firebase fallback send) use [firebaseFallback].
+     * Real Aliyun sessions call [bindAliyunPhoneToCurrentUser] so UID stays put
+     * (custom-token verify would swap accounts).
+     */
+    override suspend fun linkPhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        if (session.path == SmsAuthPath.FIREBASE) {
+            return firebaseFallback.linkPhone(code, session)
+        }
+        return bindPhoneToCurrentUser(code, session)
+    }
+
+    override suspend fun changePhone(code: String, session: SMSCodeSession): SMSAuthUser {
+        if (session.path == SmsAuthPath.FIREBASE) {
+            return firebaseFallback.changePhone(code, session)
+        }
+        return bindPhoneToCurrentUser(code, session)
+    }
+
+    private suspend fun bindPhoneToCurrentUser(
+        code: String,
+        session: SMSCodeSession,
+    ): SMSAuthUser {
+        val trimmed = PhoneNumberNormalizer.normalizeOtpDigits(code)
+        if (trimmed.length < 4 || !trimmed.all { it.isDigit() }) throw SMSAuthError.InvalidCode()
+
+        FirebaseBootstrap.configureIfNeeded(appContext)
+        if (!FirebaseBootstrap.isConfigured) {
+            throw SMSAuthError.NotConfigured(
+                "Firebase is not configured. Add google-services.json to android/app/.",
+            )
+        }
+        val current = FirebaseAuth.getInstance().currentUser
+            ?: throw SMSAuthError.NotSignedInForLink
+        val expectedUid = current.uid
+
+        return try {
+            val data = call(
+                "bindAliyunPhoneToCurrentUser",
+                mapOf(
+                    "sessionId" to session.verificationID,
+                    "code" to trimmed,
+                ),
+            )
+            val phone = (data["phoneE164"] as? String)?.takeIf { it.isNotBlank() }
+                ?: session.phoneE164
+            current.reload().await()
+            val refreshed = FirebaseAuth.getInstance().currentUser
+                ?: throw SMSAuthError.Underlying("Auth user missing after phone bind")
+            if (refreshed.uid != expectedUid) {
+                throw SMSAuthError.Underlying("Phone bind changed UID unexpectedly.")
+            }
+            SMSAuthUser(
+                userID = refreshed.uid,
+                phoneE164 = refreshed.phoneNumber ?: phone,
+            )
+        } catch (e: SMSAuthError) {
+            throw e
+        } catch (e: Exception) {
+            throw mapFunctionsError(e)
+        }
+    }
+
     private suspend fun sendViaFirebaseFallback(
         activity: Activity,
         phoneE164: String,
@@ -188,9 +251,24 @@ class AliyunSmsAuthProvider(
                 FirebaseFunctionsException.Code.INVALID_ARGUMENT ->
                     if (details.contains("code", ignoreCase = true)) SMSAuthError.InvalidCode()
                     else SMSAuthError.InvalidPhone
+                FirebaseFunctionsException.Code.ALREADY_EXISTS ->
+                    SMSAuthError.CredentialAlreadyInUse
                 FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> SMSAuthError.RateLimited
-                FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                    SMSAuthError.NotConfigured(details.ifBlank { "Aliyun SMS not configured" })
+                FirebaseFunctionsException.Code.UNAUTHENTICATED ->
+                    SMSAuthError.NotSignedInForLink
+                FirebaseFunctionsException.Code.FAILED_PRECONDITION -> {
+                    val lowered = details.lowercase()
+                    when {
+                        lowered.contains("session") ||
+                            lowered.contains("expired") ||
+                            lowered.contains("verification") ->
+                            SMSAuthError.SessionExpired()
+                        else ->
+                            SMSAuthError.NotConfigured(
+                                details.ifBlank { "Aliyun SMS not configured" },
+                            )
+                    }
+                }
                 FirebaseFunctionsException.Code.NOT_FOUND ->
                     SMSAuthError.NotConfigured(
                         "Cloud Function not deployed. From firebase/: firebase deploy --only functions",

@@ -65,6 +65,18 @@ final class RoutingSMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
         }
     }
 
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        switch session.path {
+        case .firebase:
+            return try await other.changePhone(code: code, session: session)
+        case .aliyun, .stub:
+            if Self.isChinaMainland(session.phoneE164) {
+                return try await chinaMainland.changePhone(code: code, session: session)
+            }
+            return try await other.changePhone(code: code, session: session)
+        }
+    }
+
     private func pick(_ phoneE164: String) -> any SMSAuthProviding {
         if Self.isChinaMainland(phoneE164) {
             return chinaMainland

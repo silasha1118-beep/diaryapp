@@ -3,6 +3,7 @@ package com.silasha.diaryvault.ui.settings
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -72,11 +74,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.silasha.diaryvault.R
 import com.silasha.diaryvault.VaultViewModel
+import com.silasha.diaryvault.auth.PhoneNumberNormalizer
 import com.silasha.diaryvault.billing.BillingConfig
 import com.silasha.diaryvault.model.AppLanguage
 import com.silasha.diaryvault.service.FeedbackSubmitError
@@ -87,6 +91,7 @@ import com.silasha.diaryvault.ui.theme.VaultColors
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -112,6 +117,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val activity = context as ComponentActivity
     val scope = rememberCoroutineScope()
     val language by viewModel.language.collectAsState()
     val reminders by viewModel.gentleReminders.collectAsState()
@@ -121,19 +127,30 @@ fun SettingsScreen(
     val billingTier by viewModel.billingTier.collectAsState()
     val billingExpirationMs by viewModel.billingExpirationMs.collectAsState()
     val hasLiveFirebase by viewModel.hasLiveFirebaseAuth.collectAsState()
+    val hasLinkedPhone by viewModel.hasLinkedPhone.collectAsState()
+    val otpSession by viewModel.otpSession.collectAsState()
+    val authBusy by viewModel.authBusy.collectAsState()
+    val authError by viewModel.authError.collectAsState()
+    val authInfo by viewModel.authInfo.collectAsState()
     val lastSyncAt by viewModel.lastCloudSyncAt.collectAsState()
     val lastSyncError by viewModel.lastCloudSyncError.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
     val recentlyDeleted by viewModel.recentlyDeletedEntries.collectAsState()
     val recentlyDeletedCount = recentlyDeleted.size
+    val maskedPhone = viewModel.maskedAccountPhone
 
     LaunchedEffect(Unit) {
         viewModel.refreshBillingEntitlement()
     }
 
     var phoneNational by remember { mutableStateOf("") }
+    var changePhoneNational by remember { mutableStateOf("") }
+    var otpCode by remember { mutableStateOf("") }
+    var changeOtpCode by remember { mutableStateOf("") }
     var dialRes by remember { mutableIntStateOf(R.string.auth_dial_tw) }
+    var changeDialRes by remember { mutableIntStateOf(R.string.auth_dial_tw) }
     var dialExpanded by remember { mutableStateOf(false) }
+    var changeDialExpanded by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var transferExpanded by remember { mutableStateOf(false) }
     var exportError by remember { mutableStateOf<String?>(null) }
@@ -141,6 +158,7 @@ fun SettingsScreen(
     var importResultMessage by remember { mutableStateOf<String?>(null) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var showNameEditDialog by remember { mutableStateOf(false) }
+    var showChangePhoneDialog by remember { mutableStateOf(false) }
     var nameDraft by remember { mutableStateOf(name) }
     var isImporting by remember { mutableStateOf(false) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
@@ -148,6 +166,29 @@ fun SettingsScreen(
     var feedbackPhotoUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var isSubmittingFeedback by remember { mutableStateOf(false) }
     var feedbackStatusMessage by remember { mutableStateOf<String?>(null) }
+    var resendCooldown by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(otpSession?.verificationID) {
+        if (otpSession == null) {
+            resendCooldown = 0
+            return@LaunchedEffect
+        }
+        resendCooldown = 60
+        while (resendCooldown > 0) {
+            delay(1_000)
+            resendCooldown -= 1
+        }
+    }
+
+    LaunchedEffect(authInfo, authBusy, showChangePhoneDialog) {
+        if (!showChangePhoneDialog || authBusy) return@LaunchedEffect
+        val info = authInfo ?: return@LaunchedEffect
+        if (authError != null || info.isBlank()) return@LaunchedEffect
+        // Success copy set by completePhoneAuth after changePhone.
+        showChangePhoneDialog = false
+        changePhoneNational = ""
+        changeOtpCode = ""
+    }
 
     val feedbackPhotoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxItems = FeedbackSubmitter.MAX_IMAGES),
@@ -258,8 +299,17 @@ fun SettingsScreen(
         else ->
             localizedString(R.string.settings_cloud_status_signed_out)
     }
-    val linkedPhone = viewModel.accountPhone != null
     val namePlaceholder = localizedString(R.string.onboarding_name_placeholder)
+    val linkedPhoneLabel = when {
+        maskedPhone != null -> maskedPhone
+        hasLinkedPhone -> localizedString(R.string.settings_account_linked_yes)
+        else -> localizedString(R.string.settings_change_phone_unlinked)
+    }
+    val canEditLinkedPhone = accountSignedIn && hasLiveFirebase && hasLinkedPhone
+    val needsPhoneLink = accountSignedIn && hasLiveFirebase && !hasLinkedPhone
+    val dialCodeChange = localizedString(changeDialRes)
+    val linkOtpSent = otpSession != null && !showChangePhoneDialog
+    val changeOtpSent = otpSession != null && showChangePhoneDialog
     val planName = when (billingTier) {
         BillingConfig.Tier.FREE -> localizedString(R.string.settings_billing_free)
         BillingConfig.Tier.AUTHOR_PLUS -> localizedString(R.string.settings_billing_active)
@@ -323,14 +373,28 @@ fun SettingsScreen(
                     else "—",
                 )
                 SettingsDivider()
-                SettingsRow(
-                    localizedString(R.string.settings_account_linked_phone),
-                    localizedString(
-                        if (linkedPhone) R.string.settings_account_linked_yes
-                        else R.string.settings_account_linked_no,
-                    ),
-                    valueColor = if (linkedPhone) VaultColors.inkMuted else VaultColors.seal,
-                )
+                if (canEditLinkedPhone) {
+                    SettingsNameRow(
+                        label = localizedString(R.string.settings_account_linked_phone),
+                        value = linkedPhoneLabel,
+                        placeholder = localizedString(R.string.settings_change_phone_unlinked),
+                        onClick = {
+                            changePhoneNational = ""
+                            changeOtpCode = ""
+                            viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.Change)
+                            showChangePhoneDialog = true
+                        },
+                    )
+                } else {
+                    SettingsRow(
+                        localizedString(R.string.settings_account_linked_phone),
+                        localizedString(
+                            if (hasLinkedPhone) R.string.settings_account_linked_yes
+                            else R.string.settings_account_linked_no,
+                        ),
+                        valueColor = if (hasLinkedPhone) VaultColors.inkMuted else VaultColors.seal,
+                    )
+                }
                 // Android: no 「已連結 Apple」 — Sign in with Apple is iOS-only backup.
                 if (accountSignedIn) {
                     SettingsDivider()
@@ -342,9 +406,9 @@ fun SettingsScreen(
                 }
             }
 
-            // 2. 連結手機 — Android is SMS/phone primary; hide when already phone-linked.
+            // 2. 連結手機 — first-time link when signed in without phone (iOS needsPhoneLink parity).
             // Banner is phone-appropriate (not Apple-login copy). No Apple link section here.
-            if (!linkedPhone) {
+            if (needsPhoneLink) {
                 SettingsCard(
                     header = localizedString(R.string.settings_section_link_phone),
                 ) {
@@ -370,19 +434,90 @@ fun SettingsScreen(
                         onDialExpandedChange = { dialExpanded = it },
                         dialOptions = dialLabels.map { it.second },
                         onDialSelected = { label ->
+                            if (label != dialCode && linkOtpSent) {
+                                otpCode = ""
+                                viewModel.resetOtpSession()
+                            }
                             dialRes = dialLabels.firstOrNull { it.second == label }?.first
                                 ?: R.string.auth_dial_tw
                         },
                         phone = phoneNational,
-                        onPhoneChange = { phoneNational = it.filter { ch -> ch.isDigit() || ch == ' ' } },
+                        onPhoneChange = {
+                            val next = PhoneNumberNormalizer.normalizePhoneInput(it)
+                            if (next != phoneNational && linkOtpSent) {
+                                otpCode = ""
+                                viewModel.resetOtpSession()
+                            } else {
+                                viewModel.clearAuthError()
+                            }
+                            phoneNational = next
+                        },
                         phonePlaceholder = localizedString(R.string.auth_phone_placeholder),
-                        enabled = true,
+                        enabled = !authBusy,
                         modifier = Modifier.padding(horizontal = 16.dp),
                         corner = 4.dp,
                     )
-                    // iOS: Color.white on VaultTheme.seal — cream paper as contentColor washed out on burgundy.
+                    if (linkOtpSent) {
+                        BasicTextField(
+                            value = otpCode,
+                            onValueChange = {
+                                otpCode = PhoneNumberNormalizer.normalizeOtpDigits(it).take(6)
+                                viewModel.clearAuthError()
+                            },
+                            enabled = !authBusy,
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            textStyle = TextStyle(
+                                color = VaultColors.ink,
+                                fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                            ),
+                            cursorBrush = SolidColor(VaultColors.seal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .border(1.dp, VaultColors.line, RoundedCornerShape(4.dp))
+                                .background(VaultColors.paper, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            decorationBox = { inner ->
+                                if (otpCode.isEmpty()) {
+                                    Text(
+                                        localizedString(R.string.auth_otp_placeholder),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = VaultColors.inkMuted,
+                                    )
+                                }
+                                inner()
+                            },
+                        )
+                    }
+                    authInfo?.takeIf { linkOtpSent || !authBusy }?.let { info ->
+                        Text(
+                            info,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VaultColors.inkMuted,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                    authError?.takeIf { !showChangePhoneDialog }?.let { err ->
+                        Text(
+                            err,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VaultColors.seal,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
                     Button(
-                        onClick = { /* UI stub — SMS link wiring later */ },
+                        onClick = {
+                            if (!linkOtpSent) {
+                                viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.Link)
+                                viewModel.sendPhoneCode(activity, phoneNational.trim(), dialCode)
+                            } else {
+                                viewModel.verifyPhoneCode(otpCode)
+                            }
+                        },
+                        enabled = !authBusy &&
+                            phoneNational.trim().length >= 6 &&
+                            (!linkOtpSent || otpCode.length >= 4),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -390,6 +525,8 @@ fun SettingsScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VaultColors.seal,
                             contentColor = Color.White,
+                            disabledContainerColor = VaultColors.seal.copy(alpha = 0.35f),
+                            disabledContentColor = Color.White.copy(alpha = 0.85f),
                         ),
                         elevation = ButtonDefaults.buttonElevation(
                             defaultElevation = 0.dp,
@@ -397,11 +534,51 @@ fun SettingsScreen(
                         ),
                         shape = RoundedCornerShape(4.dp),
                     ) {
-                        Text(
-                            localizedString(R.string.settings_link_phone_send),
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                        )
+                        if (authBusy && !showChangePhoneDialog) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Text(
+                                localizedString(
+                                    if (linkOtpSent) R.string.settings_link_phone_action
+                                    else R.string.settings_link_phone_send,
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                            )
+                        }
+                    }
+                    if (linkOtpSent) {
+                        TextButton(
+                            onClick = {
+                                otpCode = ""
+                                viewModel.sendPhoneCode(
+                                    activity,
+                                    phoneNational.trim(),
+                                    dialCode,
+                                    resend = true,
+                                )
+                            },
+                            enabled = !authBusy && resendCooldown <= 0,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, bottom = 8.dp),
+                        ) {
+                            Text(
+                                if (resendCooldown > 0) {
+                                    localizedString(
+                                        R.string.settings_link_phone_resend_cooldown,
+                                        resendCooldown,
+                                    )
+                                } else {
+                                    localizedString(R.string.settings_link_phone_resend)
+                                },
+                                color = if (resendCooldown > 0) VaultColors.seal else VaultColors.inkMuted,
+                            )
+                        }
                     }
                 }
             }
@@ -668,6 +845,68 @@ fun SettingsScreen(
                 showNameEditDialog = false
             },
             onDismiss = { showNameEditDialog = false },
+        )
+    }
+
+    if (showChangePhoneDialog) {
+        ChangePhoneDialog(
+            currentMasked = maskedPhone
+                ?: localizedString(R.string.settings_account_linked_yes),
+            dialLabel = dialCodeChange,
+            dialExpanded = changeDialExpanded,
+            onDialExpandedChange = { changeDialExpanded = it },
+            dialOptions = dialLabels.map { it.second },
+            onDialSelected = { label ->
+                if (label != dialCodeChange && changeOtpSent) {
+                    changeOtpCode = ""
+                    viewModel.resetOtpSession()
+                    viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.Change)
+                }
+                changeDialRes = dialLabels.firstOrNull { it.second == label }?.first
+                    ?: R.string.auth_dial_tw
+            },
+            phone = changePhoneNational,
+            onPhoneChange = {
+                val next = PhoneNumberNormalizer.normalizePhoneInput(it)
+                if (next != changePhoneNational && changeOtpSent) {
+                    changeOtpCode = ""
+                    viewModel.resetOtpSession()
+                    viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.Change)
+                } else {
+                    viewModel.clearAuthError()
+                }
+                changePhoneNational = next
+            },
+            otpCode = changeOtpCode,
+            onOtpChange = {
+                changeOtpCode = PhoneNumberNormalizer.normalizeOtpDigits(it).take(6)
+                viewModel.clearAuthError()
+            },
+            otpSent = changeOtpSent,
+            busy = authBusy,
+            error = authError,
+            info = authInfo,
+            resendCooldown = resendCooldown,
+            onSend = {
+                viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.Change)
+                viewModel.sendPhoneCode(activity, changePhoneNational.trim(), dialCodeChange)
+            },
+            onResend = {
+                changeOtpCode = ""
+                viewModel.sendPhoneCode(
+                    activity,
+                    changePhoneNational.trim(),
+                    dialCodeChange,
+                    resend = true,
+                )
+            },
+            onVerify = { viewModel.verifyPhoneCode(changeOtpCode) },
+            onDismiss = {
+                showChangePhoneDialog = false
+                changePhoneNational = ""
+                changeOtpCode = ""
+                viewModel.beginPhoneAuthIntent(VaultViewModel.PhoneAuthIntent.SignIn)
+            },
         )
     }
 
@@ -1168,6 +1407,159 @@ private fun FeedbackPhotoThumb(
             )
         }
     }
+}
+
+@Composable
+private fun ChangePhoneDialog(
+    currentMasked: String,
+    dialLabel: String,
+    dialExpanded: Boolean,
+    onDialExpandedChange: (Boolean) -> Unit,
+    dialOptions: List<String>,
+    onDialSelected: (String) -> Unit,
+    phone: String,
+    onPhoneChange: (String) -> Unit,
+    otpCode: String,
+    onOtpChange: (String) -> Unit,
+    otpSent: Boolean,
+    busy: Boolean,
+    error: String?,
+    info: String?,
+    resendCooldown: Int,
+    onSend: () -> Unit,
+    onResend: () -> Unit,
+    onVerify: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                localizedString(R.string.settings_change_phone_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = VaultColors.ink,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    localizedString(R.string.settings_change_phone_current, currentMasked),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VaultColors.inkMuted,
+                )
+                Text(
+                    localizedString(R.string.settings_change_phone_banner),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VaultColors.inkMuted,
+                )
+                AuthDialPhoneRow(
+                    dialLabel = dialLabel,
+                    dialExpanded = dialExpanded,
+                    onDialExpandedChange = onDialExpandedChange,
+                    dialOptions = dialOptions,
+                    onDialSelected = onDialSelected,
+                    phone = phone,
+                    onPhoneChange = onPhoneChange,
+                    phonePlaceholder = localizedString(R.string.auth_phone_placeholder),
+                    enabled = !busy,
+                    corner = 4.dp,
+                )
+                if (otpSent) {
+                    BasicTextField(
+                        value = otpCode,
+                        onValueChange = onOtpChange,
+                        enabled = !busy,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        textStyle = TextStyle(
+                            color = VaultColors.ink,
+                            fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                        ),
+                        cursorBrush = SolidColor(VaultColors.seal),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, VaultColors.line, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        decorationBox = { inner ->
+                            if (otpCode.isEmpty()) {
+                                Text(
+                                    localizedString(R.string.auth_otp_placeholder),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = VaultColors.inkMuted,
+                                )
+                            }
+                            inner()
+                        },
+                    )
+                }
+                info?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = VaultColors.inkMuted)
+                }
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = VaultColors.seal)
+                }
+                Button(
+                    onClick = { if (otpSent) onVerify() else onSend() },
+                    enabled = !busy &&
+                        phone.trim().length >= 6 &&
+                        (!otpSent || otpCode.length >= 4),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VaultColors.seal,
+                        contentColor = Color.White,
+                        disabledContainerColor = VaultColors.seal.copy(alpha = 0.35f),
+                        disabledContentColor = Color.White.copy(alpha = 0.85f),
+                    ),
+                    shape = RoundedCornerShape(4.dp),
+                ) {
+                    if (busy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            localizedString(
+                                if (otpSent) R.string.settings_change_phone_action
+                                else R.string.settings_change_phone_send,
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                        )
+                    }
+                }
+                if (otpSent) {
+                    TextButton(
+                        onClick = onResend,
+                        enabled = !busy && resendCooldown <= 0,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            if (resendCooldown > 0) {
+                                localizedString(
+                                    R.string.settings_link_phone_resend_cooldown,
+                                    resendCooldown,
+                                )
+                            } else {
+                                localizedString(R.string.settings_link_phone_resend)
+                            },
+                            color = if (resendCooldown > 0) VaultColors.seal else VaultColors.inkMuted,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !busy) {
+                Text(localizedString(R.string.common_cancel), color = VaultColors.inkMuted)
+            }
+        },
+        containerColor = VaultColors.paper,
+    )
 }
 
 @Composable

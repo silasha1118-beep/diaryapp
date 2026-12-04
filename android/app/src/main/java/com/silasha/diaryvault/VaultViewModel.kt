@@ -181,6 +181,15 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val _authError = MutableStateFlow<String?>(null)
     val authError: StateFlow<String?> = _authError.asStateFlow()
 
+    private val _authInfo = MutableStateFlow<String?>(null)
+    val authInfo: StateFlow<String?> = _authInfo.asStateFlow()
+
+    /** Sign-in gate vs Settings link / change-phone — drives verify + auto-verify completion. */
+    enum class PhoneAuthIntent { SignIn, Link, Change }
+
+    private val _phoneAuthIntent = MutableStateFlow(PhoneAuthIntent.SignIn)
+    val phoneAuthIntent: StateFlow<PhoneAuthIntent> = _phoneAuthIntent.asStateFlow()
+
     init {
         FirebaseBootstrap.configureIfNeeded(application)
         refreshAccountState()
@@ -232,6 +241,11 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
      * When Firebase auto-verifies (no SMS), signs in immediately instead of showing an OTP field
      * that would wait forever for a text that never arrives.
      */
+    fun beginPhoneAuthIntent(intent: PhoneAuthIntent) {
+        _phoneAuthIntent.value = intent
+        resetOtpSession()
+    }
+
     fun sendPhoneCode(
         activity: Activity,
         phoneRaw: String,
@@ -241,6 +255,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _authBusy.value = true
             _authError.value = null
+            _authInfo.value = null
             try {
                 val e164 = resolveE164(phoneRaw, dialLabel)
                 // Do NOT hop to Dispatchers.IO: Firebase PhoneAuthClient launches
@@ -248,6 +263,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                 android.util.Log.i(
                     "VaultAuth",
                     "sendPhoneCode e164=$e164 resend=$resend dial=$dialLabel " +
+                        "intent=${_phoneAuthIntent.value} " +
                         "providerKind=$smsProviderKind project=${FirebaseBootstrap.projectId} " +
                         "debugAutoSms=${DebugPhoneTestCodes.codeFor(e164) != null}",
                 )
@@ -258,11 +274,17 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                         "idLen=${session.verificationID.length} e164=${session.phoneE164}",
                 )
                 if (session.autoVerified) {
-                    completePhoneSignIn(smsProvider.verify("", session))
+                    val user = when (_phoneAuthIntent.value) {
+                        PhoneAuthIntent.SignIn -> smsProvider.verify("", session)
+                        PhoneAuthIntent.Link -> smsProvider.linkPhone("", session)
+                        PhoneAuthIntent.Change -> smsProvider.changePhone("", session)
+                    }
+                    completePhoneAuth(user)
                 } else if (session.verificationID.isBlank()) {
                     _authError.value = string(R.string.auth_sms_empty_verification)
                 } else {
                     _otpSession.value = session
+                    _authInfo.value = string(R.string.auth_phone_sent)
                 }
             } catch (e: Exception) {
                 android.util.Log.e("VaultAuth", "sendPhoneCode failed: ${e.message}", e)
@@ -286,13 +308,21 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                 val normalized = PhoneNumberNormalizer.normalizeOtpDigits(code)
                 android.util.Log.i(
                     "VaultAuth",
-                    "verifyPhoneCode path=${session.path} e164=${session.phoneE164} " +
-                        "codeLen=${normalized.length} idLen=${session.verificationID.length} " +
-                        "auto=${session.autoVerified} providerKind=$smsProviderKind " +
-                        "project=${FirebaseBootstrap.projectId}",
+                    "verifyPhoneCode intent=${_phoneAuthIntent.value} path=${session.path} " +
+                        "e164=${session.phoneE164} codeLen=${normalized.length} " +
+                        "idLen=${session.verificationID.length} auto=${session.autoVerified} " +
+                        "providerKind=$smsProviderKind project=${FirebaseBootstrap.projectId}",
                 )
-                completePhoneSignIn(smsProvider.verify(normalized, session))
-                android.util.Log.i("VaultAuth", "verifyPhoneCode ok path=${session.path}")
+                val user = when (_phoneAuthIntent.value) {
+                    PhoneAuthIntent.SignIn -> smsProvider.verify(normalized, session)
+                    PhoneAuthIntent.Link -> smsProvider.linkPhone(normalized, session)
+                    PhoneAuthIntent.Change -> smsProvider.changePhone(normalized, session)
+                }
+                completePhoneAuth(user)
+                android.util.Log.i(
+                    "VaultAuth",
+                    "verifyPhoneCode ok intent=${_phoneAuthIntent.value} path=${session.path}",
+                )
             } catch (e: Exception) {
                 android.util.Log.e("VaultAuth", "verifyPhoneCode failed: ${e.message}", e)
                 _authError.value = mapAuthError(e)
@@ -302,13 +332,31 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun completePhoneSignIn(user: SMSAuthUser) {
-        accountSession.signInWithPhone(
-            userId = user.userID,
-            phoneE164 = user.phoneE164,
-            displayName = _displayName.value.ifBlank { null },
-        )
+    private suspend fun completePhoneAuth(user: SMSAuthUser) {
+        when (_phoneAuthIntent.value) {
+            PhoneAuthIntent.SignIn -> {
+                accountSession.signInWithPhone(
+                    userId = user.userID,
+                    phoneE164 = user.phoneE164,
+                    displayName = _displayName.value.ifBlank { null },
+                )
+                _authInfo.value = null
+            }
+            PhoneAuthIntent.Link -> {
+                accountSession.refreshAfterProviderLink(
+                    displayName = _displayName.value.ifBlank { null },
+                )
+                _authInfo.value = string(R.string.settings_link_phone_success)
+            }
+            PhoneAuthIntent.Change -> {
+                accountSession.refreshAfterProviderLink(
+                    displayName = _displayName.value.ifBlank { null },
+                )
+                _authInfo.value = string(R.string.settings_change_phone_success)
+            }
+        }
         _otpSession.value = null
+        _phoneAuthIntent.value = PhoneAuthIntent.SignIn
         refreshAccountState()
         store.scheduleSynchronize()
     }
@@ -317,10 +365,15 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         _authError.value = null
     }
 
+    fun clearAuthInfo() {
+        _authInfo.value = null
+    }
+
     fun resetOtpSession() {
         smsProvider.clearSendState()
         _otpSession.value = null
         _authError.value = null
+        _authInfo.value = null
     }
 
     fun syncNow() {
@@ -405,6 +458,12 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         is SMSAuthError.RecaptchaBrowserFailed -> string(R.string.auth_sms_recaptcha_browser_failed)
         is SMSAuthError.TimedOut -> string(R.string.auth_sms_timed_out)
         is SMSAuthError.EmptyVerificationId -> string(R.string.auth_sms_empty_verification)
+        is SMSAuthError.NotSignedInForLink -> string(R.string.settings_link_phone_need_signed_in)
+        is SMSAuthError.CredentialAlreadyInUse ->
+            string(R.string.settings_link_phone_already_in_use) + "\n" +
+                string(R.string.settings_link_phone_merge_guidance)
+        is SMSAuthError.ProviderAlreadyLinked ->
+            string(R.string.settings_link_phone_already_linked)
         is SMSAuthError.NotConfigured -> e.detail.ifBlank { string(R.string.auth_sms_generic_failure) }
         // Prefer Firebase’s own message when present — never Logcat tips.
         is SMSAuthError.Underlying -> e.detail.ifBlank { string(R.string.auth_sms_generic_failure) }
@@ -413,6 +472,9 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val accountPhone: String? get() = accountSession.phoneE164
+    val hasLinkedPhone: StateFlow<Boolean> = accountSession.hasLinkedPhone
+    val maskedAccountPhone: String?
+        get() = accountSession.phoneE164?.let { PhoneNumberNormalizer.maskedDisplay(it) }
     val accountProviderLabel: String
         get() = when (accountSession.provider) {
             AccountSession.Provider.PHONE -> string(R.string.settings_account_provider_phone)

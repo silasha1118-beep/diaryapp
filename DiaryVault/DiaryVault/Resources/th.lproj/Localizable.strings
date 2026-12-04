@@ -259,6 +259,12 @@
 "settings.account.link.phone.success" = "เชื่อมโทรศัพท์กับบัญชีนี้แล้ว";
 "settings.account.link.phone.alreadyInUse" = "เบอร์นี้ผูกกับบัญชีอื่นแล้ว เขียนทับโดยตรงไม่ได้";
 "settings.account.link.phone.alreadyLinked" = "บัญชีนี้เชื่อมโทรศัพท์อยู่แล้ว";
+"settings.account.change.phone.title" = "เปลี่ยนเบอร์โทร";
+"settings.account.change.phone.banner" = "ใส่เบอร์ใหม่ เราจะส่งรหัส SMS แล้วอัปเดตเบอร์บนบัญชีเดียวกัน";
+"settings.account.change.phone.current" = "ปัจจุบัน: %@";
+"settings.account.change.phone.send" = "ส่งรหัสยืนยัน";
+"settings.account.change.phone.action" = "ยืนยันและอัปเดตเบอร์";
+"settings.account.change.phone.success" = "อัปเดตเบอร์โทรของบัญชีนี้แล้ว";
 "settings.account.link.apple.title" = "เชื่อม Apple";
 "settings.account.link.apple.banner" = "คุณเข้าสู่ระบบด้วยโทรศัพท์ ลิงก์ Apple เพื่อเปิดห้องเก็บเดียวกันได้ทั้งสองทาง";
 "settings.account.link.apple.success" = "เชื่อม Apple กับบัญชีนี้แล้ว";

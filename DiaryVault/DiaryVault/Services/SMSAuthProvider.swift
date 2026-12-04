@@ -81,6 +81,8 @@ protocol SMSAuthProviding: Sendable {
     func verify(code: String, session: SMSCodeSession) async throws -> SMSAuthUser
     /// Links the verified phone credential to `Auth.auth().currentUser` (same UID). Not `signIn`.
     func linkPhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser
+    /// Replaces the signed-in user's phone with the verified number (same UID). Settings change flow.
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser
 }
 
 enum SMSAuthProviderFactory {
@@ -177,6 +179,12 @@ final class StubSMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
         // Stub cannot attach a real Firebase phone provider — require Firebase for account linking.
         throw SMSAuthError.notConfigured(
             "Phone linking requires Firebase Auth. Add GoogleService-Info.plist and leave DIARY_SMS_PROVIDER empty (or firebase)."
+        )
+    }
+
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        throw SMSAuthError.notConfigured(
+            "Phone change requires Firebase Auth. Add GoogleService-Info.plist and leave DIARY_SMS_PROVIDER empty (or firebase)."
         )
     }
 
@@ -410,6 +418,53 @@ final class FirebasePhoneSMSAuthProvider: SMSAuthProviding, @unchecked Sendable 
         }
     }
 
+    /// Updates the signed-in user's phone via `updatePhoneNumber` — same UID, replaces prior number.
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 4, trimmed.allSatisfy(\.isNumber) else {
+            throw SMSAuthError.invalidCode
+        }
+
+        FirebaseBootstrap.configureIfNeeded()
+        guard FirebaseApp.app() != nil else {
+            throw SMSAuthError.notConfigured(
+                "Firebase is not configured. Add GoogleService-Info.plist to the DiaryVault target."
+            )
+        }
+        guard let user = Auth.auth().currentUser else {
+            throw SMSAuthError.notSignedInForLink
+        }
+        let expectedUID = user.uid
+
+        let verificationID = session.verificationID.isEmpty
+            ? (UserDefaults.standard.string(forKey: Self.verificationIDDefaultsKey) ?? "")
+            : session.verificationID
+        guard !verificationID.isEmpty else {
+            throw SMSAuthError.underlying("Missing verification session. Request a new code.")
+        }
+
+        let phoneAuth = try makePhoneAuthProvider()
+        let credential = phoneAuth.credential(
+            withVerificationID: verificationID,
+            verificationCode: trimmed
+        )
+
+        do {
+            try await user.updatePhoneNumber(credential)
+            try await user.reload()
+            guard let refreshed = Auth.auth().currentUser, refreshed.uid == expectedUID else {
+                throw SMSAuthError.underlying("Phone update changed UID unexpectedly.")
+            }
+            UserDefaults.standard.removeObject(forKey: Self.verificationIDDefaultsKey)
+            let phone = refreshed.phoneNumber ?? session.phoneE164
+            return SMSAuthUser(userID: refreshed.uid, phoneE164: phone)
+        } catch let error as SMSAuthError {
+            throw error
+        } catch {
+            throw mapFirebaseError(error, linking: true)
+        }
+    }
+
     private static let verificationIDDefaultsKey = "diary.firebase.authVerificationID"
 
     /// Lazy Firebase Phone Auth factory.
@@ -545,6 +600,12 @@ final class TwilioReadySMSAuthProvider: SMSAuthProviding, @unchecked Sendable {
     }
 
     func linkPhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
+        throw SMSAuthError.notConfigured(
+            "Twilio Verify client is not linked."
+        )
+    }
+
+    func changePhone(code: String, session: SMSCodeSession) async throws -> SMSAuthUser {
         throw SMSAuthError.notConfigured(
             "Twilio Verify client is not linked."
         )
