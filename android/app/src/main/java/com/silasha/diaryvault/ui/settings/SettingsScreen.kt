@@ -565,7 +565,7 @@ fun SettingsScreen(
                             enabled = !authBusy && resendCooldown <= 0,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, bottom = 8.dp),
+                                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                         ) {
                             Text(
                                 if (resendCooldown > 0) {
