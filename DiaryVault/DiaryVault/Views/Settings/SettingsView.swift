@@ -277,15 +277,23 @@ struct SettingsView: View {
                                 .foregroundStyle(VaultTheme.seal)
                         }
                     }
-                    LabeledContent(localization.text("settings.account.linked.apple")) {
-                        Text(
-                            account.hasLinkedApple
-                                ? localization.text("settings.account.linked.yes")
-                                : localization.text("settings.account.linked.no")
-                        )
-                        .foregroundStyle(
-                            account.hasLinkedApple ? VaultTheme.inkMuted : VaultTheme.seal
-                        )
+                    if account.hasLinkedApple {
+                        LabeledContent(localization.text("settings.account.linked.apple")) {
+                            Text(localization.text("settings.account.linked.yes"))
+                                .foregroundStyle(VaultTheme.inkMuted)
+                        }
+                    } else {
+                        // 「連結 Apple」lives here under「已連結手機」, not a separate Settings section.
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(localization.text("settings.account.linked.apple"))
+                                .foregroundStyle(VaultTheme.ink)
+                            Text(localization.text("settings.account.link.apple.banner"))
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(VaultTheme.seal)
+                                .fixedSize(horizontal: false, vertical: true)
+                            AppleSignInBackupView(chrome: .settings, mode: .link)
+                        }
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                     }
                 }
                 settingsActionButton(titleKey: "settings.account.signOut", role: .destructive) {
@@ -325,19 +333,6 @@ struct SettingsView: View {
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
             } header: {
                 Text(localization.text("settings.account.link.phone.title"))
-            }
-        }
-        if account.needsAppleLink {
-            Section {
-                Text(localization.text("settings.account.link.apple.banner"))
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(VaultTheme.seal)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                AppleSignInBackupView(chrome: .settings, mode: .link)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
-            } header: {
-                Text(localization.text("settings.account.link.apple.title"))
             }
         }
         if account.hasLinkedPhone && account.hasLinkedApple {
