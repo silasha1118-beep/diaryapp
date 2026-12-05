@@ -17,7 +17,7 @@ struct AppleSignInBackupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: chrome == .gate ? 16 : 10) {
-            // Settings link sheet owns the 「連結 Apple」header — keep in-form title for gate only.
+            // Settings link sheet owns the 「連結 Apple」nav title — keep in-view title for gate only.
             if !(mode == .link && chrome == .settings) {
                 Text(
                     mode == .link
