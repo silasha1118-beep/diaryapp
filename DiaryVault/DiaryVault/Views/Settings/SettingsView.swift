@@ -181,22 +181,25 @@ struct SettingsView: View {
                 .environmentObject(appState)
             }
             .sheet(isPresented: $showLinkApple) {
+                // Not a Form: banner + one CTA would leave a sparse top-only card (Silas screenshot).
+                // Full-height stack like FeedbackSheet — explanation up top, Apple button uses the rest.
                 NavigationStack {
-                    Form {
-                        Section {
-                            Text(localization.text("settings.account.link.apple.banner"))
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(VaultTheme.seal)
-                                .fixedSize(horizontal: false, vertical: true)
-                            AppleSignInBackupView(chrome: .settings, mode: .link) {
-                                showLinkApple = false
-                            }
-                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-                        } header: {
-                            Text(localization.text("settings.account.link.apple.title"))
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text(localization.text("settings.account.link.apple.banner"))
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(VaultTheme.seal)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Spacer(minLength: 16)
+
+                        AppleSignInBackupView(chrome: .settings, mode: .link) {
+                            showLinkApple = false
                         }
+
+                        Spacer(minLength: 16)
                     }
-                    .scrollContentBackground(.hidden)
+                    .padding(20)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .background(VaultBackground())
                     .navigationTitle(localization.text("settings.account.link.apple.title"))
                     .navigationBarTitleDisplayMode(.inline)
