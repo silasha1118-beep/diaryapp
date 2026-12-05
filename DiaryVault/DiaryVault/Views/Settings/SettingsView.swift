@@ -34,6 +34,8 @@ struct SettingsView: View {
     @State private var showNameEdit = false
     /// Change linked phone — sheet with dial + OTP (mirrors name-row affordance).
     @State private var showChangePhone = false
+    /// Link Apple — sheet with Sign in with Apple (mirrors phone-row drill-in).
+    @State private var showLinkApple = false
     /// Settings「意見提供」— sheet (multiline + optional photos); submit via Cloud Function (no address in UI).
     @State private var showFeedbackSheet = false
     @State private var feedbackDraft: String = ""
@@ -178,6 +180,38 @@ struct SettingsView: View {
                 .environmentObject(account)
                 .environmentObject(appState)
             }
+            .sheet(isPresented: $showLinkApple) {
+                NavigationStack {
+                    Form {
+                        Section {
+                            Text(localization.text("settings.account.link.apple.banner"))
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(VaultTheme.seal)
+                                .fixedSize(horizontal: false, vertical: true)
+                            AppleSignInBackupView(chrome: .settings, mode: .link) {
+                                showLinkApple = false
+                            }
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        } header: {
+                            Text(localization.text("settings.account.link.apple.title"))
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(VaultBackground())
+                    .navigationTitle(localization.text("settings.account.link.apple.title"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(localization.text("common.cancel")) {
+                                showLinkApple = false
+                            }
+                        }
+                    }
+                }
+                .environmentObject(localization)
+                .environmentObject(account)
+                .environmentObject(appState)
+            }
             .sheet(isPresented: $showFeedbackSheet) {
                 FeedbackSheet(
                     draft: $feedbackDraft,
@@ -283,17 +317,26 @@ struct SettingsView: View {
                                 .foregroundStyle(VaultTheme.inkMuted)
                         }
                     } else {
-                        // 「連結 Apple」lives here under「已連結手機」, not a separate Settings section.
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(localization.text("settings.account.linked.apple"))
-                                .foregroundStyle(VaultTheme.ink)
-                            Text(localization.text("settings.account.link.apple.banner"))
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(VaultTheme.seal)
-                                .fixedSize(horizontal: false, vertical: true)
-                            AppleSignInBackupView(chrome: .settings, mode: .link)
+                        // Mirror「已連結手機」: chevron row → sheet to link Apple (not inline).
+                        Button {
+                            showLinkApple = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(localization.text("settings.account.linked.apple"))
+                                    .foregroundStyle(VaultTheme.ink)
+                                Spacer(minLength: 8)
+                                Text(localization.text("settings.account.linked.no"))
+                                    .foregroundStyle(VaultTheme.seal)
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(VaultTheme.inkMuted.opacity(0.55))
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        .buttonStyle(.plain)
+                        .accessibilityHint(localization.text("settings.account.link.apple.title"))
                     }
                 }
                 settingsActionButton(titleKey: "settings.account.signOut", role: .destructive) {
