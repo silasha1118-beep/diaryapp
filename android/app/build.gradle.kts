@@ -49,7 +49,7 @@ android {
         applicationId = "com.silasha.diaryvault"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "2.0.0"
         // Cloud AI — local.properties / env at assemble time; never commit real keys.
         // Working provider (product pref): xAI Grok — defaults applied in AIConfig when key is set.

@@ -330,7 +330,7 @@ android/
 
 ## Play release AAB (upload key — do this before Console unlock)
 
-**IDs today:** `applicationId` / namespace `com.silasha.diaryvault` · `versionName` `2.0.0` · `versionCode` `5` (must stay ahead of Play closed-test uploads; was previously `com.diaryvault.app` / `0.1.0`(1); 1.2.0/4 was last closed-test targetSdk 36 build).
+**IDs today:** `applicationId` / namespace `com.silasha.diaryvault` · `versionName` `2.0.0` · `versionCode` `6` (must stay ahead of Play closed-test uploads; was previously `com.diaryvault.app` / `0.1.0`(1); 2.0.0/5 was rejected as already used on Play).
 
 Release signing is **optional at configure time**: if all four keys below are set and the keystore file exists, `:app:bundleRelease` signs with that upload key. If any are missing, release still builds but is **unsigned** (not Play-uploadable).
 
