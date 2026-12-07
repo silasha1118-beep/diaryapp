@@ -34,8 +34,9 @@ struct SettingsView: View {
     @State private var showNameEdit = false
     /// Change linked phone — sheet with dial + OTP (mirrors name-row affordance).
     @State private var showChangePhone = false
-    /// Link Apple — sheet with Sign in with Apple (mirrors phone-row drill-in).
-    @State private var showLinkApple = false
+    /// Direct Settings「已連結 Apple」link — status / error after system SIWA (no intermediate sheet).
+    @State private var isLinkingApple = false
+    @State private var appleLinkStatusMessage: String?
     /// Settings「意見提供」— sheet (multiline + optional photos); submit via Cloud Function (no address in UI).
     @State private var showFeedbackSheet = false
     @State private var feedbackDraft: String = ""
@@ -180,40 +181,18 @@ struct SettingsView: View {
                 .environmentObject(account)
                 .environmentObject(appState)
             }
-            .sheet(isPresented: $showLinkApple) {
-                // Not a Form: banner + one CTA would leave a sparse top-only card (Silas screenshot).
-                // Full-height stack like FeedbackSheet — explanation up top, Apple button uses the rest.
-                NavigationStack {
-                    VStack(alignment: .leading, spacing: 20) {
-                        Text(localization.text("settings.account.link.apple.banner"))
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundStyle(VaultTheme.seal)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        Spacer(minLength: 16)
-
-                        AppleSignInBackupView(chrome: .settings, mode: .link) {
-                            showLinkApple = false
-                        }
-
-                        Spacer(minLength: 16)
-                    }
-                    .padding(20)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(VaultBackground())
-                    .navigationTitle(localization.text("settings.account.link.apple.title"))
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(localization.text("common.cancel")) {
-                                showLinkApple = false
-                            }
-                        }
-                    }
+            .alert(
+                localization.text("settings.account.link.apple.title"),
+                isPresented: Binding(
+                    get: { appleLinkStatusMessage != nil },
+                    set: { if !$0 { appleLinkStatusMessage = nil } }
+                )
+            ) {
+                Button(localization.text("common.ok"), role: .cancel) {
+                    appleLinkStatusMessage = nil
                 }
-                .environmentObject(localization)
-                .environmentObject(account)
-                .environmentObject(appState)
+            } message: {
+                Text(appleLinkStatusMessage ?? "")
             }
             .sheet(isPresented: $showFeedbackSheet) {
                 FeedbackSheet(
@@ -315,14 +294,15 @@ struct SettingsView: View {
                         }
                     }
                     if account.hasLinkedApple {
+                        // Linked: status only — no empty「連結 Apple」drill-in / unlink page.
                         LabeledContent(localization.text("settings.account.linked.apple")) {
                             Text(localization.text("settings.account.linked.yes"))
                                 .foregroundStyle(VaultTheme.inkMuted)
                         }
                     } else {
-                        // Mirror「已連結手機」: chevron row → sheet to link Apple (not inline).
+                        // Tap → system Sign in with Apple directly (no intermediate「連結 Apple」sheet).
                         Button {
-                            showLinkApple = true
+                            Task { await startAppleLinkFromSettings() }
                         } label: {
                             HStack(spacing: 8) {
                                 Text(localization.text("settings.account.linked.apple"))
@@ -331,14 +311,20 @@ struct SettingsView: View {
                                 Text(localization.text("settings.account.linked.no"))
                                     .foregroundStyle(VaultTheme.seal)
                                     .lineLimit(1)
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(VaultTheme.inkMuted.opacity(0.55))
+                                if isLinkingApple {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else {
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(VaultTheme.inkMuted.opacity(0.55))
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .disabled(isLinkingApple)
                         .accessibilityHint(localization.text("settings.account.link.apple.title"))
                     }
                 }
@@ -845,6 +831,51 @@ struct SettingsView: View {
         guard trimmed != current else { return }
         appState.displayName = trimmed
         Task { await account.updateDisplayName(trimmed) }
+    }
+
+    /// Settings「已連結 Apple」／否 — open system SIWA immediately; keep row status, skip drill-in sheet.
+    @MainActor
+    private func startAppleLinkFromSettings() async {
+        guard !isLinkingApple else { return }
+        isLinkingApple = true
+        defer { isLinkingApple = false }
+        appleLinkStatusMessage = nil
+
+        let authResult = await AppleSignInCoordinator.performAuthorization()
+        do {
+            try await AppleSignInCoordinator.handle(
+                result: authResult,
+                account: account,
+                preferredDisplayName: appState.displayName.isEmpty ? nil : appState.displayName,
+                mode: .link
+            )
+            if let name = account.fullName, !name.isEmpty, appState.displayName.isEmpty {
+                appState.displayName = name
+            }
+            appleLinkStatusMessage = localization.text("settings.account.link.apple.success")
+        } catch let error as AppleSignInError {
+            if case .canceled = error { return }
+            appleLinkStatusMessage = mapAppleLinkError(error)
+        } catch {
+            appleLinkStatusMessage = localization.text("settings.account.link.apple.error")
+        }
+    }
+
+    private func mapAppleLinkError(_ error: AppleSignInError) -> String {
+        switch error {
+        case .canceled:
+            return ""
+        case .credentialAlreadyInUse:
+            return localization.text("settings.account.link.apple.alreadyInUse")
+                + "\n"
+                + localization.text("settings.account.link.mergeGuidance")
+        case .providerAlreadyLinked:
+            return localization.text("settings.account.link.apple.alreadyLinked")
+        case .notSignedInForLink:
+            return localization.text("settings.account.link.needSignedIn")
+        default:
+            return localization.text("settings.account.link.apple.error")
+        }
     }
 
     @MainActor

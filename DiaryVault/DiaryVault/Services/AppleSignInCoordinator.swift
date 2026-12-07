@@ -4,6 +4,7 @@ import AuthenticationServices
 import CryptoKit
 import FirebaseCore
 import FirebaseAuth
+import UIKit
 
 /// Errors from the optional Sign in with Apple backup / link path.
 enum AppleSignInError: LocalizedError, Equatable {
@@ -51,6 +52,13 @@ enum AppleSignInCoordinator {
         currentNonce = nonce
         request.requestedScopes = [.fullName, .email]
         request.nonce = sha256(nonce)
+    }
+
+    /// Starts the system Sign in with Apple sheet from a Settings row (no intermediate link page).
+    /// Retains the presenter until Apple returns success / failure / cancel.
+    @MainActor
+    static func performAuthorization() async -> Result<ASAuthorization, Error> {
+        await AuthorizationPresenter().perform()
     }
 
     /// Handles the button / controller completion. Updates `AccountSession` on success.
@@ -211,6 +219,66 @@ enum AppleSignInCoordinator {
         }
         let message = ns.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
         return .firebase(message.isEmpty ? "Firebase Apple link failed." : message)
+    }
+
+    // MARK: - Programmatic ASAuthorizationController
+
+    /// Owns one Apple authorization attempt so Settings can skip the「連結 Apple」sheet.
+    @MainActor
+    private final class AuthorizationPresenter: NSObject,
+        ASAuthorizationControllerDelegate,
+        ASAuthorizationControllerPresentationContextProviding
+    {
+        private var continuation: CheckedContinuation<Result<ASAuthorization, Error>, Never>?
+        /// Strong self while the system sheet is up — controller only keeps a weak delegate.
+        private var selfRetain: AuthorizationPresenter?
+
+        func perform() async -> Result<ASAuthorization, Error> {
+            await withCheckedContinuation { continuation in
+                self.continuation = continuation
+                self.selfRetain = self
+
+                let provider = ASAuthorizationAppleIDProvider()
+                let request = provider.createRequest()
+                AppleSignInCoordinator.prepareRequest(request)
+
+                let controller = ASAuthorizationController(authorizationRequests: [request])
+                controller.delegate = self
+                controller.presentationContextProvider = self
+                controller.performRequests()
+            }
+        }
+
+        private func finish(_ result: Result<ASAuthorization, Error>) {
+            continuation?.resume(returning: result)
+            continuation = nil
+            selfRetain = nil
+        }
+
+        func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            if let key = scenes.flatMap(\.windows).first(where: \.isKeyWindow) {
+                return key
+            }
+            if let first = scenes.flatMap(\.windows).first {
+                return first
+            }
+            return ASPresentationAnchor()
+        }
+
+        func authorizationController(
+            controller: ASAuthorizationController,
+            didCompleteWithAuthorization authorization: ASAuthorization
+        ) {
+            finish(.success(authorization))
+        }
+
+        func authorizationController(
+            controller: ASAuthorizationController,
+            didCompleteWithError error: Error
+        ) {
+            finish(.failure(error))
+        }
     }
 
     // MARK: - Nonce helpers (Firebase Auth docs)
